@@ -334,7 +334,8 @@ window.toggleTheme = function () {
   Header.init();
 };
 
-window.changeLang = function (lang) {
+window.changeLang = async function (lang) {
+  if (!(await i18n.loadLang(lang))) return;
   const currentPath = window.location.pathname;
   const strippedPath = i18n.stripLocaleFromPath(currentPath);
   if (i18n.isLocalizablePath(strippedPath)) {

@@ -12,6 +12,10 @@ const i18n = {
   // no URL involvement at all.
   localizablePaths: ['/', '/search', '/experiences', '/how-it-works', '/faq', '/terms', '/privacy', '/register', '/login'],
 
+  // Solo se descargan el ingles (respaldo de t()) y el idioma que se va a
+  // usar; los demas se piden al cambiar de idioma (loadLang).
+  _loading: {},
+
   async load(lang) {
     try {
       const response = await fetch(`/locales/${lang}.json`);
@@ -22,16 +26,26 @@ const i18n = {
     }
   },
 
+  /** Descarga un idioma si falta (una sola peticion a la vez). true si quedo cargado. */
+  async loadLang(lang) {
+    if (!this.translations[lang]) {
+      this._loading[lang] ??= this.load(lang).finally(() => { delete this._loading[lang]; });
+      await this._loading[lang];
+    }
+    return Boolean(this.translations[lang]);
+  },
+
   async init() {
     const savedLang = localStorage.getItem('lang') || 'en';
     this.currentLang = savedLang;
 
-    await Promise.all([
-      this.load('en'),
-      this.load('es'),
-      this.load('fr'),
-    ]);
+    // El router cambia al idioma del prefijo de la URL (/es, /fr): se carga ya
+    // para que ese cambio sea inmediato.
+    const urlLang = this.getLocaleFromPath(window.location.pathname);
+    const langs = new Set(['en', savedLang, urlLang].filter((l) => this.getLangs().some((x) => x.code === l)));
+    await Promise.all([...langs].map((l) => this.loadLang(l)));
 
+    if (!this.translations[this.currentLang]) this.currentLang = 'en';
     document.documentElement.lang = this.currentLang;
   },
 
@@ -62,13 +76,14 @@ const i18n = {
     return value ?? key;
   },
 
+  /** Cambia al idioma si ya esta cargado (ver loadLang). Devuelve si se aplico. */
   setLang(lang) {
-    if (this.translations[lang]) {
-      this.currentLang = lang;
-      localStorage.setItem('lang', lang);
-      document.documentElement.lang = lang;
-      window.dispatchEvent(new CustomEvent('langChanged', { detail: { lang } }));
-    }
+    if (!this.translations[lang]) return false;
+    this.currentLang = lang;
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    window.dispatchEvent(new CustomEvent('langChanged', { detail: { lang } }));
+    return true;
   },
 
   getLangs() {
