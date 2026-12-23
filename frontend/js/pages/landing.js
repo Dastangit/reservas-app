@@ -90,12 +90,13 @@ const LandingPage = {
     revealOnScroll(document.getElementById('properties-grid'));
 
     window.handleSearch = () => {
-      const city = document.getElementById('search-city')?.value;
+      // Pais, ciudad, barrio o «ciudad, pais»: lo interpreta el servidor.
+      const destination = document.getElementById('search-city')?.value.trim();
       const checkIn = document.getElementById('check-in')?.value;
       const checkOut = document.getElementById('check-out')?.value;
 
       let url = '/search?';
-      if (city) url += `city=${encodeURIComponent(city)}&`;
+      if (destination) url += `q=${encodeURIComponent(destination)}&`;
       if (checkIn) url += `check_in=${checkIn}&`;
       if (checkOut) url += `check_out=${checkOut}&`;
 

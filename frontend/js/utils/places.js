@@ -66,3 +66,45 @@ export const timeZoneOptions = (selected = browserTimeZone()) => {
   if (selected && !zones.includes(selected)) zones = [selected, ...zones];
   return zones.map((z) => `<option value="${escapeHtml(z)}"${z === selected ? ' selected' : ''}>${escapeHtml(z.replace(/_/g, ' '))}</option>`).join('');
 };
+
+// El servidor interpreta lo escrito («Cuba», «Habana, Cuba», «cancun») y
+// devuelve el pais y la ciudad que aplico. Se reflejan en los filtros y en la
+// URL, para que lo que se ve coincida con lo que se busca (q solo es la
+// entrada desde la caja de la portada).
+export const syncDestinationFilters = (path, applied = {}) => {
+  const country = applied.country || '';
+  const city = applied.city || '';
+  const select = document.getElementById('filter-country');
+  const input = document.getElementById('filter-city');
+  if (select) select.value = country;
+  if (input) input.value = city;
+
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has('q') && (params.get('country') || '') === country && (params.get('city') || '') === city) return;
+  params.delete('q');
+  if (country) params.set('country', country); else params.delete('country');
+  if (city) params.set('city', city); else params.delete('city');
+  const query = params.toString();
+  window.history.replaceState(window.history.state, '', query ? `${path}?${query}` : path);
+};
+
+// «Mostrando resultados para «La Habana». Escribiste «Habanna».» cuando el
+// servidor corrigio un error de escritura; si no, cadena vacia.
+export const correctionNotice = (applied = {}) => {
+  if (!applied?.corrected_from) return '';
+  const place = applied.city || countryName(applied.country);
+  return i18n.t('search.correctedFrom').replace('{place}', place).replace('{typed}', applied.corrected_from);
+};
+
+// Escribe el numero de resultados y, debajo, el aviso de correccion.
+export const showResultsCount = (el, text, applied) => {
+  if (!el) return;
+  el.textContent = text;
+  const notice = correctionNotice(applied);
+  if (notice) {
+    const line = document.createElement('span');
+    line.className = 'search-correction';
+    line.textContent = notice;
+    el.append(line);
+  }
+};

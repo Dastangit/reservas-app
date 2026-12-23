@@ -326,3 +326,36 @@ describe('ubicacion sin espacios sobrantes', () => {
     expect(e.location.address).toBe('Plaza Mayor');
   });
 });
+
+describe('destino con errores de escritura', () => {
+  const { closestCountry, closestPlace, resolveDestination } = require('../utils/destination');
+
+  test('pais mal escrito, de oido o en otro idioma', () => {
+    expect(closestCountry('Mejico')).toBe('MX');
+    expect(closestCountry('Kuba')).toBe('CU');
+    expect(closestCountry('Colonbia')).toBe('CO');
+    expect(closestCountry('Venesuela')).toBe('VE');
+    expect(closestCountry('Republica Dominikana')).toBe('DO');
+    expect(closestCountry('Brazill')).toBe('BR');
+  });
+
+  test('no corrige palabras cortas parecidas ni nombres ambiguos', () => {
+    expect(closestCountry('Bali')).toBe(''); // no es Mali
+    expect(closestCountry('Corea')).toBe(''); // del Norte o del Sur
+    expect(closestCountry('sur')).toBe('');
+    expect(closestCountry('Habana')).toBe('');
+  });
+
+  test('ciudad o barrio mal escrito entre los lugares con anuncios', () => {
+    const places = ['La Habana', 'Vedado', 'Habana Vieja', 'Cancún', 'Viñales', 'Playa del Carmen'];
+    expect(closestPlace('Habanna', places)).toBe('Habana');
+    expect(closestPlace('Kankun', places)).toBe('Cancún');
+    expect(closestPlace('Biñales', places)).toBe('Viñales');
+    expect(closestPlace('Plya del Carmen', places)).toBe('Playa del Carmen');
+    expect(closestPlace('Tulum', places)).toBe('');
+  });
+
+  test('pais mal escrito despues de la coma', () => {
+    expect(resolveDestination({ q: 'Habana, Kuva' })).toMatchObject({ country: 'CU', city: 'Habana' });
+  });
+});

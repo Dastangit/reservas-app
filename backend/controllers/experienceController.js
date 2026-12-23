@@ -2,9 +2,18 @@ const Experience = require('../models/Experience');
 const ExperienceBooking = require('../models/ExperienceBooking');
 const ExperienceWaitlist = require('../models/ExperienceWaitlist');
 const { promoteNextWaitlistEntry } = require('../utils/experienceWaitlist');
-const { escapeRegex, parsePagination } = require('../utils/helpers');
-const { normalizeCountry } = require('../utils/countries');
+const { parsePagination } = require('../utils/helpers');
+const { findDestination, looseRegex } = require('../utils/destination');
 const { normalizeCurrency } = require('../utils/currencies');
+
+// Filtro de lugar: el pais exacto y la ciudad (sin tildes).
+function experiencePlaceFilter({ country, city, conflict }) {
+  const filter = {};
+  if (conflict) filter['location.country'] = { $in: [] };
+  else if (country) filter['location.country'] = country;
+  if (city) filter['location.city'] = looseRegex(city);
+  return filter;
+}
 
 // Una reserva de excursion no cuesta nada y retiene cupos 24 h: se limita cuantas
 // pendientes puede tener un turista y cuantos cupos pide de una vez.
@@ -72,8 +81,14 @@ exports.getExperiences = async (req, res, next) => {
       date: { $gte: new Date() }, // solo excursiones futuras
     };
 
-    if (city) query['location.city'] = new RegExp(escapeRegex(city), 'i');
-    if (normalizeCountry(country)) query['location.country'] = normalizeCountry(country);
+    // «Cuba» escrito en la ciudad filtra el pais; «Habana, Cuba», ciudad y pais.
+    // Tolera errores de escritura («Habanna», «Mejico», «Kuba»).
+    const base = { ...query };
+    const destination = await findDestination({ city, country }, {
+      hasResults: (d) => Experience.exists({ ...base, ...experiencePlaceFilter(d) }),
+      places: (placeCountry) => Experience.distinct('location.city', placeCountry ? { ...base, 'location.country': placeCountry } : base),
+    });
+    Object.assign(query, experiencePlaceFilter(destination));
     if (category) query.category = String(category);
     if (date_from || date_to) {
       query.date = query.date || {};
@@ -98,7 +113,14 @@ exports.getExperiences = async (req, res, next) => {
 
     res.json({
       success: true,
-      data: { experiences, total_count, page, per_page: limit },
+      data: {
+        experiences, total_count, page, per_page: limit,
+        filters_applied: {
+          country: destination.country,
+          city: destination.city,
+          ...(destination.corrected_from ? { corrected_from: destination.corrected_from } : {}),
+        },
+      },
     });
   } catch (error) {
     next(error);

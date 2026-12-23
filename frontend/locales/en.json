@@ -286,7 +286,10 @@
     "applyFilters": "Apply Filters",
     "loadingProperties": "Loading properties...",
     "resultsFound": "properties found",
-    "errorLoading": "Error loading properties"
+    "errorLoading": "Error loading properties",
+    "chooseDestination": "Choose a destination",
+    "otherDestinations": "Destinations with listings",
+    "correctedFrom": "Showing results for “{place}”. You typed “{typed}”."
   },
   "auth": {
     "loginTitle": "Login",
