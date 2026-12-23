@@ -89,7 +89,8 @@
     "exactAddressAfterApproval": "The listing shows the neighborhood and the approximate area. The exact address is shared once the booking is approved.",
     "questionsContact": "Questions? Write to us",
     "hostLabel": "Host",
-    "featuredTitle": "Featured stays"
+    "featuredTitle": "Featured stays",
+    "photoAlt": "{name} – photo {n} of {total}"
   },
   "booking": {
     "checkIn": "Check-in",

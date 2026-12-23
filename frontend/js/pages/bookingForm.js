@@ -8,6 +8,7 @@ import { escapeHtml } from '../utils/escape.js';
 import { formatPlace } from '../utils/places.js';
 import { servicesDetailHtml } from '../utils/propertyServices.js';
 import { paymentSplitHtml } from '../utils/paymentSplit.js';
+import { cardImgAttrs } from '../utils/images.js';
 
 const BookingFormPage = {
   property: null,
@@ -52,7 +53,7 @@ const BookingFormPage = {
           <div class="booking-layout">
             <div class="booking-details">
               <div class="property-summary">
-                <img loading="lazy" src="${escapeHtml(p.images?.[0]?.url || '/assets/placeholder.svg')}" alt="${escapeHtml(p.name)}">
+                <img loading="lazy" ${cardImgAttrs(p.images?.[0]?.url)} alt="${escapeHtml(p.name)}">
                 <div>
                   <h3>${escapeHtml(p.name)}</h3>
                   <p>${escapeHtml([p.location?.neighborhood, formatPlace(p.location)].filter(Boolean).join(', '))}</p>

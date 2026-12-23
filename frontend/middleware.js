@@ -715,8 +715,15 @@ function pickImageUrl(images) {
   const list = Array.isArray(images) ? images.filter((img) => img && img.url) : [];
   if (list.length === 0) return `${SITE}/assets/og-image.png`;
   const primary = list.find((img) => img.is_primary);
-  if (primary) return primary.url;
-  return [...list].sort((a, b) => (a.order || 0) - (b.order || 0))[0].url;
+  const url = primary ? primary.url : [...list].sort((a, b) => (a.order || 0) - (b.order || 0))[0].url;
+  return socialImageUrl(url);
+}
+
+// WhatsApp y Facebook quieren 1200x630 y un archivo ligero (WhatsApp omite la
+// miniatura si pesa demasiado). JPEG fijo: f_auto podria dar AVIF, que no todos leen.
+function socialImageUrl(url) {
+  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url)) return url;
+  return url.replace('/image/upload/', '/image/upload/c_fill,g_auto,w_1200,h_630/f_jpg,q_auto/');
 }
 
 function shorten(text, max) {

@@ -5,6 +5,7 @@ import { validateInternationalPhone, sanitizePhone } from '../utils/validators.j
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatPlace } from '../utils/places.js';
+import { cardImgAttrs } from '../utils/images.js';
 
 const ExperienceBookingPage = {
   experience: null,
@@ -43,7 +44,7 @@ const ExperienceBookingPage = {
           <div class="booking-layout">
             <div class="booking-details">
               <div class="property-summary">
-                <img loading="lazy" src="${escapeHtml(exp.images?.[0]?.url || '/assets/placeholder.svg')}" alt="${escapeHtml(exp.title)}">
+                <img loading="lazy" ${cardImgAttrs(exp.images?.[0]?.url)} alt="${escapeHtml(exp.title)}">
                 <div>
                   <h3>${escapeHtml(exp.title)}</h3>
                   <p>${escapeHtml(formatPlace(exp.location))} · ${formatExperienceDate(exp.date, exp.timezone)} ${formatExperienceTime(exp.date, exp.timezone)}</p>

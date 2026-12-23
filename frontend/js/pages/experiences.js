@@ -3,6 +3,7 @@ import i18n from '../i18n.js';
 import { formatExperiencePrice, formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatPlace, countryOptions } from '../utils/places.js';
+import { cardImgAttrs } from '../utils/images.js';
 
 const ExperiencesPage = {
   meta() {
@@ -131,7 +132,7 @@ const ExperiencesPage = {
         return `
           <a href="/experiences/${exp._id}" data-link class="property-card property-card--link">
             <div class="property-card-image">
-              <img loading="lazy" src="${escapeHtml(exp.images?.[0]?.url || '/assets/placeholder.svg')}" alt="${escapeHtml(exp.title)}">
+              <img loading="lazy" ${cardImgAttrs(exp.images?.[0]?.url)} alt="${escapeHtml(exp.title)}">
             </div>
             <div class="property-card-content">
               <h3 class="property-card-title">${escapeHtml(exp.title)}</h3>

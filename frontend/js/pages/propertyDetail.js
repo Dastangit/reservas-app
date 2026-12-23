@@ -9,6 +9,7 @@ import { servicesDetailHtml } from '../utils/propertyServices.js';
 import { isPoint, showAreaMap } from '../utils/map.js';
 import { nearPlacesButtonHtml, nearPlacesListHtml, bindNearPlaces } from '../utils/nearPlaces.js';
 import { paymentSplitHtml } from '../utils/paymentSplit.js';
+import { galleryImgAttrs, galleryAlt } from '../utils/images.js';
 
 const PropertyDetailPage = {
   property: null,
@@ -98,7 +99,7 @@ const PropertyDetailPage = {
         <div class="container">
           <div class="property-gallery${(p.images?.length || 0) <= 1 ? ' property-gallery--single' : ''}">
             ${p.images?.map((img, i) => `
-              <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.title || p.name)}" class="${i === 0 ? 'main' : 'thumb'}" loading="${i === 0 ? 'eager' : 'lazy'}">
+              <img ${galleryImgAttrs(img.url, p.images.length === 1 ? 'single' : (i === 0 ? 'main' : 'thumb'))} alt="${escapeHtml(galleryAlt(img, p.name, i, p.images.length, t))}" class="${i === 0 ? 'main' : 'thumb'}" loading="${i === 0 ? 'eager' : 'lazy'}">
             `).join('') || `<img src="/assets/placeholder.svg" alt="${escapeHtml(p.name)}">`}
           </div>
           
