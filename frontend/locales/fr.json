@@ -286,7 +286,10 @@
     "applyFilters": "Appliquer les filtres",
     "loadingProperties": "Chargement des propriétés...",
     "resultsFound": "propriétés trouvées",
-    "errorLoading": "Erreur lors du chargement des propriétés"
+    "errorLoading": "Erreur lors du chargement des propriétés",
+    "chooseDestination": "Choisissez une destination",
+    "otherDestinations": "Destinations avec des annonces",
+    "correctedFrom": "Résultats pour « {place} ». Vous avez écrit « {typed} »."
   },
   "auth": {
     "loginTitle": "Connexion",

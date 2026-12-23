@@ -2554,6 +2554,31 @@ img[src="/assets/placeholder.svg"] {
   margin-bottom: var(--space-lg);
 }
 
+.search-correction {
+  display: block;
+  margin-top: var(--space-xs);
+  color: var(--text);
+}
+
+.destination-chips:empty {
+  display: none;
+}
+
+.destination-chips {
+  margin-bottom: var(--space-lg);
+}
+
+.destination-chips-title {
+  font-weight: 600;
+  margin-bottom: var(--space-sm);
+}
+
+.destination-chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
 /* ===== ADMIN PAGES ===== */
 .admin-dashboard {
   padding: var(--space-2xl) 0;

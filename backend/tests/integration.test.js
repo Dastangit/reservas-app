@@ -1430,3 +1430,112 @@ describe('fotos de la portada', () => {
     expect((await destinos()).map((d) => d.city)).not.toContain('Trinidad');
   });
 });
+
+describe('busqueda por destino', () => {
+  const casa = (name, location, extra = {}) => Property.create({
+    tenant_id: tenant._id, host_id: host._id, name, type: 'casa_particular', description: 'd',
+    location, max_guests: 2, price_per_night: 30, status: 'active', services: demoServices(), ...extra,
+  });
+  const nombres = async (qs) => (await request(app).get(`/api/search?${qs}`)).body.data.results.map((p) => p.name);
+
+  beforeAll(async () => {
+    await casa('Destino Habana', { city: 'La Habana', neighborhood: 'Vedado', country: 'CU' });
+    await casa('Destino Tepoztlán', { city: 'Tepoztlán', country: 'MX' });
+    await casa('Destino Granada', { city: 'Granada', country: 'ES' });
+    await casa('Destino Oculto', { city: 'León', country: 'NI' }, { suspended: true });
+  });
+
+  test('un pais escrito en cualquier idioma filtra solo ese pais', async () => {
+    for (const q of ['Cuba', 'cuba', 'México', 'Mexico', 'Mexique', 'Espagne']) {
+      const res = await request(app).get(`/api/search?q=${encodeURIComponent(q)}`);
+      const paises = res.body.data.results.map((p) => p.location.country);
+      expect(paises.length).toBeGreaterThan(0);
+      expect(new Set(paises).size).toBe(1);
+      expect(res.body.data.filters_applied.country).toBe(paises[0]);
+      expect(res.body.data.filters_applied.city).toBeUndefined();
+    }
+    expect(await nombres('city=Cuba')).toContain('Destino Habana');
+  });
+
+  test('ciudad sin tildes, barrio y «ciudad, pais»', async () => {
+    expect(await nombres('q=tepoztlan')).toEqual(['Destino Tepoztlán']);
+    expect(await nombres('q=Vedado')).toEqual(['Destino Habana']);
+    const res = await request(app).get(`/api/search?q=${encodeURIComponent('habana, Cuba')}`);
+    expect(res.body.data.results.map((p) => p.name)).toEqual(['Destino Habana']);
+    expect(res.body.data.filters_applied).toMatchObject({ country: 'CU', city: 'habana' });
+    expect(await nombres(`q=${encodeURIComponent('Habana, México')}`)).toEqual([]);
+  });
+
+  test('un pais que se llama como una ciudad busca la ciudad si el pais no tiene anuncios', async () => {
+    // «Granada» es Grenada en espanol: sin anuncios alli, gana la ciudad.
+    const res = await request(app).get('/api/search?q=Granada');
+    expect(res.body.data.results.map((p) => p.name)).toEqual(['Destino Granada']);
+    expect(res.body.data.filters_applied).toEqual(expect.objectContaining({ city: 'Granada' }));
+    expect(res.body.data.filters_applied.country).toBeUndefined();
+  });
+
+  test('errores de escritura: corrige y dice que escribio el cliente', async () => {
+    const buscar = async (q) => (await request(app).get(`/api/search?q=${encodeURIComponent(q)}`)).body.data;
+
+    const habana = await buscar('Habanna');
+    expect(habana.results.map((p) => p.name)).toContain('Destino Habana');
+    expect(habana.results.every((p) => /habana/i.test(p.location.city))).toBe(true);
+    expect(habana.filters_applied).toMatchObject({ city: 'Habana', corrected_from: 'Habanna' });
+
+    const tepoz = await buscar('Tepostlan');
+    expect(tepoz.results.map((p) => p.name)).toEqual(['Destino Tepoztlán']);
+
+    const mexico = await buscar('Mejico');
+    expect(mexico.filters_applied).toMatchObject({ country: 'MX', corrected_from: 'Mejico' });
+    expect(new Set(mexico.results.map((p) => p.location.country))).toEqual(new Set(['MX']));
+
+    // Un pais mal escrito sin anuncios: se dice que pais se entendio.
+    const japon = await buscar('Japom');
+    expect(japon.total_count).toBe(0);
+    expect(japon.filters_applied).toMatchObject({ country: 'JP', corrected_from: 'Japom' });
+
+    // Lo que esta bien escrito no lleva aviso de correccion.
+    expect((await buscar('Vedado')).filters_applied.corrected_from).toBeUndefined();
+  });
+
+  test('el pais elegido y el escrito no se mezclan', async () => {
+    expect(await nombres('country=MX&q=Cuba')).toEqual([]);
+    expect(await nombres('country=MX&city=Tepoztlan')).toEqual(['Destino Tepoztlán']);
+  });
+
+  test('paises con anuncios y cuantos tiene cada uno', async () => {
+    const res = await request(app).get('/api/search/countries');
+    expect(res.status).toBe(200);
+    const { countries } = res.body.data;
+    const activos = async (country) => Property.countDocuments({
+      tenant_id: tenant._id, status: 'active', suspended: { $ne: true }, 'location.country': country,
+    });
+    expect(countries.find((c) => c.country === 'MX').count).toBe(await activos('MX'));
+    expect(countries.find((c) => c.country === 'CU').count).toBe(await activos('CU'));
+    expect(countries.map((c) => c.country)).not.toContain('NI'); // solo suspendido
+    const counts = countries.map((c) => c.count);
+    expect([...counts].sort((a, b) => b - a)).toEqual(counts);
+  });
+
+  test('excursiones: un pais escrito en la ciudad filtra el pais', async () => {
+    const organizer = await makeUser('organizer');
+    const futuro = new Date(Date.now() + 20 * 24 * 3600 * 1000);
+    const excursion = (title, location) => Experience.create({
+      tenant_id: tenant._id, organizer_id: organizer._id, title, description: 'd', location, date: futuro,
+      max_participants: 5, pricing: [{ audience: 'tourist', currency: 'USD', amount: 20 }], status: 'active',
+    });
+    await excursion('Excursion Cuba', { city: 'Viñales', country: 'CU' });
+    await excursion('Excursion México', { city: 'Tulum', country: 'MX' });
+
+    const titulos = async (qs) => (await request(app).get(`/api/experiences?${qs}`)).body.data.experiences.map((e) => e.title);
+    const cuba = await request(app).get('/api/experiences?city=Cuba');
+    expect(cuba.body.data.experiences.map((e) => e.title)).toContain('Excursion Cuba');
+    expect(cuba.body.data.experiences.map((e) => e.title)).not.toContain('Excursion México');
+    expect(cuba.body.data.filters_applied).toEqual({ country: 'CU', city: '' });
+    expect(await titulos('city=vinales')).toEqual(['Excursion Cuba']);
+    expect(await titulos('country=MX&city=Cuba')).toEqual([]);
+    const mal = await request(app).get('/api/experiences?city=Binales');
+    expect(mal.body.data.experiences.map((e) => e.title)).toEqual(['Excursion Cuba']);
+    expect(mal.body.data.filters_applied).toMatchObject({ city: 'Viñales', corrected_from: 'Binales' });
+  });
+});

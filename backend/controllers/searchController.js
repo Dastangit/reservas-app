@@ -1,22 +1,47 @@
+const mongoose = require('mongoose');
 const Property = require('../models/Property');
 const Booking = require('../models/Booking');
 const { heroPhotosWithStatus } = require('./heroPhotoController');
-const { escapeRegex, parsePagination } = require('../utils/helpers');
-const { normalizeCountry } = require('../utils/countries');
+const { parsePagination } = require('../utils/helpers');
+const { findDestination, looseRegex } = require('../utils/destination');
+
+// Filtro de lugar: el pais exacto y la ciudad o el barrio (sin tildes).
+function propertyPlaceFilter({ country, city, conflict }) {
+  const filter = {};
+  if (conflict) filter['location.country'] = { $in: [] };
+  else if (country) filter['location.country'] = country;
+  if (city) {
+    const place = looseRegex(city);
+    filter.$or = [{ 'location.city': place }, { 'location.neighborhood': place }];
+  }
+  return filter;
+}
 
 exports.search = async (req, res, next) => {
   try {
     const {
-      check_in, check_out, num_guests, city, country,
+      q, check_in, check_out, num_guests, city, country,
       min_price, max_price, type, amenities,
       rating_min, sort_by,
     } = req.query;
     const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 10, maxLimit: 50 });
 
-    const query = { tenant_id: req.tenantId, status: 'active', suspended: { $ne: true } };
+    const base = { tenant_id: req.tenantId, status: 'active', suspended: { $ne: true } };
 
-    if (city) query['location.city'] = new RegExp(escapeRegex(city), 'i');
-    if (normalizeCountry(country)) query['location.country'] = normalizeCountry(country);
+    // q es la caja «¿A donde vas?»: pais, ciudad, barrio o «ciudad, pais».
+    // Tolera errores de escritura («Habanna», «Mejico», «Kuba»).
+    const destination = await findDestination({ q, city, country }, {
+      hasResults: (d) => Property.exists({ ...base, ...propertyPlaceFilter(d) }),
+      places: async (placeCountry) => {
+        const where = placeCountry ? { ...base, 'location.country': placeCountry } : base;
+        const [cities, neighborhoods] = await Promise.all([
+          Property.distinct('location.city', where),
+          Property.distinct('location.neighborhood', where),
+        ]);
+        return [...cities, ...neighborhoods];
+      },
+    });
+    const query = { ...base, ...propertyPlaceFilter(destination) };
     if (num_guests) query.max_guests = { $gte: Number(num_guests) };
     if (min_price || max_price) {
       query.price_per_night = {};
@@ -62,8 +87,9 @@ exports.search = async (req, res, next) => {
     ]);
 
     const filters_applied = {};
-    if (city) filters_applied.city = city;
-    if (normalizeCountry(country)) filters_applied.country = normalizeCountry(country);
+    if (destination.city) filters_applied.city = destination.city;
+    if (destination.country) filters_applied.country = destination.country;
+    if (destination.corrected_from) filters_applied.corrected_from = destination.corrected_from;
     if (check_in) filters_applied.check_in = check_in;
     if (check_out) filters_applied.check_out = check_out;
     if (num_guests) filters_applied.num_guests = Number(num_guests);
@@ -84,6 +110,26 @@ exports.search = async (req, res, next) => {
         filters_applied,
       },
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Paises con anuncios activos y cuantos tiene cada uno, para que el cliente
+// que no indico destino elija uno («Cuba · 12»).
+exports.getCountries = async (req, res, next) => {
+  try {
+    const rows = await Property.aggregate([
+      { $match: {
+        tenant_id: new mongoose.Types.ObjectId(String(req.tenantId)),
+        status: 'active',
+        suspended: { $ne: true },
+        'location.country': { $type: 'string', $ne: '' },
+      } },
+      { $group: { _id: '$location.country', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+    ]);
+    res.json({ success: true, data: { countries: rows.map((r) => ({ country: r._id, count: r.count })) } });
   } catch (error) {
     next(error);
   }

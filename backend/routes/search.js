@@ -1,5 +1,5 @@
 const express = require('express');
-const { search, getDestinations } = require('../controllers/searchController');
+const { search, getDestinations, getCountries } = require('../controllers/searchController');
 const { optionalAuth } = require('../middleware/auth');
 const { setTenant } = require('../middleware/tenant');
 
@@ -11,5 +11,6 @@ router.use(setTenant);
 
 router.get('/', search);
 router.get('/destinations', getDestinations);
+router.get('/countries', getCountries);
 
 module.exports = router;

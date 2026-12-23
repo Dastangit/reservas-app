@@ -3,7 +3,7 @@ import PropertyCard from '../components/PropertyCard.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import seo from '../utils/seo.js';
-import { countryOptions } from '../utils/places.js';
+import { countryOptions, countryName, syncDestinationFilters, showResultsCount } from '../utils/places.js';
 import { propertyTypeOptions } from '../utils/propertyTypes.js';
 
 const SearchPage = {
@@ -33,6 +33,7 @@ const SearchPage = {
           <div class="search-header">
             <h1>${t('search.title')}</h1>
           </div>
+          <div id="destination-chips" class="destination-chips"></div>
           
           <div class="search-layout">
             <aside class="search-filters">
@@ -109,6 +110,15 @@ const SearchPage = {
       });
     }
 
+    // Elegir un destino de la lista («Cuba · 12») filtra ese pais.
+    document.getElementById('destination-chips')?.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-country]');
+      if (!chip) return;
+      document.getElementById('filter-country').value = chip.dataset.country;
+      document.getElementById('filter-city').value = '';
+      this.applyFilters();
+    });
+
     await this.loadProperties();
   },
 
@@ -146,12 +156,42 @@ const SearchPage = {
       const properties = response.data?.results || [];
       const total = response.data?.total_count || 0;
 
-      countEl.textContent = `${total} ${i18n.t('search.resultsFound')}`;
+      const applied = response.data?.filters_applied || {};
+      syncDestinationFilters('/search', applied);
+      showResultsCount(countEl, `${total} ${i18n.t('search.resultsFound')}`, applied);
       seo.setListIndexable(total);
       grid.innerHTML = PropertyCard.renderGrid(properties);
+      await this.renderDestinationChips(applied, total);
     } catch (error) {
       grid.innerHTML = `<p class="error">${i18n.t('search.errorLoading')}</p>`;
     }
+  },
+
+  // Sin destino, o sin resultados, se ofrecen los paises que tienen anuncios
+  // para que el cliente elija uno; nunca se mezclan paises a ciegas.
+  async renderDestinationChips(applied, total) {
+    const box = document.getElementById('destination-chips');
+    if (!box) return;
+    const noDestination = !applied.country && !applied.city;
+    let countries = [];
+    if (noDestination || total === 0) {
+      try {
+        countries = (await api.get('/search/countries')).data?.countries || [];
+      } catch {
+        countries = [];
+      }
+    }
+    countries = countries.filter((c) => c.country !== applied.country);
+    if (countries.length === 0) {
+      box.innerHTML = '';
+      return;
+    }
+    const title = i18n.t(noDestination ? 'search.chooseDestination' : 'search.otherDestinations');
+    box.innerHTML = `
+      <p class="destination-chips-title">${title}</p>
+      <div class="destination-chips-list">
+        ${countries.map((c) => `<button type="button" class="btn btn-outline btn-sm" data-country="${escapeHtml(c.country)}">${escapeHtml(countryName(c.country))} · ${Number(c.count)}</button>`).join('')}
+      </div>`;
   }
 };
 

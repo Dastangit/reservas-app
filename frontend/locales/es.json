@@ -286,7 +286,10 @@
     "applyFilters": "Aplicar filtros",
     "loadingProperties": "Cargando alojamientos...",
     "resultsFound": "alojamientos encontrados",
-    "errorLoading": "Error al cargar alojamientos"
+    "errorLoading": "Error al cargar alojamientos",
+    "chooseDestination": "Elige un destino",
+    "otherDestinations": "Destinos con anuncios",
+    "correctedFrom": "Mostrando resultados para «{place}». Escribiste «{typed}»."
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
