@@ -172,7 +172,7 @@ exports.updatePlace = async (req, res, next) => {
     const place = await Place.findOneAndUpdate(
       { _id: req.params.id, tenant_id: req.tenantId },
       { $set: { ...data, ...(onlyVisibility ? {} : { admin_edited: true }) } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
     if (!place) {
       return res.status(404).json({ success: false, error: 'Place not found' });

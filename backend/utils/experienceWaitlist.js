@@ -38,7 +38,7 @@ async function promoteNextWaitlistEntry(tenantId, experienceId) {
       $expr: { $lte: [{ $add: ['$current_participants', next.num_spots_requested] }, '$max_participants'] },
     },
     { $inc: { current_participants: next.num_spots_requested } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!updatedExperience) return null; // no alcanzan los cupos liberados para este pedido

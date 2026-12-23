@@ -33,7 +33,7 @@ const run = async () => {
     const tenant = await Tenant.findOneAndUpdate(
       { domain: OLD_DOMAIN },
       { $set: { domain: NEW_DOMAIN, name: NEW_NAME, admin_email: NEW_EMAIL } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!tenant) {
@@ -48,7 +48,7 @@ const run = async () => {
     const admin = await User.findOneAndUpdate(
       { email: OLD_EMAIL },
       { $set: { email: NEW_EMAIL } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (admin) {

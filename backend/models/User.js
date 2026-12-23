@@ -113,14 +113,13 @@ const userSchema = new mongoose.Schema({
 
 const nowToTheSecond = () => new Date(Math.floor(Date.now() / 1000) * 1000);
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password_hash')) return next();
+userSchema.pre('save', async function () {
+  if (!this.isModified('password_hash')) return;
   const salt = await bcrypt.genSalt(10);
   this.password_hash = await bcrypt.hash(this.password_hash, salt);
   // Con la contrasena nueva, las sesiones abiertas (p. ej. la de quien la robo)
   // se cierran al momento, no cuando vence su token.
   if (!this.isNew) this.tokens_valid_after = nowToTheSecond();
-  next();
 });
 
 // Cierra al momento todas las sesiones de la cuenta (no guarda).
