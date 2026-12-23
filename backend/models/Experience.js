@@ -32,11 +32,11 @@ const experienceSchema = new mongoose.Schema({
   },
   category: String, // tour, hiking, culinary, class, etc.
   location: {
-    city: { type: String, required: true },
+    city: { type: String, required: true, trim: true },
     // ISO 3166-1 alfa-2 ("MX", "CU"). Obligatorio al crear (validado en la ruta).
     country: { type: String, uppercase: true, trim: true, match: /^[A-Z]{2}$/ },
     // Punto de encuentro: es publico (la gente tiene que llegar).
-    address: String,
+    address: { type: String, trim: true },
     geo: pointSchema,
   },
   date: {

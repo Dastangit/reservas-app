@@ -89,7 +89,8 @@
     "exactAddressAfterApproval": "Ves el barrio y la zona aproximada en la ficha del alojamiento. La dirección exacta se comparte cuando se aprueba la reserva.",
     "questionsContact": "¿Dudas? Escríbenos",
     "hostLabel": "Anfitrión",
-    "featuredTitle": "Alojamientos destacados"
+    "featuredTitle": "Alojamientos destacados",
+    "photoAlt": "{name} – foto {n} de {total}"
   },
   "booking": {
     "checkIn": "Entrada",

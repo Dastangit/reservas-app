@@ -2,7 +2,7 @@ import i18n from '../i18n.js';
 
 const SITE_URL = 'https://reservas-app-blue.vercel.app';
 const DEFAULT_TITLE = 'Elysio Experiences';
-const DEFAULT_DESCRIPTION = 'Book authentic accommodations and experiences with trusted hosts across Latin America and the Caribbean.';
+const DEFAULT_DESCRIPTION = 'Book authentic accommodations and experiences with trusted hosts around the world.';
 
 function setMetaContent(selector, content) {
   const el = document.querySelector(selector);
@@ -106,6 +106,17 @@ const seo = {
 
   reset() {
     this.set({});
+  },
+
+  /**
+   * Listas publicas (/search, /experiences): sin anuncios no se indexan (contenido
+   * pobre), pero se siguen sus enlaces. El sitemap las quita igual (middleware.js).
+   * Con filtros no cambia nada: esas URL ya tienen canonical a la lista sin filtros.
+   */
+  setListIndexable(total) {
+    if ([...new URLSearchParams(window.location.search).keys()].length > 0) return;
+    setRobots(false); // crea la etiqueta si falta
+    document.querySelector('meta[name="robots"]').setAttribute('content', total > 0 ? 'index, follow' : 'noindex, follow');
   },
 };
 

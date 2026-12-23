@@ -89,7 +89,8 @@
     "exactAddressAfterApproval": "L'annonce indique le quartier et la zone approximative. L'adresse exacte est communiquée une fois la réservation approuvée.",
     "questionsContact": "Des questions ? Écrivez-nous",
     "hostLabel": "Hôte",
-    "featuredTitle": "Logements à la une"
+    "featuredTitle": "Logements à la une",
+    "photoAlt": "{name} – photo {n} sur {total}"
   },
   "booking": {
     "checkIn": "Arrivée",

@@ -1,19 +1,19 @@
 import { formatCurrency, truncateText } from '../utils/formatters.js';
-import { escapeHtml, safeUrl } from '../utils/escape.js';
+import { escapeHtml } from '../utils/escape.js';
 import i18n from '../i18n.js';
 import { formatPlace } from '../utils/places.js';
 import { propertyTypeLabel } from '../utils/propertyTypes.js';
+import { cardImgAttrs } from '../utils/images.js';
 
 const PropertyCard = {
   render(property) {
     const t = (key) => i18n.t(key);
     const primaryImage = property.images?.find(img => img.is_primary) || property.images?.[0];
-    const imageUrl = safeUrl(primaryImage?.url);
 
     return `
       <div class="property-card" data-id="${property._id}">
         <div class="property-card-image">
-          <img src="${imageUrl}" alt="${escapeHtml(property.name)}" loading="lazy">
+          <img ${cardImgAttrs(primaryImage?.url)} alt="${escapeHtml(property.name)}" loading="lazy">
           <span class="property-type">${escapeHtml(propertyTypeLabel(property.type))}</span>
         </div>
         <div class="property-card-content">

@@ -12,6 +12,7 @@
  *   index.html                      portada en ingles (Vercel la sirve en /)
  *   prerendered/<locale>/index.html portada en es/fr (/es, /fr)
  *   prerendered/<locale>/<pagina>/index.html  resto (rewrites de vercel.json)
+ *   (/search y /experiences: solo <head>, cabecera y pie; <main> vacio)
  *
  * Uso:
  *   node scripts/prerender.mjs          # regenera los archivos
@@ -32,6 +33,10 @@ const PAGES = [
   { path: '/faq', module: 'faq' },
   { path: '/terms', module: 'terms' },
   { path: '/privacy', module: 'privacy' },
+  // Listas con datos de la API y paises de Intl: solo cabecera (title, description,
+  // canonical, hreflang, lang), cabecera y pie; el contenido lo pinta app.js.
+  { path: '/search', module: 'search', headOnly: true },
+  { path: '/experiences', module: 'experiences', headOnly: true },
 ];
 const SITE = fs.readFileSync(path.join(ROOT, 'js/utils/seo.js'), 'utf8').match(/^const SITE_URL = '([^']*)';/m)?.[1];
 // Igual que seo.set(): titulo de la pagina + nombre del sitio.
@@ -108,7 +113,7 @@ async function renderPage(page, locale) {
   window.location.pathname = localized;
 
   const { default: Page } = await load(`js/pages/${page.module}.js`);
-  let main = await Page.render();
+  let main = page.headOnly ? '' : await Page.render();
   if (page.module === 'landing') {
     // Los destacados vienen de la API: sin ella quedaria "no hay resultados".
     const empty = PropertyCard.renderGrid([]);

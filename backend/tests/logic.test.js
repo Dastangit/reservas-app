@@ -312,3 +312,17 @@ describe('servicios declarados por el anfitrion', () => {
     expect(removedAmenities(['Piscina'], ['PISCINA', 'Jardin'])).toEqual([]);
   });
 });
+
+describe('ubicacion sin espacios sobrantes', () => {
+  const Property = require('../models/Property');
+
+  test('ciudad, barrio y direccion se guardan sin espacios al principio ni al final', () => {
+    const p = new Property({ location: { city: ' Ciego de Ávila ', neighborhood: ' Centro ', address: ' Calle 1 ' } });
+    expect(p.location.city).toBe('Ciego de Ávila');
+    expect(p.location.neighborhood).toBe('Centro');
+    expect(p.location.address).toBe('Calle 1');
+    const e = new Experience({ location: { city: 'Trinidad ', address: ' Plaza Mayor' } });
+    expect(e.location.city).toBe('Trinidad');
+    expect(e.location.address).toBe('Plaza Mayor');
+  });
+});

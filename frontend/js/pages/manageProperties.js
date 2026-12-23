@@ -4,6 +4,7 @@ import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatPlace } from '../utils/places.js';
 import { statusLabel } from '../utils/statusLabel.js';
+import { cardImgAttrs } from '../utils/images.js';
 
 const ManagePropertiesPage = {
   async render() {
@@ -46,7 +47,7 @@ const ManagePropertiesPage = {
 
       list.innerHTML = properties.map(p => `
         <div class="property-list-item">
-          <img loading="lazy" src="${escapeHtml(p.images?.[0]?.url || '/assets/placeholder.svg')}" alt="${escapeHtml(p.name)}">
+          <img loading="lazy" ${cardImgAttrs(p.images?.[0]?.url)} alt="${escapeHtml(p.name)}">
           <div class="property-info">
             <h3>${escapeHtml(p.name)}</h3>
             <p>${escapeHtml(formatPlace(p.location))}</p>

@@ -2,6 +2,7 @@ import api from '../api.js';
 import PropertyCard from '../components/PropertyCard.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import seo from '../utils/seo.js';
 import { countryOptions } from '../utils/places.js';
 import { propertyTypeOptions } from '../utils/propertyTypes.js';
 
@@ -146,6 +147,7 @@ const SearchPage = {
       const total = response.data?.total_count || 0;
 
       countEl.textContent = `${total} ${i18n.t('search.resultsFound')}`;
+      seo.setListIndexable(total);
       grid.innerHTML = PropertyCard.renderGrid(properties);
     } catch (error) {
       grid.innerHTML = `<p class="error">${i18n.t('search.errorLoading')}</p>`;

@@ -6,6 +6,7 @@ import { escapeHtml } from '../utils/escape.js';
 import { formatPlace } from '../utils/places.js';
 import { isPoint, showPointMap, directionsUrl } from '../utils/map.js';
 import { nearPlacesButtonHtml, nearPlacesListHtml, bindNearPlaces } from '../utils/nearPlaces.js';
+import { galleryImgAttrs, galleryAlt } from '../utils/images.js';
 
 const ExperienceDetailPage = {
   experience: null,
@@ -89,7 +90,7 @@ const ExperienceDetailPage = {
         <div class="container">
           <div class="property-gallery${(exp.images?.length || 0) <= 1 ? ' property-gallery--single' : ''}">
             ${exp.images?.length ? exp.images.map((img, i) => `
-              <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.title || exp.title)}" class="${i === 0 ? 'main' : 'thumb'}" loading="${i === 0 ? 'eager' : 'lazy'}">
+              <img ${galleryImgAttrs(img.url, exp.images.length === 1 ? 'single' : (i === 0 ? 'main' : 'thumb'))} alt="${escapeHtml(galleryAlt(img, exp.title, i, exp.images.length, t))}" class="${i === 0 ? 'main' : 'thumb'}" loading="${i === 0 ? 'eager' : 'lazy'}">
             `).join('') : `<img src="/assets/placeholder.svg" alt="${escapeHtml(exp.title)}">`}
           </div>
 

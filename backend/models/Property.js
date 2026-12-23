@@ -69,13 +69,13 @@ const propertySchema = new mongoose.Schema({
     required: [true, 'Description is required'],
   },
   location: {
-    city: { type: String, required: true },
+    city: { type: String, required: true, trim: true },
     // ISO 3166-1 alfa-2 ("MX", "CU"). Obligatorio al crear (validado en la ruta).
     country: { type: String, uppercase: true, trim: true, match: /^[A-Z]{2}$/ },
-    neighborhood: String,
+    neighborhood: { type: String, trim: true },
     // Direccion y punto exactos: solo para el dueno, el admin y el turista con
     // la reserva aprobada. En publico va `approx` (ver utils/geo.js).
-    address: String,
+    address: { type: String, trim: true },
     geo: pointSchema,
     approx: pointSchema,
   },
