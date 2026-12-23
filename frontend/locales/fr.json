@@ -47,6 +47,18 @@
       "night": "nuit"
     }
   },
+  "landingAbout": {
+    "title": "Des logements d'hôtes locaux, vérifiés un par un",
+    "intro": "Elysio Experiences réunit des locations de vacances proposées par des hôtes locaux dans de nombreux pays : maisons, appartements et chambres pour vivre la destination comme un habitant. Vous pouvez chercher par ville, dates, prix et nombre de voyageurs sans créer de compte.",
+    "hostsTitle": "Des hôtes et des logements vérifiés",
+    "hostsText": "Notre équipe approuve chaque compte d'hôte et vérifie chaque logement avant qu'il n'apparaisse sur le site. L'hôte indique, point par point, ce que comprend son logement et aussi ce qu'il ne propose pas. Lors de la réservation, nous enregistrons cette liste avec votre réservation : si elle change ensuite, c'est ce que vous avez vu en réservant qui compte. Avant de réserver, vous voyez le quartier et une zone approximative sur la carte. L'adresse exacte et le contact de l'hôte vous parviennent une fois votre réservation approuvée.",
+    "feeTitle": "Réservez avec des frais de 7 USD",
+    "feeText": "Pour réserver, vous ne payez que des frais de 7 USD par QvaPay ou PayPal, et le paiement est confirmé en quelques minutes. Vous réglez le reste du séjour à l'hôte sur place, en une fois à l'arrivée ou jour après jour. Les frais sont remboursés si le problème vient de la plateforme. Pour les hôtes, la publication est gratuite.",
+    "nearbyTitle": "Que faire près de votre logement",
+    "nearbyText": "Dans Expériences, nous réunissons ce qui se passe dans chaque destination : fêtes, concerts, restaurants, événements culturels, excursions et cours, publiés par des organisateurs locaux. Vous trouvez ainsi au même endroit où dormir et quoi faire autour.",
+    "reviewsTitle": "Des avis honnêtes",
+    "reviewsText": "Après chaque séjour, voyageur et hôte s'évaluent à l'aveugle : aucun ne voit l'avis de l'autre avant que les deux l'aient écrit ou que 14 jours se soient écoulés. Les avis que vous lisez sont donc sincères."
+  },
   "howItWorks": {
     "title": "Comment ça marche",
     "step1": {
