@@ -60,6 +60,20 @@ const LandingPage = {
         </div>
       </section>
 
+      <section class="landing-about" aria-labelledby="landing-about-title">
+        <div class="container">
+          <h2 id="landing-about-title">${t('landingAbout.title')}</h2>
+          <p class="landing-about-intro">${t('landingAbout.intro')}</p>
+          <div class="landing-about-grid">
+            ${['hosts', 'fee', 'nearby', 'reviews'].map((key) => `
+              <div class="landing-about-item">
+                <h3>${t(`landingAbout.${key}Title`)}</h3>
+                <p>${t(`landingAbout.${key}Text`)}</p>
+              </div>`).join('')}
+          </div>
+        </div>
+      </section>
+
       <section class="cta-section">
         <div class="container">
           <h2>${t('host.becomeHost')}</h2>

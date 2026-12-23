@@ -1425,6 +1425,56 @@ img[src="/assets/placeholder.svg"] {
   gap: var(--grid-gap);
 }
 
+/* ===== LANDING ABOUT (texto de la portada) ===== */
+.landing-about {
+  background: var(--background);
+  border-top: 1px solid var(--border);
+  padding: var(--section-py) var(--section-px);
+}
+
+.landing-about .container {
+  max-width: 920px;
+}
+
+.landing-about h2 {
+  text-align: center;
+  color: var(--text);
+  margin-bottom: var(--space-md);
+}
+
+.landing-about-intro {
+  max-width: 680px;
+  margin: 0 auto var(--space-2xl);
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--text-light);
+  line-height: 1.7;
+}
+
+.landing-about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-xl) var(--space-2xl);
+}
+
+.landing-about-item h3 {
+  color: var(--primary);
+  font-size: 20px;
+  margin-bottom: var(--space-sm);
+}
+
+.landing-about-item p {
+  color: var(--text-light);
+  font-size: var(--fs-base);
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .landing-about-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ===== CTA SECTION ===== */
 .cta-section {
   background: var(--background);
