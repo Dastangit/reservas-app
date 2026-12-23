@@ -107,7 +107,7 @@ exports.updateExperience = async (req, res, next) => {
     }
 
     const updated = await Experience.findByIdAndUpdate(req.params.id, allowedUpdates, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
 
@@ -260,7 +260,7 @@ exports.updateRecurrence = async (req, res, next) => {
     const allowedUpdates = normalizeExperienceInput(pickFields(req.body, RECURRENCE_FIELDS), req.user._id, recurrence);
 
     const updated = await ExperienceRecurrence.findByIdAndUpdate(req.params.id, allowedUpdates, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
 
@@ -275,7 +275,7 @@ exports.pauseRecurrence = async (req, res, next) => {
     const recurrence = await ExperienceRecurrence.findOneAndUpdate(
       { _id: req.params.id, tenant_id: req.tenantId, organizer_id: req.user._id },
       { status: 'paused' },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!recurrence) {
@@ -293,7 +293,7 @@ exports.endRecurrence = async (req, res, next) => {
     const recurrence = await ExperienceRecurrence.findOneAndUpdate(
       { _id: req.params.id, tenant_id: req.tenantId, organizer_id: req.user._id },
       { status: 'ended' },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!recurrence) {

@@ -591,7 +591,7 @@ exports.adminEditProperty = async (req, res, next) => {
     }
 
     const before = property.toObject();
-    const updated = await Property.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true });
+    const updated = await Property.findByIdAndUpdate(req.params.id, updates, { returnDocument: 'after', runValidators: true });
     await flagOfferChanges(req.tenantId, before, updates)
       .catch((err) => console.error('[Oferta] No se pudieron marcar las reservas afectadas:', err.message));
     res.json({ success: true, data: { property: updated } });
@@ -680,7 +680,7 @@ exports.adminBlockDates = async (req, res, next) => {
             },
           },
         },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       );
       return { block: updated.blocked_dates[updated.blocked_dates.length - 1] };
     });
