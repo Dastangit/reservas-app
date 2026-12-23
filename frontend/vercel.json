@@ -9,7 +9,7 @@
       "destination": "https://reservas.179-66-134-238.sslip.io/api/:path*"
     },
     {
-      "source": "/:page(how-it-works|faq|terms|privacy)",
+      "source": "/:page(how-it-works|faq|terms|privacy|search|experiences)",
       "destination": "/prerendered/en/:page/index.html"
     },
     {
@@ -17,7 +17,7 @@
       "destination": "/prerendered/:lang/index.html"
     },
     {
-      "source": "/:lang(es|fr)/:page(how-it-works|faq|terms|privacy)",
+      "source": "/:lang(es|fr)/:page(how-it-works|faq|terms|privacy|search|experiences)",
       "destination": "/prerendered/:lang/:page/index.html"
     },
     {

@@ -53,11 +53,11 @@ const LOCALE_MD = {
   en: {
     HOME: `# Elysio Experiences
 
-Where hospitality meets exploration. Connect with authentic accommodations and trusted hosts across Latin America and the Caribbean.
+Where hospitality meets exploration. Connect with authentic accommodations and trusted hosts around the world.
 
 ## What this platform does
 
-Elysio Experiences is a booking platform connecting international tourists with local hosts offering vacation rentals and experiences across Latin America and the Caribbean.
+Elysio Experiences is a booking platform connecting international tourists with local hosts offering vacation rentals and experiences around the world.
 
 ## Key links
 
@@ -76,7 +76,7 @@ Elysio Experiences is a booking platform connecting international tourists with 
 
 ## For Tourists
 
-1. **Search Properties** — Browse verified accommodations across Latin America and the Caribbean. Filter by location, price, guests, and amenities. No login required to search.
+1. **Search Properties** — Browse verified accommodations around the world. Filter by location, price, guests, and amenities. No login required to search.
 2. **Book & Pay Fee** — Select dates and number of guests, then pay a $7 USD booking fee to secure the reservation. This fee is non-refundable. The remainder is paid directly at the accommodation.
 3. **Admin Approval** — The admin team reviews the reservation, typically within 24 hours, and sends an email notification once approved or rejected.
 4. **Enjoy Your Stay** — Once approved, check-in details are shared. Pay the remainder directly at the accommodation, then leave a review.
@@ -129,7 +129,7 @@ Only name, email, phone (optional), and booking information are collected. Data 
 `,
     SEARCH: `# Search Properties — Elysio Experiences
 
-Browse verified vacation rental properties across Latin America and the Caribbean. No login required to search.
+Browse verified vacation rental properties around the world. No login required to search.
 
 ## Filters available
 
@@ -150,7 +150,7 @@ For a structured, real-time list of properties, use the public read-only API ins
 `,
     EXPERIENCES: `# Experiences — Elysio Experiences
 
-Browse local experiences and activities across Latin America and the Caribbean, hosted by verified organizers. Pricing may vary by currency (CUP/USD/USDT) and audience (local/tourist).
+Browse local experiences and activities around the world, hosted by verified organizers. Prices are set by each organizer in their own currency and may vary by audience (local/tourist).
 
 ## Machine-readable data
 
@@ -170,11 +170,11 @@ For a structured, real-time list of experiences, use the public read-only API in
   es: {
     HOME: `# Elysio Experiences
 
-Donde la hospitalidad se encuentra con la exploración. Conectate con alojamientos auténticos y anfitriones de confianza en Latinoamérica y el Caribe.
+Donde la hospitalidad se encuentra con la exploración. Conectate con alojamientos auténticos y anfitriones de confianza en todo el mundo.
 
 ## Qué hace esta plataforma
 
-Elysio Experiences es una plataforma de reservas que conecta a turistas internacionales con anfitriones locales que ofrecen alquileres vacacionales y experiencias en Latinoamérica y el Caribe.
+Elysio Experiences es una plataforma de reservas que conecta a turistas internacionales con anfitriones locales que ofrecen alquileres vacacionales y experiencias en todo el mundo.
 
 ## Links clave
 
@@ -193,7 +193,7 @@ Elysio Experiences es una plataforma de reservas que conecta a turistas internac
 
 ## Para Turistas
 
-1. **Buscar Propiedades** — Explorá alojamientos verificados en Latinoamérica y el Caribe. Filtrá por ubicación, precio, huéspedes y comodidades. No hace falta iniciar sesión para buscar.
+1. **Buscar Propiedades** — Explorá alojamientos verificados en todo el mundo. Filtrá por ubicación, precio, huéspedes y comodidades. No hace falta iniciar sesión para buscar.
 2. **Reservar y Pagar la Seña** — Elegí fechas y cantidad de huéspedes, luego pagá una seña de $7 USD para asegurar la reserva. Esta seña no es reembolsable. El resto se paga directamente en el alojamiento.
 3. **Aprobación del Admin** — El equipo de administración revisa la reserva, normalmente en menos de 24 horas, y envía un email cuando se aprueba o rechaza.
 4. **Disfrutá tu Estadía** — Una vez aprobada, se comparten los detalles del check-in. Pagá el resto directamente en el alojamiento y después dejá una reseña.
@@ -246,7 +246,7 @@ Solo se recopilan nombre, email, teléfono (opcional) e información de la reser
 `,
     SEARCH: `# Buscar Propiedades — Elysio Experiences
 
-Explorá propiedades de alquiler vacacional verificadas en Latinoamérica y el Caribe. No hace falta iniciar sesión para buscar.
+Explorá propiedades de alquiler vacacional verificadas en todo el mundo. No hace falta iniciar sesión para buscar.
 
 ## Filtros disponibles
 
@@ -267,7 +267,7 @@ Para una lista estructurada y en tiempo real de propiedades, usá la API públic
 `,
     EXPERIENCES: `# Experiencias — Elysio Experiences
 
-Explorá experiencias y actividades locales en Latinoamérica y el Caribe, organizadas por organizadores verificados. Los precios pueden variar según la moneda (CUP/USD/USDT) y el público (local/turista).
+Explorá experiencias y actividades locales en todo el mundo, organizadas por organizadores verificados. Cada organizador fija los precios en su moneda y pueden variar según el público (local/turista).
 
 ## Datos legibles por máquina
 
@@ -287,11 +287,11 @@ Para una lista estructurada y en tiempo real de experiencias, usá la API públi
   fr: {
     HOME: `# Elysio Experiences
 
-Là où l'hospitalité rencontre l'exploration. Connectez-vous à des hébergements authentiques et des hôtes de confiance en Amérique Latine et dans les Caraïbes.
+Là où l'hospitalité rencontre l'exploration. Connectez-vous à des hébergements authentiques et des hôtes de confiance dans le monde entier.
 
 ## Ce que fait cette plateforme
 
-Elysio Experiences est une plateforme de réservation qui connecte les touristes internationaux avec des hôtes locaux proposant des locations de vacances et des expériences en Amérique Latine et dans les Caraïbes.
+Elysio Experiences est une plateforme de réservation qui connecte les touristes internationaux avec des hôtes locaux proposant des locations de vacances et des expériences dans le monde entier.
 
 ## Liens clés
 
@@ -310,7 +310,7 @@ Elysio Experiences est une plateforme de réservation qui connecte les touristes
 
 ## Pour les Touristes
 
-1. **Rechercher des Propriétés** — Parcourez des hébergements vérifiés en Amérique Latine et dans les Caraïbes. Filtrez par lieu, prix, nombre d'invités et équipements. Aucune connexion requise pour rechercher.
+1. **Rechercher des Propriétés** — Parcourez des hébergements vérifiés dans le monde entier. Filtrez par lieu, prix, nombre d'invités et équipements. Aucune connexion requise pour rechercher.
 2. **Réserver et Payer les Frais** — Sélectionnez les dates et le nombre d'invités, puis payez des frais de réservation de 7 USD pour sécuriser la réservation. Ces frais ne sont pas remboursables. Le reste est payé directement à l'hébergement.
 3. **Approbation de l'Administrateur** — L'équipe d'administration examine la réservation, généralement sous 24 heures, et envoie une notification par email une fois approuvée ou rejetée.
 4. **Profitez de votre Séjour** — Une fois approuvés, les détails d'arrivée sont partagés. Payez le solde directement à l'hébergement, puis laissez un avis.
@@ -363,7 +363,7 @@ Seuls le nom, l'email, le téléphone (facultatif) et les informations de réser
 `,
     SEARCH: `# Rechercher des Propriétés — Elysio Experiences
 
-Parcourez des locations de vacances vérifiées en Amérique Latine et dans les Caraïbes. Aucune connexion requise pour rechercher.
+Parcourez des locations de vacances vérifiées dans le monde entier. Aucune connexion requise pour rechercher.
 
 ## Filtres disponibles
 
@@ -384,7 +384,7 @@ Pour une liste structurée et en temps réel des propriétés, utilisez l'API pu
 `,
     EXPERIENCES: `# Expériences — Elysio Experiences
 
-Parcourez des expériences et activités locales en Amérique Latine et dans les Caraïbes, proposées par des organisateurs vérifiés. Les tarifs peuvent varier selon la devise (CUP/USD/USDT) et le public (local/touriste).
+Parcourez des expériences et activités locales dans le monde entier, proposées par des organisateurs vérifiés. Chaque organisateur fixe ses tarifs dans sa devise ; ils peuvent varier selon le public (local/touriste).
 
 ## Données lisibles par machine
 
@@ -583,10 +583,12 @@ async function getMarkdown(pathname) {
 // lastmod: fecha del ultimo cambio del texto de la pagina (locales pages.*);
 // actualizala al editarlo. `listings` toma la fecha del anuncio activo mas
 // reciente. /login y /register no van: son noindex (vercel.json).
+// `hideWhenEmpty`: la pagina sale del sitemap mientras no haya anuncios activos
+// (una lista vacia es contenido pobre); si la API fallo, se queda.
 const STATIC_SITEMAP_ENTRIES = [
   { loc: '/', changefreq: 'weekly', priority: '1.0', listings: ['properties', 'experiences'] },
-  { loc: '/search', changefreq: 'daily', priority: '0.9', listings: ['properties'] },
-  { loc: '/experiences', changefreq: 'daily', priority: '0.9', listings: ['experiences'] },
+  { loc: '/search', changefreq: 'daily', priority: '0.9', listings: ['properties'], hideWhenEmpty: true },
+  { loc: '/experiences', changefreq: 'daily', priority: '0.9', listings: ['experiences'], hideWhenEmpty: true },
   { loc: '/how-it-works', changefreq: 'monthly', priority: '0.7', lastmod: '2026-10-31' },
   { loc: '/faq', changefreq: 'monthly', priority: '0.6', lastmod: '2026-10-31' },
   { loc: '/terms', changefreq: 'yearly', priority: '0.3', lastmod: '2026-10-31' },
@@ -664,8 +666,10 @@ async function buildSitemapXml() {
     experiences: experiences.filter((e) => !e.status || e.status === 'active' || e.status === 'approved'),
   };
 
-  for (const { listings, ...entry } of STATIC_SITEMAP_ENTRIES) {
-    if (listings) entry.lastmod = latestDay(listings.flatMap((k) => listed[k]));
+  for (const { listings, hideWhenEmpty, ...entry } of STATIC_SITEMAP_ENTRIES) {
+    const items = listings ? listings.flatMap((k) => listed[k]) : [];
+    if (hideWhenEmpty && complete && items.length === 0) continue;
+    if (listings) entry.lastmod = latestDay(items);
     pushLocaleVariants(entry);
   }
 
@@ -753,7 +757,7 @@ async function buildSocialHtml(pathname) {
   const name = propertyMatch ? item.name : item.title;
   if (!name) return null;
   const title = `${name} | Elysio Experiences`;
-  const description = shorten(item.description, 200) || 'Book authentic stays and local experiences with trusted hosts across Latin America and the Caribbean.';
+  const description = shorten(item.description, 200) || 'Book authentic stays and local experiences with trusted hosts around the world.';
   const image = pickImageUrl(item.images);
   const url = `${SITE}${localePrefix(locale)}${stripped}`;
 

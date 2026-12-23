@@ -2,6 +2,7 @@ import api from '../api.js';
 import i18n from '../i18n.js';
 import { formatExperiencePrice, formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import { escapeHtml } from '../utils/escape.js';
+import seo from '../utils/seo.js';
 import { formatPlace, countryOptions } from '../utils/places.js';
 import { cardImgAttrs } from '../utils/images.js';
 
@@ -116,6 +117,7 @@ const ExperiencesPage = {
       const total = response.data?.total_count ?? experiences.length;
 
       countEl.textContent = `${total} ${i18n.t('experience.resultsFound')}`;
+      seo.setListIndexable(total);
 
       if (experiences.length === 0) {
         grid.innerHTML = `<p class="no-results">${i18n.t('experience.noResults')}</p>`;

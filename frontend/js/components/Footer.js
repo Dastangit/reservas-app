@@ -25,14 +25,14 @@ const Footer = {
               </p>
             </div>
             <div class="footer-links">
-              <h4>${t('footer.quickLinks')}</h4>
+              <p class="footer-title">${t('footer.quickLinks')}</p>
               <a href="/search" data-link>${t('footer.searchProperties')}</a>
               <a href="/how-it-works" data-link>${t('footer.howItWorks')}</a>
               <a href="/faq" data-link>${t('footer.faq')}</a>
               <a href="/feedback" data-link>${t('footer.sendFeedback')}</a>
             </div>
             <div class="footer-legal">
-              <h4>${t('footer.legal')}</h4>
+              <p class="footer-title">${t('footer.legal')}</p>
               <a href="/terms" data-link>${t('footer.terms')}</a>
               <a href="/privacy" data-link>${t('footer.privacy')}</a>
             </div>

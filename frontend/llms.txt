@@ -1,6 +1,6 @@
 # Elysio Experiences
 
-> Booking platform for vacation rentals and local experiences across Latin America and the Caribbean, connecting international tourists with verified local hosts and organizers.
+> Booking platform for vacation rentals and local experiences around the world, connecting international tourists with verified local hosts and organizers.
 
 Tourists can search and book verified accommodations (casas particulares, apartments, houses) and local experiences or tours without needing to log in to browse. A $7 USD non-refundable booking fee secures property reservations (no platform fee on experiences); hosts, organizers, and listings are reviewed by an admin team before going live. The remaining balance for stays is paid directly at the accommodation.
 
