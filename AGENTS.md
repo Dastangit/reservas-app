@@ -17,7 +17,7 @@ Multi-tenant vacation rental platform (worldwide; started in Cuba). Tourists sea
 
 ```bash
 npm test            # Jest: smoke, logic, notifications, backup/restore and integration (in-memory MongoDB)
-npx jest tests/backup.test.js -t 'restaurar'   # one file / one test
+npm test -- tests/backup.test.js -t 'restaurar'   # one file / one test (not bare npx jest, see below)
 npm run lint        # ESLint 10, flat config in eslint.config.js
 npm run lint:fix    # ESLint auto-fix
 npm run dev         # Nodemon dev server (port 3000)
@@ -32,7 +32,7 @@ npm run experiences:sync-indexes [-- --fix]  # Drop the old sparse { recurrence_
 ### Frontend
 
 No build step. Serve `frontend/` with any static server (e.g. `npx serve frontend`); in local dev `api.js` calls the backend on port 3000.
-Jest loads `tests/setupEnv.js` first: it blanks `TELEGRAM_*` so tests never message the real group. `otplib` stays on v12 on purpose (v13 depends on an ESM-only package that Jest cannot load without Babel).
+`npm test` runs Jest with `--experimental-vm-modules`: the MongoDB driver 7 (mongoose 9) loads `os` with a dynamic `import()`, which Jest rejects without that flag (the connection fails with "Missing required sub-document 'driver'"). Jest loads `tests/setupEnv.js` first: it blanks `TELEGRAM_*` so tests never message the real group. `otplib` stays on v12 on purpose (v13 depends on an ESM-only package that Jest cannot load without Babel).
 Admin alerts (`utils/pushNotifications.js` `notifyAdmins`) go to web push and to the Telegram group; a `body` with emails, people's names or payment references needs a `telegramBody` without them (`tests/notifications.test.js` enforces it).
 Daily backups of Atlas (M0, no built-in backups) run on the owner's PC via a systemd user timer (`deploy/pc/`); see `docs/RESPALDOS.md`.
 

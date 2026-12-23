@@ -15,7 +15,7 @@ exports.subscribe = async (req, res, next) => {
     await PushSubscription.findOneAndUpdate(
       { endpoint },
       { endpoint, keys, user_id: req.user._id, tenant_id: req.tenantId },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     );
 
     res.json({ success: true, data: { subscribed: true } });

@@ -183,7 +183,7 @@ exports.createExperienceBooking = async (req, res, next) => {
         $expr: { $lte: [{ $add: ['$current_participants', num_spots] }, '$max_participants'] },
       },
       { $inc: { current_participants: num_spots } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!updatedExperience) {

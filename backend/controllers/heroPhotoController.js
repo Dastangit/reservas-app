@@ -114,7 +114,7 @@ exports.setHeroPhoto = async (req, res, next) => {
     const heroPhoto = await HeroPhoto.findOneAndUpdate(
       { tenant_id: req.tenantId, country: listing.location?.country || '', city },
       { $set: { source_type: sourceType, source_id: listing._id, url, chosen_by: req.user._id } },
-      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+      { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true },
     );
 
     res.json({ success: true, data: { hero_photo: heroPhoto } });

@@ -215,7 +215,7 @@ exports.updateProperty = async (req, res, next) => {
     if (changedReviewable) allowedUpdates.changes_pending_review = true;
 
     property = await Property.findByIdAndUpdate(req.params.id, allowedUpdates, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
 
@@ -283,7 +283,7 @@ exports.blockDates = async (req, res, next) => {
             },
           },
         },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       );
       return { block: updated.blocked_dates[updated.blocked_dates.length - 1] };
     });
