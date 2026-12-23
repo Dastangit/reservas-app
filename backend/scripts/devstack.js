@@ -99,6 +99,24 @@ const withGeo = (location, lng, lat) => {
     });
     next();
   });
+  // Mismos rewrites que Vercel hacia archivos locales (paginas prerenderizadas);
+  // los de la API van al backend real y no aplican aqui.
+  const rewrites = require(path.join(FRONTEND, 'vercel.json')).rewrites
+    .filter((r) => r.destination.startsWith('/') && r.destination !== '/app.html')
+    .map((r) => ({
+      re: new RegExp(`^${r.source.replace(/:(\w+)\(([^)]*)\)/g, '(?<$1>$2)')}$`),
+      destination: r.destination,
+    }));
+  web.use((req, res, next) => {
+    for (const { re, destination } of rewrites) {
+      const m = req.path.match(re);
+      if (m) {
+        const file = destination.replace(/:(\w+)/g, (_, name) => m.groups[name]);
+        return res.sendFile(path.join(FRONTEND, file));
+      }
+    }
+    next();
+  });
   web.use(express.static(FRONTEND));
   web.get('*', (req, res) => res.sendFile(path.join(FRONTEND, 'app.html')));
   web.listen(5500, () => console.log('WEB http://localhost:5500'));
