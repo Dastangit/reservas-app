@@ -13,12 +13,16 @@
  *   prerendered/<locale>/index.html portada en es/fr (/es, /fr)
  *   prerendered/<locale>/<pagina>/index.html  resto (rewrites de vercel.json)
  *   (/search y /experiences: solo <head>, cabecera y pie; <main> vacio)
+ *   prerendered/shell.js            para middleware.js: carcasa app.html, rutas de
+ *                                   app.js y cabeceras de seguridad de vercel.json
+ *                                   (respuestas 404 con la carcasa de la SPA)
  *
  * Uso:
  *   node scripts/prerender.mjs          # regenera los archivos
  *   node scripts/prerender.mjs --check  # solo revisa que esten al dia (CI)
  *
- * Regeneralos al cambiar app.html, locales/*.json, esas paginas, Header o Footer.
+ * Regeneralos al cambiar app.html, locales/*.json, esas paginas, Header, Footer,
+ * las rutas de app.js o las cabeceras de vercel.json.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -166,20 +170,42 @@ const check = process.argv.includes('--check');
 const normalize = (html) => html.replace(/&copy; \d{4} /g, '&copy; YYYY ');
 const stale = [];
 
-for (const page of PAGES) {
-  for (const locale of LOCALES) {
-    const file = outputFile(page, locale);
-    const full = path.join(ROOT, file);
-    const html = await renderPage(page, locale);
-    if (check) {
-      const current = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null;
-      if (current === null || normalize(current) !== normalize(html)) stale.push(file);
-    } else {
-      fs.mkdirSync(path.dirname(full), { recursive: true });
-      fs.writeFileSync(full, html);
-    }
+function emit(file, content) {
+  const full = path.join(ROOT, file);
+  if (check) {
+    const current = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null;
+    if (current === null || normalize(current) !== normalize(content)) stale.push(file);
+  } else {
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content);
   }
 }
+
+for (const page of PAGES) {
+  for (const locale of LOCALES) {
+    emit(outputFile(page, locale), await renderPage(page, locale));
+  }
+}
+
+// ---- Modulo para middleware.js (404 reales) ----
+// El middleware corre en el Edge de Vercel: no puede leer app.html ni app.js
+// (y pedir /app.html por fetch chocaria con la proteccion de las previews).
+
+function shellModule() {
+  const routes = [...fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8')
+    .matchAll(/\.addRoute\('([^']+)'/g)].map((m) => m[1]).filter((r) => r !== '*');
+  if (routes.length < 10 || !routes.includes('/property/:id')) fail(`app.js: rutas no reconocidas (${routes.length})`);
+  const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+  const headers = vercel.headers.find((h) => h.source === '/(.*)')?.headers;
+  if (!headers?.some((h) => h.key === 'Content-Security-Policy')) fail('vercel.json: falta la CSP en "/(.*)"');
+  return `// Generado por scripts/prerender.mjs desde app.html, js/app.js y vercel.json: no editar a mano.
+export const APP_SHELL = ${JSON.stringify(TEMPLATE)};
+export const ROUTES = ${JSON.stringify(routes, null, 2)};
+export const SECURITY_HEADERS = ${JSON.stringify(headers.map((h) => [h.key, h.value]), null, 2)};
+`;
+}
+
+emit('prerendered/shell.js', shellModule());
 
 const total = PAGES.length * LOCALES.length;
 if (check) {
@@ -187,7 +213,7 @@ if (check) {
     stale.forEach((f) => process.stderr.write(`  desactualizado: ${f}\n`));
     fail('las paginas generadas no estan al dia. Regeneralas con: node frontend/scripts/prerender.mjs');
   }
-  console.log(`OK: las ${total} paginas generadas estan al dia`);
+  console.log(`OK: las ${total} paginas generadas y prerendered/shell.js estan al dia`);
 } else {
-  console.log(`OK: ${total} paginas generadas (index.html y prerendered/)`);
+  console.log(`OK: ${total} paginas generadas (index.html y prerendered/) y prerendered/shell.js`);
 }

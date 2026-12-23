@@ -1,0 +1,85 @@
+// Generado por scripts/prerender.mjs desde app.html, js/app.js y vercel.json: no editar a mano.
+export const APP_SHELL = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <meta name=\"description\" content=\"Book authentic stays and local experiences with trusted hosts around the world.\">\n  <meta name=\"theme-color\" content=\"#073B50\">\n  <title>Elysio Experiences – Vacation Rentals &amp; Experiences Around the World</title>\n  <meta property=\"og:type\" content=\"website\">\n  <meta property=\"og:site_name\" content=\"Elysio Experiences\">\n  <meta property=\"og:title\" content=\"Elysio Experiences – Vacation Rentals &amp; Experiences Around the World\">\n  <meta property=\"og:description\" content=\"Book authentic stays and local experiences with trusted hosts around the world.\">\n  <meta property=\"og:url\" content=\"https://reservas-app-blue.vercel.app/\">\n  <meta property=\"og:image\" content=\"https://reservas-app-blue.vercel.app/assets/og-image.png\">\n  <meta property=\"og:image:width\" content=\"1200\">\n  <meta property=\"og:image:height\" content=\"630\">\n  <meta name=\"twitter:card\" content=\"summary_large_image\">\n  <meta name=\"twitter:title\" content=\"Elysio Experiences – Vacation Rentals &amp; Experiences Around the World\">\n  <meta name=\"twitter:description\" content=\"Book authentic stays and local experiences with trusted hosts around the world.\">\n  <meta name=\"twitter:image\" content=\"https://reservas-app-blue.vercel.app/assets/og-image.png\">\n  <link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">\n  <link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/icons/favicon.svg\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/assets/icons/favicon-32.png\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/assets/icons/favicon-16.png\">\n  <link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/assets/icons/apple-touch-icon.png\">\n  <link rel=\"manifest\" href=\"/manifest.json\">\n  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n  <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n  <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap\" rel=\"stylesheet\">\n  <script src=\"/js/theme-init.js\"></script>\n  <link rel=\"stylesheet\" href=\"/css/theme.css\">\n  <link rel=\"stylesheet\" href=\"/css/styles.css\">\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Organization\",\n    \"name\": \"Elysio Experiences\",\n    \"url\": \"https://reservas-app-blue.vercel.app/\",\n    \"logo\": \"https://reservas-app-blue.vercel.app/assets/icons/icon-512.png\",\n    \"description\": \"Booking platform for vacation rentals and local experiences around the world, connecting travelers with verified local hosts and organizers.\",\n    \"email\": \"elysio.support@gmail.com\",\n    \"contactPoint\": {\n      \"@type\": \"ContactPoint\",\n      \"contactType\": \"customer support\",\n      \"email\": \"elysio.support@gmail.com\",\n      \"telephone\": \"+1-605-500-3653\",\n      \"availableLanguage\": [\"en\", \"es\", \"fr\"]\n    }\n  }\n  </script>\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"WebSite\",\n    \"name\": \"Elysio Experiences\",\n    \"url\": \"https://reservas-app-blue.vercel.app/\"\n  }\n  </script>\n</head>\n<body>\n  <header id=\"header\"></header>\n  <main id=\"app\"></main>\n  <footer id=\"footer\"></footer>\n  <script src=\"/js/config.js\"></script>\n  <script type=\"module\" src=\"/js/app.js\"></script>\n</body>\n</html>\n";
+export const ROUTES = [
+  "/",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/search",
+  "/property/:id",
+  "/booking/:propertyId",
+  "/booking/confirmation/:bookingId",
+  "/booking/summary/:id",
+  "/payment/checkout",
+  "/dashboard",
+  "/review/new",
+  "/feedback",
+  "/profile",
+  "/host/dashboard",
+  "/host/properties/new",
+  "/host/properties",
+  "/host/properties/:id/edit",
+  "/host/properties/:id/calendar",
+  "/host/bookings",
+  "/host/earnings",
+  "/host/profile",
+  "/admin/dashboard",
+  "/admin/bookings",
+  "/admin/properties",
+  "/admin/feedback",
+  "/admin/users",
+  "/admin/settings",
+  "/admin/reports",
+  "/admin/availability",
+  "/admin/orphaned-payments",
+  "/admin/host-commissions",
+  "/admin/password-resets",
+  "/admin/audit-log",
+  "/admin/places",
+  "/admin/hero-photos",
+  "/experiences",
+  "/experiences/:id",
+  "/experiences/:id/book",
+  "/experiences/:id/waitlist",
+  "/experiences/:id/waitlist/:waitlistId/claim",
+  "/experience-bookings",
+  "/experience-bookings/:bookingId/confirmation",
+  "/organizer/dashboard",
+  "/organizer/experiences",
+  "/organizer/experiences/new",
+  "/organizer/experiences/:id/edit",
+  "/organizer/recurrences",
+  "/organizer/recurrences/new",
+  "/organizer/bookings",
+  "/admin/experiences",
+  "/admin/organizers",
+  "/admin/experience-bookings",
+  "/admin/organizer-commissions",
+  "/how-it-works",
+  "/terms",
+  "/privacy",
+  "/faq"
+];
+export const SECURITY_HEADERS = [
+  [
+    "X-Content-Type-Options",
+    "nosniff"
+  ],
+  [
+    "X-Frame-Options",
+    "SAMEORIGIN"
+  ],
+  [
+    "Referrer-Policy",
+    "strict-origin-when-cross-origin"
+  ],
+  [
+    "Content-Security-Policy",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  ],
+  [
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=(self), payment=()"
+  ]
+];

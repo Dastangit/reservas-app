@@ -8,18 +8,20 @@
 //    data plus the localized (/es, /fr) variants of every static page.
 // 3) Adds x-elysio-proxy = PROXY_SECRET to every /api request, so the backend
 //    trusts x-forwarded-for and sees the user's real IP (backend/utils/clientIp.js).
+// 4) Real 404s: routes that app.js does not know, and /property/:id or
+//    /experiences/:id that the API does not find, get status 404 with the SPA
+//    shell as body (the SPA then shows its own 404 or "not found" page).
+
+// APP_SHELL, ROUTES and SECURITY_HEADERS come from app.html, js/app.js and
+// vercel.json; regenerate with node scripts/prerender.mjs (CI checks it).
+import { APP_SHELL, ROUTES, SECURITY_HEADERS } from './prerendered/shell.js';
 
 export const config = {
   matcher: [
     '/api/:path*',
-    '/', '/es', '/fr',
-    '/how-it-works', '/es/how-it-works', '/fr/how-it-works',
-    '/faq', '/es/faq', '/fr/faq',
-    '/search', '/es/search', '/fr/search',
-    '/experiences', '/es/experiences', '/fr/experiences',
-    '/property/:id', '/es/property/:id', '/fr/property/:id',
-    '/experiences/:id', '/es/experiences/:id', '/fr/experiences/:id',
     '/sitemap.xml',
+    // Every page path (same pattern as the app.html rewrite in vercel.json).
+    '/((?!api/)(?!.*\\..*).*)',
   ],
 };
 
@@ -794,6 +796,42 @@ async function buildSocialHtml(pathname) {
 `;
 }
 
+// ---- Real 404s ----
+
+// Same matching as router.js: locale prefix stripped, then ^pattern$ with
+// ([^/]+) for each :param.
+const ROUTE_REGEXES = ROUTES.map((r) => new RegExp('^' + r.replace(/:[^/]+/g, '[^/]+') + '$'));
+const LISTING_TIMEOUT_MS = 3000;
+
+// true only when the API answers 404: on errors or timeouts the page is served
+// as usual (a slow API must not turn real listings into 404s).
+async function listingMissing(stripped) {
+  const propertyMatch = stripped.match(/^\/property\/([^/]+)$/);
+  const experienceMatch = stripped.match(/^\/experiences\/([^/]+)$/);
+  if (!propertyMatch && !experienceMatch) return false;
+  const endpoint = propertyMatch ? `properties/${propertyMatch[1]}` : `experiences/${experienceMatch[1]}`;
+  try {
+    const res = await fetch(`${API_BASE}/${endpoint}`, { signal: AbortSignal.timeout(LISTING_TIMEOUT_MS) });
+    return res.status === 404;
+  } catch {
+    return false;
+  }
+}
+
+async function isNotFound(pathname) {
+  const stripped = stripLocaleFromPath(pathname);
+  if (!ROUTE_REGEXES.some((re) => re.test(stripped))) return true;
+  return listingMissing(stripped);
+}
+
+// vercel.json headers may not reach responses built here: they are set again.
+function notFoundResponse() {
+  const headers = new Headers(SECURITY_HEADERS);
+  headers.set('content-type', 'text/html; charset=utf-8');
+  headers.set('cache-control', 'public, max-age=0, must-revalidate');
+  return new Response(APP_SHELL, { status: 404, headers });
+}
+
 // ---- /api: proxy header for the backend ----
 
 const PROXY_HEADER = 'x-elysio-proxy';
@@ -831,6 +869,7 @@ export default async function middleware(request) {
   const url = new URL(request.url);
 
   if (url.pathname.startsWith('/api/')) return withProxyHeader(request);
+  if (url.pathname === '/health') return; // vercel.json rewrite to the backend
 
   if (url.pathname === '/sitemap.xml') {
     const { xml, complete } = await buildSitemapXml();
@@ -843,6 +882,8 @@ export default async function middleware(request) {
       },
     });
   }
+
+  if (await isNotFound(url.pathname)) return notFoundResponse();
 
   const accept = request.headers.get('accept') || '';
   const userAgent = request.headers.get('user-agent') || '';
