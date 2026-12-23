@@ -1,8 +1,8 @@
 # Elysio Experiences
 
-> Booking platform for vacation rentals and local experiences around the world, connecting international tourists with verified local hosts and organizers.
+> Booking platform for vacation rentals and local experiences around the world, connecting travelers with reviewed local hosts and organizers.
 
-Tourists can search and book verified accommodations (casas particulares, apartments, houses) and local experiences or tours without needing to log in to browse. A $7 USD non-refundable booking fee secures property reservations (no platform fee on experiences); hosts, organizers, and listings are reviewed by an admin team before going live. The remaining balance for stays is paid directly at the accommodation.
+Tourists can search reviewed stays (houses, apartments, rooms) and local events and activities of every kind (parties, concerts, restaurants, cultural events, tours, classes) without logging in. A 7 USD booking fee, paid with QvaPay or PayPal, secures property reservations; it is refunded only if the problem is the platform's fault, and there is no platform fee on experiences. Hosts, organizers and listings are reviewed by an admin team before going live. The remaining balance for stays is paid directly to the host at the property.
 
 ## Docs
 
@@ -12,8 +12,8 @@ Tourists can search and book verified accommodations (casas particulares, apartm
 
 ## Listings
 
-- [Search Properties](https://reservas-app-blue.vercel.app/search): Browse verified vacation rentals by location, price, guest count, and amenities
-- [Experiences](https://reservas-app-blue.vercel.app/experiences): Browse local experiences and tours hosted by verified organizers
+- [Search Properties](https://reservas-app-blue.vercel.app/search): Browse reviewed vacation rentals by location, price, guest count, and amenities
+- [Experiences](https://reservas-app-blue.vercel.app/experiences): Browse local events and activities posted by reviewed organizers
 - [Sitemap](https://reservas-app-blue.vercel.app/sitemap.xml): Full, always-current list of indexable pages, including every individual property and experience listing
 
 ## Optional
