@@ -7,6 +7,7 @@ import { formatPlace } from '../utils/places.js';
 import { isPoint, showPointMap, directionsUrl } from '../utils/map.js';
 import { nearPlacesButtonHtml, nearPlacesListHtml, bindNearPlaces } from '../utils/nearPlaces.js';
 import { galleryImgAttrs, galleryAlt } from '../utils/images.js';
+import { bookBarHtml, initBookBar } from '../utils/bookBar.js';
 
 const ExperienceDetailPage = {
   experience: null,
@@ -84,6 +85,12 @@ const ExperienceDetailPage = {
         <span>${formatExperiencePrice(p.amount, p.currency)}</span>
       </div>
     `).join('');
+
+    // En la barra del movil, el precio del turista (o el primero que haya).
+    const barPrice = (exp.pricing || []).find((p) => p.audience !== 'local') || exp.pricing?.[0];
+    const barAction = this.spotsAvailable > 0
+      ? `<a href="/experiences/${exp._id}/book" data-link class="btn btn-cta">${t('property.book')}</a>`
+      : `<a href="/experiences/${exp._id}/waitlist" data-link class="btn btn-outline">${t('experience.waitlistShort')}</a>`;
 
     return `
       <div class="property-detail experience-detail-page">
@@ -175,11 +182,17 @@ const ExperienceDetailPage = {
             </div>
           </div>
         </div>
+        ${bookBarHtml({
+    price: barPrice ? formatExperiencePrice(barPrice.amount, barPrice.currency) : '',
+    note: barPrice ? t(barPrice.audience === 'local' ? 'experience.local' : 'experience.tourist') : t('experience.inquirePrice'),
+    action: barAction,
+  })}
       </div>
     `;
   },
 
   init() {
+    initBookBar();
     if (!isPoint(this.experience?.location?.geo)) return;
     // El mapa solo se descarga si el turista lo pide (ahorra datos en el movil).
     let mapPromise = null;

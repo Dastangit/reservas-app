@@ -5558,3 +5558,90 @@ p.offer-no {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* ===== Barra de reservar en la ficha (una columna: movil y tableta) ===== */
+.book-bar,
+.filters-toggle {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .book-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: 10px var(--space-md) calc(10px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .book-bar.is-hidden {
+    display: none;
+  }
+
+  .book-bar-price {
+    margin: 0;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .book-bar-price strong {
+    font-family: var(--font-heading);
+    font-size: 20px;
+  }
+
+  .book-bar-price span {
+    color: var(--text-light);
+    font-size: var(--fs-sm);
+  }
+
+  .book-bar .btn {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+
+  .property-sidebar .booking-card {
+    scroll-margin-top: calc(var(--header-height) + var(--space-md));
+  }
+}
+
+/* ===== Filtros plegados en el movil ===== */
+@media (max-width: 768px) {
+  .filters-toggle {
+    display: flex;
+    min-height: 44px;
+  }
+
+  .search-filters {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    scroll-margin-top: calc(var(--header-height) + var(--space-md));
+  }
+
+  .search-filters h3,
+  .search-filters:not(.is-open) form {
+    display: none;
+  }
+
+  .search-filters.is-open form {
+    margin-top: var(--space-md);
+    padding: var(--space-lg);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  /* 16 px: con menos, iPhone hace zoom al tocar el campo. */
+  .filter-group input,
+  .filter-group select {
+    min-height: 44px;
+    font-size: var(--fs-base);
+  }
+}
