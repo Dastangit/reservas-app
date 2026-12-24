@@ -7,6 +7,7 @@ import { countryOptions } from '../utils/places.js';
 import { propertyTypeOptions } from '../utils/propertyTypes.js';
 import { servicesFormHtml, bindServicesForm, readServicesForm } from '../utils/propertyServices.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
+import { paymentMethodsFormHtml, bindPaymentMethodsForm, readPaymentMethods } from '../utils/paymentMethods.js';
 import { fetchProfile, needsContact, contactRequiredNotice } from '../utils/contactPhone.js';
 
 const PublishPropertyPage = {
@@ -118,6 +119,8 @@ const PublishPropertyPage = {
               </div>
             </div>
 
+            ${paymentMethodsFormHtml()}
+
             ${servicesFormHtml()}
 
             <div class="form-section">
@@ -165,6 +168,7 @@ const PublishPropertyPage = {
 
     this.attachImageUploadHandlers(document.getElementById('image-inputs'));
     bindServicesForm();
+    bindPaymentMethodsForm({ countryId: 'country', previousUrl: '/properties/my', previousKey: 'properties' });
     this.picker = bindLocationPicker({
       initial: null,
       fill: (result) => fillEmptyFields(result),
@@ -260,6 +264,13 @@ const PublishPropertyPage = {
     const geo = this.picker?.getPoint();
     if (!geo) return;
 
+    const payment_methods = readPaymentMethods();
+    if (!payment_methods) {
+      errorEl.textContent = i18n.t('bookingRequest.error.payment_methods_required');
+      errorEl.style.display = 'block';
+      return;
+    }
+
     const propertyData = {
       name: document.getElementById('name')?.value,
       type: document.getElementById('type')?.value,
@@ -278,6 +289,7 @@ const PublishPropertyPage = {
       amenities,
       services: readServicesForm(),
       payment_options: paymentOptions,
+      payment_methods,
       images: imageUrls,
     };
 

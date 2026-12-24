@@ -95,7 +95,7 @@ beforeAll(async () => {
     max_guests: 4,
     price_per_night: 30,
     status: 'active',
-    services: demoServices(),
+    services: demoServices(), payment_methods: { methods: ['cash'] },
     amenities: ['Terraza'],
   });
 });
@@ -470,7 +470,7 @@ describe('propiedades', () => {
     const h = await makeUser('host');
     const body = (type) => ({
       name: `Tipo ${type}`, type, description: 'd', max_guests: 2, price_per_night: 50,
-      location: { city: 'Madrid', country: 'ES', neighborhood: 'Sol', geo: pt(-3.7038, 40.4168) }, services: demoServices(),
+      location: { city: 'Madrid', country: 'ES', neighborhood: 'Sol', geo: pt(-3.7038, 40.4168) }, services: demoServices(), payment_methods: { methods: ['cash'] },
     });
     for (const type of ['apartment', 'villa', 'private_room', 'hotel']) {
       const res = await request(app).post('/api/properties').set(auth(h)).send(body(type));
@@ -484,7 +484,7 @@ describe('propiedades', () => {
     const h = await makeUser('host', { phone: undefined });
     const res = await request(app).post('/api/properties').set(auth(h)).send({
       name: 'Sin tel', type: 'apartment', description: 'd', max_guests: 2, price_per_night: 50,
-      location: { city: 'Madrid', country: 'ES', neighborhood: 'Sol', geo: pt(-3.7038, 40.4168) }, services: demoServices(),
+      location: { city: 'Madrid', country: 'ES', neighborhood: 'Sol', geo: pt(-3.7038, 40.4168) }, services: demoServices(), payment_methods: { methods: ['cash'] },
     });
     expect(res.status).toBe(400);
     expect(res.body.code).toBe('phone_required');
@@ -494,7 +494,7 @@ describe('propiedades', () => {
     const h = await makeUser('host');
     const base = {
       name: 'Casa Global', type: 'casa_particular', description: 'd', max_guests: 2, price_per_night: 40,
-      services: demoServices(),
+      services: demoServices(), payment_methods: { methods: ['cash'] },
     };
     const noCountry = await request(app).post('/api/properties').set(auth(h)).send({ ...base, location: { city: 'Cancun', neighborhood: 'Centro', geo: pt(-86.85, 21.16) } });
     expect(noCountry.status).toBe(400);
@@ -526,7 +526,7 @@ describe('propiedades', () => {
     expect(missing.body.error).toMatch(/city_guide/);
 
     const ok = await request(app).post('/api/properties').set(auth(h))
-      .send({ ...base, services: demoServices(), amenities: ['Piscina', ' ', 'Piscina'] });
+      .send({ ...base, services: demoServices(), payment_methods: { methods: ['cash'] }, amenities: ['Piscina', ' ', 'Piscina'] });
     expect(ok.status).toBe(201);
     const saved = await Property.findById(ok.body.data.property_id);
     expect(saved.services.items).toHaveLength(10);
@@ -552,6 +552,11 @@ describe('propiedades', () => {
     expect(noNeighborhood.body.error).toMatch(/neighborhood/);
 
     await Property.updateOne({ _id: legacy._id }, { 'location.neighborhood': 'Roma' });
+    const noPayment = await request(app).post(`/api/admin/properties/${legacy._id}/approve`).set(auth(admin));
+    expect(noPayment.status).toBe(400);
+    expect(noPayment.body.error).toMatch(/payment method/);
+
+    await Property.updateOne({ _id: legacy._id }, { payment_methods: { methods: ['cash'] } });
     const ok = await request(app).post(`/api/admin/properties/${legacy._id}/approve`).set(auth(admin));
     expect(ok.status).toBe(200);
   });
@@ -560,7 +565,7 @@ describe('propiedades', () => {
     const offered = await Property.create({
       tenant_id: tenant._id, host_id: host._id, name: 'Casa Oferta', type: 'house', description: 'd',
       location: { city: 'Quito', country: 'EC' }, max_guests: 2, price_per_night: 25, status: 'active',
-      services: demoServices(), amenities: ['Piscina'],
+      services: demoServices(), payment_methods: { methods: ['cash'] }, amenities: ['Piscina'],
     });
     const t = await makeUser('tourist');
     const mk = (offset, status) => Booking.create({
@@ -832,7 +837,7 @@ describe('excursiones', () => {
   const experienceBody = (extra = {}) => ({
     title: 'Hora', description: 'd', location: { city: 'Habana', country: 'cu', geo: pt(-82.36, 23.13) }, timezone: 'America/Havana',
     max_participants: 3, pricing: [{ audience: 'tourist', currency: 'USD', amount: 10 }], date: '2027-01-15T09:00',
-    ...extra,
+    payment_methods: { methods: ['cash'] }, ...extra,
   });
 
   test('una excursion creada a las 09:00 se guarda como 09:00 de su zona horaria', async () => {
@@ -914,6 +919,7 @@ describe('excursiones', () => {
     const create = await request(app).post('/api/organizer/recurrences').set(auth(organizer)).send({
       title: 'Serie', description: 'd', location: { city: 'Madrid', country: 'ES', geo: pt(-3.7038, 40.4168) }, timezone: 'Europe/Madrid', max_participants: 3,
       pricing: [{ audience: 'tourist', currency: 'USD', amount: 10 }],
+      payment_methods: { methods: ['bizum', 'cash'] },
       recurrence: { start_date: day(1), days_of_week: [0, 1, 2, 3, 4, 5, 6], time_of_day: '09:00' },
     });
     expect(create.status).toBe(201);
@@ -927,6 +933,7 @@ describe('excursiones', () => {
     // Las ocurrencias heredan la zona y caen a las 09:00 de Madrid (08:00 o 07:00 UTC segun el horario).
     const occurrences = await Experience.find({ recurrence_id: serie._id });
     expect(occurrences.every((o) => o.timezone === 'Europe/Madrid')).toBe(true);
+    expect(occurrences.every((o) => o.payment_methods.methods.join() === 'cash,bizum')).toBe(true);
     const madridHour = (d) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hourCycle: 'h23' }).format(d));
     expect(occurrences.every((o) => madridHour(o.date) === 9)).toBe(true);
 
@@ -951,7 +958,7 @@ describe('direccion exacta y zona aproximada', () => {
     h = await makeUser('host');
     const res = await request(app).post('/api/properties').set(auth(h)).send({
       name: 'Casa Privada', type: 'house', description: 'd', max_guests: 2, price_per_night: 40,
-      services: demoServices(),
+      services: demoServices(), payment_methods: { methods: ['cash'] },
       // approx enviado por el cliente: se ignora, lo calcula el servidor.
       location: {
         city: 'Cartagena', country: 'CO', neighborhood: 'Centro', address: 'Calle 1 #2-3', geo: exact, approx: exact,
@@ -987,7 +994,7 @@ describe('direccion exacta y zona aproximada', () => {
   test('publicar o cambiar la ubicacion exige el barrio', async () => {
     const res = await request(app).post('/api/properties').set(auth(h)).send({
       name: 'Sin barrio', type: 'house', description: 'd', max_guests: 2, price_per_night: 40,
-      services: demoServices(), location: { city: 'Cartagena', country: 'CO', neighborhood: ' ', geo: exact },
+      services: demoServices(), payment_methods: { methods: ['cash'] }, location: { city: 'Cartagena', country: 'CO', neighborhood: ' ', geo: exact },
     });
     expect(res.status).toBe(400);
     const edit = await request(app).put(`/api/properties/${id}`).set(auth(h))
@@ -1148,7 +1155,7 @@ describe('lugares de interes', () => {
   const publish = async (name, geo, city = 'Ciudad de Mexico', country = 'MX') => {
     const res = await request(app).post('/api/properties').set(auth(h)).send({
       name, type: 'apartment', description: 'd', max_guests: 2, price_per_night: 40,
-      services: demoServices(), location: {
+      services: demoServices(), payment_methods: { methods: ['cash'] }, location: {
         city, country, neighborhood: 'Centro', geo,
       },
     });
@@ -1316,7 +1323,7 @@ describe('lugares de interes', () => {
       tenant_id: tenant._id, organizer_id: org._id, title: 'Tour Bogota', description: 'd',
       location: { city: 'Bogota', country: 'CO', geo: pt(-74.0721, 4.711) },
       date: new Date(Date.now() + 7 * 864e5), timezone: 'America/Bogota', max_participants: 10,
-      pricing: [{ audience: 'tourist', currency: 'COP', amount: 20000 }], status: 'pending_approval',
+      pricing: [{ audience: 'tourist', currency: 'COP', amount: 20000 }], status: 'pending_approval', payment_methods: { methods: ['nequi'] },
     });
     expect((await request(app).get(`/api/places/near?experience=${exp._id}`)).status).toBe(404);
     await request(app).post(`/api/admin/experiences/${exp._id}/approve`).set(auth(admin));
@@ -1635,7 +1642,7 @@ describe('auditoria de seguridad (2026-11-14)', () => {
     expect((await User.findById(h._id).select('+refresh_token')).refresh_token).toBeNull();
 
     const create = await request(app).post('/api/properties').set(auth(h)).send({
-      name: 'Casa', type: 'house', description: 'd', max_guests: 2, price_per_night: 40, services: demoServices(),
+      name: 'Casa', type: 'house', description: 'd', max_guests: 2, price_per_night: 40, services: demoServices(), payment_methods: { methods: ['cash'] },
       location: { city: 'Lima', country: 'PE', neighborhood: 'Centro', geo: pt(-77.03, -12.05) },
     });
     expect(create.status).toBe(403);
@@ -1731,7 +1738,7 @@ describe('fotos de la portada', () => {
     casa = await Property.create({
       tenant_id: tenant._id, host_id: host._id, name: 'Casa Portada', type: 'casa_particular', description: 'd',
       location: { city: 'Trinidad ', country: 'CU' }, max_guests: 2, price_per_night: 30, status: 'active',
-      services: demoServices(), images: [{ url: IMG('logo') }, { url: IMG('fachada') }],
+      services: demoServices(), payment_methods: { methods: ['cash'] }, images: [{ url: IMG('logo') }, { url: IMG('fachada') }],
     });
   });
 
@@ -1797,7 +1804,7 @@ describe('fotos de la portada', () => {
 describe('busqueda por destino', () => {
   const casa = (name, location, extra = {}) => Property.create({
     tenant_id: tenant._id, host_id: host._id, name, type: 'casa_particular', description: 'd',
-    location, max_guests: 2, price_per_night: 30, status: 'active', services: demoServices(), ...extra,
+    location, max_guests: 2, price_per_night: 30, status: 'active', services: demoServices(), payment_methods: { methods: ['cash'] }, ...extra,
   });
   const nombres = async (qs) => (await request(app).get(`/api/search?${qs}`)).body.data.results.map((p) => p.name);
 

@@ -2,6 +2,7 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { servicesDetailHtml } from '../utils/propertyServices.js';
 import { formatPlace } from '../utils/places.js';
 import { statusLabel } from '../utils/statusLabel.js';
@@ -125,6 +126,9 @@ const AdminPropertiesPage = {
                 <h4>${i18n.t('services.detailTitle')}</h4>
                 ${p.services?.items?.length ? '' : `<p class="offer-no">${i18n.t('admin.servicesMissing')}</p>`}
                 ${servicesDetailHtml(p.services, p.amenities, { headingTag: 'h5' }) || `<p><em>${i18n.t('admin.noneSpecified')}</em></p>`}
+
+                <h4>${i18n.t('paymentMethods.title')}</h4>
+                ${paymentMethodsHtml(p.payment_methods, { notice: false }) || `<p class="offer-no">${i18n.t('paymentMethods.missingAdmin')}</p>`}
 
                 <h4>${i18n.t('admin.paymentOptionsAcceptedHeading')}</h4>
                 <p>${p.payment_options?.length ? p.payment_options.join(', ') : `<em>${i18n.t('admin.none')}</em>`}</p>

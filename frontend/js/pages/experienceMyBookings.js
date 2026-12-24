@@ -3,6 +3,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { reviewButton } from '../utils/reviews.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml, eventPaymentChangedHtml } from '../utils/paymentMethods.js';
 import { formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import { statusLabel } from '../utils/statusLabel.js';
 import { reportHtml } from '../components/ReportBox.js';
@@ -103,6 +104,8 @@ const ExperienceMyBookingsPage = {
             <p>${eventWhen(b.experience_id)}</p>
             <p>${b.num_spots} ${i18n.t('experience.spotsWord')}</p>
             ${contactHtml(b.organizer_id)}
+            ${eventPaymentChangedHtml(b)}
+            ${['pending_approval', 'approved'].includes(b.status) && paymentMethodsHtml(b.payment_methods) ? `<p><strong>${i18n.t('paymentMethods.title')}:</strong></p>${paymentMethodsHtml(b.payment_methods)}` : ''}
             ${deadlineHtml(b, 'eventTourist')}
             ${b.status === 'rejected' && b.rejection_reason ? `<p class="field-hint">${escapeHtml(rejectionReasonText(b.rejection_reason))}</p>` : ''}
             ${cancelledByOwnerHtml(b, 'client')}

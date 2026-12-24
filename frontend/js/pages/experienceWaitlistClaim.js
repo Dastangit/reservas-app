@@ -3,6 +3,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { validateInternationalPhone } from '../utils/validators.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
 import { emailFieldHtml, initEmailField } from '../utils/contactPhone.js';
 
@@ -58,6 +59,12 @@ const ExperienceWaitlistClaimPage = {
               <input type="number" id="claim-num-spots" min="1" value="${Number(this.spots) || 1}" required>
               <small class="field-hint">${t('experience.claimNumSpotsHint')}</small>
             </div>
+
+            ${paymentMethodsHtml(this.experience.payment_methods) ? `
+              <div class="form-group property-offer">
+                <h3>${t('paymentMethods.title')}</h3>
+                ${paymentMethodsHtml(this.experience.payment_methods)}
+              </div>` : ''}
 
             <div id="error-message" class="error-message" style="display:none;"></div>
 

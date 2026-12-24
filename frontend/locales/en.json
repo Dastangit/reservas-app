@@ -590,7 +590,7 @@
       "hostStep4Title": "Receive Bookings",
       "hostStep4Desc": "When a tourist requests your property, you decide: you see whether the guest is new or reliable, and accept or decline within 24 hours at most (6 hours if arrival is within 7 days, 1 hour if it is less than 24 hours away). A request does not hold your dates until you accept it. Once you accept, you receive the guest's contact details. The guest pays you directly at the accommodation, and once the stay is over you pay Elysio 10% of its price.",
       "remainderTitle": "Paying for Your Stay",
-      "remainderDesc": "The stay is paid <strong>directly to the host at the accommodation</strong>, in cash. You have two options:",
+      "remainderDesc": "The stay is paid <strong>in person, directly to the host at the accommodation</strong>, with one of the payment methods they accept. You see them on the listing before booking. You have two options:",
       "remainderFull": "<strong>Full payment on arrival:</strong> Pay the entire amount when you check in",
       "remainderDaily": "<strong>Daily payment:</strong> Pay day by day during your stay (flexible option)",
       "cancellationImportant": "Important",
@@ -638,8 +638,8 @@
       "s6Title": "6. Payments and Fees",
       "s6Intro": "Tourists pay nothing to the platform. The stay is paid directly to the host. Hosts and organizers pay the platform a commission on each completed service.",
       "s6Remainder": "Payment for the Stay",
-      "s6RemainderDesc": "The stay is paid directly to the host at the accommodation, in cash",
-      "s6RemainderMethods": "Payment methods and timing are arranged between you and the host",
+      "s6RemainderDesc": "The stay is paid in person to the host at the accommodation, with one of the payment methods they accept",
+      "s6RemainderMethods": "Each listing shows the payment methods its owner accepts, and your booking keeps the ones available when you requested it. You pay when you receive the service: hosts and organizers cannot ask for advance payments. Account details are shared in the chat at the time of payment; the platform does not store them",
       "s7Title": "7. Cancellation Policy",
       "s7Cancel": "You may cancel your request or your accepted booking at no cost",
       "s7AfterApproval": "Cancelling an accepted booking less than 24 hours before arrival or the event counts as half a mark on your account. With 2 marks, the account is limited to one request and one booking at a time. Marks are cleared after a year without faults",
@@ -1507,7 +1507,8 @@
       "air_conditioning": "air conditioning",
       "quiet_hours": "quiet hours",
       "lights_out": "lights out",
-      "amenities": "other services"
+      "amenities": "other services",
+      "payment_methods": "payment methods"
     },
     "changedBodyUnpaid": "Since you booked, this changed: {changes}. Your booking has not been approved yet: if it no longer suits you, you can cancel it at no cost."
   },
@@ -1771,7 +1772,10 @@
       "phone_invalid": "The phone must include the country code, e.g. +34600000000.",
       "whatsapp_required": "A WhatsApp number is missing: tick the phone or add another one.",
       "wrong_password": "The password is not correct.",
-      "email_limit": "Too many attempts. Try again in an hour."
+      "email_limit": "Too many attempts. Try again in an hour.",
+      "payment_methods_required": "Choose at least one payment method.",
+      "payment_method_unavailable": "A payment method is not available in the country of this listing.",
+      "payment_other_contact": "In \"Other payment method\", write only its name: no phone numbers, emails, links or account numbers."
     }
   },
   "eventRequest": {
@@ -2035,5 +2039,27 @@
     "adminTab": "Reports",
     "adminLabel": "Report",
     "seeChat": "See the conversation"
+  },
+  "paymentMethods": {
+    "title": "Accepted payment methods",
+    "stayHint": "You pay the host in person, at the accommodation.",
+    "eventHint": "You pay the organizer in person, on the day of the event.",
+    "payOnService": "Pay when you receive the service; never before. If you are asked to pay in advance, do not pay and report it.",
+    "changedTitle": "The organizer removed a payment method",
+    "changedBody": "One of the methods available when you sent your request is no longer accepted. Your booking keeps the original list. Message the organizer in the chat to agree on how to pay, or report it below.",
+    "formTitle": "Payment methods you accept",
+    "formHint": "Guests pay you in person, when they receive the service. You cannot ask for advance payments. Do not put your account details here: share them in the chat when the guest is about to pay.",
+    "formFreeHint": "If the event is free, you do not need to choose any.",
+    "chooseCountry": "Choose the country first to see the options.",
+    "otherLabel": "Other payment method (optional)",
+    "otherHint": "Only its name. No phone numbers, emails or account numbers.",
+    "missingAdmin": "Payment methods missing: the owner must choose them before this can be approved.",
+    "names": {
+      "cash": "Cash",
+      "card": "Card in person",
+      "bank_transfer": "Bank transfer",
+      "usdt": "USDT (crypto)",
+      "qr_simple": "QR payment (QR Simple)"
+    }
   }
 }

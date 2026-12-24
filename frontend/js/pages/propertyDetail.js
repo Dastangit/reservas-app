@@ -3,6 +3,7 @@ import { formatCurrency, formatDate, localDateISO, addDaysISO } from '../utils/f
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { formatPlace } from '../utils/places.js';
 import { propertyTypeLabel } from '../utils/propertyTypes.js';
 import { servicesDetailHtml } from '../utils/propertyServices.js';
@@ -123,6 +124,13 @@ const PropertyDetailPage = {
                 <p>${escapeHtml(p.description)}</p>
               </div>
               
+              ${paymentMethodsHtml(p.payment_methods) ? `
+                <div class="property-amenities">
+                  <h2>${t('paymentMethods.title')}</h2>
+                  <p class="field-hint">${t('paymentMethods.stayHint')}</p>
+                  ${paymentMethodsHtml(p.payment_methods)}
+                </div>` : ''}
+
               <div class="property-amenities property-offer">
                 <h2>${t('services.detailTitle')}</h2>
                 ${servicesDetailHtml(p.services, p.amenities) || `<p>${t('property.noAmenities')}</p>`}

@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { pointSchema } = require('../utils/geo');
+const paymentMethodsFields = require('./paymentMethodsFields');
 const { isValidCurrency } = require('../utils/currencies');
 const { isValidTimeZone } = require('../utils/timezone');
 
@@ -68,6 +69,7 @@ const experienceRecurrenceSchema = new mongoose.Schema({
       min: 0,
     },
   }],
+  payment_methods: paymentMethodsFields,
   allows_mixed_audience: {
     type: Boolean,
     default: false,

@@ -10,6 +10,7 @@ const { normalizeCountry } = require('../utils/countries');
 const { normalizeServices } = require('../utils/propertyServices');
 const { flagOfferChanges } = require('../utils/offerChanges');
 const { prepareLocation } = require('../utils/geo');
+const { normalizePaymentMethods, paymentMethodsUpdate, otherTextChanged } = require('../utils/paymentMethods');
 
 // Campos que un host puede enviar al crear/editar una propiedad. Todo lo demas
 // (status, suspended, rating, reviews_count, approval_date, admin_notes,
@@ -17,6 +18,7 @@ const { prepareLocation } = require('../utils/geo');
 const HOST_EDITABLE_FIELDS = [
   'name', 'type', 'description', 'location', 'max_guests', 'bedrooms', 'bathrooms',
   'bed_types', 'price_per_night', 'currency', 'amenities', 'services', 'images', 'payment_options',
+  'payment_methods',
 ];
 
 const pickFields = (source, keys) => Object.fromEntries(
@@ -164,6 +166,9 @@ exports.createProperty = async (req, res, next) => {
     const fields = normalizeOffer(pickFields(req.body, HOST_EDITABLE_FIELDS));
     if (fields.images !== undefined) fields.images = sanitizeImages(fields.images, req.user._id);
     fields.location = prepareLocation(fields.location, null, { withApprox: true });
+    const payment = normalizePaymentMethods(fields.payment_methods, fields.location?.country);
+    if (payment.error) return res.status(400).json({ success: false, ...payment });
+    fields.payment_methods = payment.value;
 
     const property = await Property.create({
       ...fields,
@@ -207,13 +212,17 @@ exports.updateProperty = async (req, res, next) => {
       allowedUpdates.location = prepareLocation(allowedUpdates.location, property.location, { withApprox: true });
     }
 
+    const payment = paymentMethodsUpdate(property, allowedUpdates);
+    if (payment?.error) return res.status(400).json({ success: false, ...payment });
+    if (payment) allowedUpdates.payment_methods = payment.value;
+
     // Si la propiedad ya estaba publicada y cambia contenido visible, sigue
     // publicada pero queda marcada para que el admin la revise.
     const current = property.toObject();
-    const changedReviewable = property.status === 'active' && REVIEWABLE_FIELDS.some((field) => (
+    const changedReviewable = property.status === 'active' && (REVIEWABLE_FIELDS.some((field) => (
       allowedUpdates[field] !== undefined
       && JSON.stringify(allowedUpdates[field]) !== JSON.stringify(storedValue(field, current))
-    ));
+    )) || otherTextChanged(current.payment_methods, allowedUpdates.payment_methods));
     if (changedReviewable) allowedUpdates.changes_pending_review = true;
 
     property = await Property.findByIdAndUpdate(req.params.id, allowedUpdates, {

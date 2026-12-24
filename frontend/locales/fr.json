@@ -590,7 +590,7 @@
       "hostStep4Title": "Recevoir des réservations",
       "hostStep4Desc": "Quand un voyageur demande votre logement, c'est vous qui décidez : vous voyez si le client est nouveau ou fiable, et vous acceptez ou refusez en 24 heures au maximum (6 heures si l'arrivée est dans 7 jours ou moins, 1 heure si elle est dans moins de 24 heures). Une demande n'occupe pas vos dates tant que vous ne l'avez pas acceptée. Dès que vous acceptez, vous recevez les coordonnées du voyageur. Le voyageur vous paie directement sur place et, une fois le séjour terminé, vous versez à Elysio 10 % de son prix.",
       "remainderTitle": "Paiement du séjour",
-      "remainderDesc": "Le séjour se règle <strong>directement à l'hôte sur place</strong>, en espèces. Deux options :",
+      "remainderDesc": "Le séjour se règle <strong>en personne, directement à l'hôte sur place</strong>, avec l'un des moyens de paiement qu'il accepte. Vous les voyez dans l'annonce avant de réserver. Deux options :",
       "remainderFull": "<strong>Paiement complet à l'arrivée :</strong> réglez la totalité du montant à l'arrivée",
       "remainderDaily": "<strong>Paiement journalier:</strong> Payez jour par jour pendant votre séjour (option flexible)",
       "cancellationImportant": "Important",
@@ -638,8 +638,8 @@
       "s6Title": "6. Paiements et frais",
       "s6Intro": "Le voyageur ne paie rien à la plateforme. Le séjour se règle directement à l'hôte. Les hôtes et organisateurs versent à la plateforme une commission sur chaque service terminé.",
       "s6Remainder": "Paiement du séjour",
-      "s6RemainderDesc": "Le séjour se règle directement à l'hôte sur place, en espèces",
-      "s6RemainderMethods": "Les méthodes et délais de paiement sont convenus entre vous et l'hôte",
+      "s6RemainderDesc": "Le séjour se règle en personne à l'hôte sur place, avec l'un des moyens de paiement qu'il accepte",
+      "s6RemainderMethods": "Chaque annonce indique les moyens de paiement acceptés, et votre réservation conserve ceux proposés lors de votre demande. Vous payez lorsque vous recevez le service : les hôtes et organisateurs ne peuvent pas demander d'acompte. Les coordonnées bancaires se donnent dans le chat au moment de payer ; la plateforme ne les enregistre pas",
       "s7Title": "7. Politique d'annulation",
       "s7Cancel": "Vous pouvez annuler votre demande ou votre réservation acceptée sans frais",
       "s7AfterApproval": "Annuler une réservation acceptée à moins de 24 heures de l'arrivée ou de l'événement compte comme une demi-marque sur votre compte. Avec 2 marques, le compte est limité à une demande et une réservation à la fois. Les marques sont effacées après un an sans manquement",
@@ -1507,7 +1507,8 @@
       "air_conditioning": "climatisation",
       "quiet_hours": "heures de silence",
       "lights_out": "extinction des lumières",
-      "amenities": "autres services"
+      "amenities": "autres services",
+      "payment_methods": "moyens de paiement"
     },
     "changedBodyUnpaid": "Depuis votre réservation, ceci a changé : {changes}. Votre réservation n'est pas encore approuvée : si elle ne vous convient plus, vous pouvez l'annuler sans frais."
   },
@@ -1771,7 +1772,10 @@
       "phone_invalid": "Le téléphone doit comporter l'indicatif du pays, par ex. +34600000000.",
       "whatsapp_required": "Il manque un numéro WhatsApp : cochez le téléphone ou ajoutez-en un autre.",
       "wrong_password": "Le mot de passe n'est pas correct.",
-      "email_limit": "Trop de tentatives. Réessayez dans une heure."
+      "email_limit": "Trop de tentatives. Réessayez dans une heure.",
+      "payment_methods_required": "Choisissez au moins un moyen de paiement.",
+      "payment_method_unavailable": "Un moyen de paiement n'est pas disponible dans le pays de l'annonce.",
+      "payment_other_contact": "Dans « Autre moyen de paiement », indiquez uniquement son nom, sans téléphone, e-mail, lien ni numéro de compte."
     }
   },
   "eventRequest": {
@@ -2035,5 +2039,27 @@
     "adminTab": "Signalements",
     "adminLabel": "Signalement",
     "seeChat": "Voir la conversation"
+  },
+  "paymentMethods": {
+    "title": "Moyens de paiement acceptés",
+    "stayHint": "Vous payez l'hôte en personne, sur place.",
+    "eventHint": "Vous payez l'organisateur en personne, le jour de l'événement.",
+    "payOnService": "Payez lorsque vous recevez le service, jamais avant. Si on vous demande un acompte, ne payez pas et signalez-le.",
+    "changedTitle": "L'organisateur a retiré un moyen de paiement",
+    "changedBody": "L'un des moyens proposés lors de votre demande n'est plus accepté. Votre réservation conserve la liste d'origine. Écrivez à l'organisateur dans le chat pour convenir du paiement, ou signalez-le ci-dessous.",
+    "formTitle": "Moyens de paiement que vous acceptez",
+    "formHint": "Le client vous paie en personne, lorsqu'il reçoit le service. Vous ne pouvez pas demander d'acompte. N'indiquez pas vos coordonnées bancaires ici : donnez-les dans le chat au moment du paiement.",
+    "formFreeHint": "Si l'événement est gratuit, inutile d'en choisir.",
+    "chooseCountry": "Choisissez d'abord le pays pour voir les options.",
+    "otherLabel": "Autre moyen de paiement (facultatif)",
+    "otherHint": "Uniquement son nom. Sans téléphone, e-mail ni numéro de compte.",
+    "missingAdmin": "Moyens de paiement manquants : le propriétaire doit les choisir avant toute approbation.",
+    "names": {
+      "cash": "Espèces",
+      "card": "Carte sur place",
+      "bank_transfer": "Virement bancaire",
+      "usdt": "USDT (crypto)",
+      "qr_simple": "Paiement par QR (QR Simple)"
+    }
   }
 }

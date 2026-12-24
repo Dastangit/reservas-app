@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { pointSchema } = require('../utils/geo');
+const paymentMethodsFields = require('./paymentMethodsFields');
 const {
   SERVICE_ITEMS, ITEM_STATUSES, ENERGY_KINDS, SCHEDULE_MODES,
 } = require('../utils/propertyServices');
@@ -127,6 +128,8 @@ const propertySchema = new mongoose.Schema({
     },
     created_at: { type: Date, default: Date.now },
   }],
+  // Obligatorio para publicar (approveProperty).
+  payment_methods: paymentMethodsFields,
   payment_options: {
     type: [String],
     enum: ['full_payment', 'daily_payment'],
