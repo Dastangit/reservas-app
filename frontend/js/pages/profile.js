@@ -2,6 +2,8 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { accountPanelSlot, loadAccountPanel } from '../components/AccountPanel.js';
+import { emailFormHtml, initEmailForm } from '../components/EmailForm.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
 import {
   fetchProfile, needsContact, contactRequiredNotice, contactFieldsHtml, initContactFields, readContactFields,
@@ -34,11 +36,6 @@ const ProfilePage = {
                 <input type="text" id="name" value="${escapeHtml(user?.name || '')}" required>
               </div>
 
-              <div class="form-group">
-                <label for="email">${t('profile.email')}</label>
-                <input type="email" id="email" value="${escapeHtml(user?.email || '')}" disabled>
-              </div>
-
               ${contactFieldsHtml({
                 phone: user?.phone || '',
                 phoneWhatsapp: user.phone_whatsapp || needsPhone,
@@ -59,6 +56,7 @@ const ProfilePage = {
               <button type="submit" class="btn btn-primary">${t('profile.saveChanges')}</button>
             </form>
           </div>
+          ${emailFormHtml(user?.email)}
         </div>
       </div>
     `;
@@ -73,6 +71,7 @@ const ProfilePage = {
       });
     }
     initContactFields(() => this.role);
+    initEmailForm(() => { if (document.getElementById('account-panel')) loadAccountPanel(); });
     if (document.getElementById('account-panel')) loadAccountPanel();
   },
 
@@ -104,7 +103,7 @@ const ProfilePage = {
         auth.setAuth(auth.getToken(), auth.getRefreshToken(), { ...user, name, phone });
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('profile.updateFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('profile.updateFailed');
       errorEl.style.display = 'block';
     }
   }

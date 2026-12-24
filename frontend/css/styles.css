@@ -3162,6 +3162,23 @@ img[src="/assets/placeholder.svg"] {
   margin: 0 0 var(--space-sm);
 }
 
+#contact-search {
+  margin-bottom: var(--space-md);
+}
+
+.profile-card + .profile-card {
+  margin-top: var(--space-lg);
+}
+
+.contact-fix-form {
+  max-width: 420px;
+  margin-top: var(--space-sm);
+}
+
+.contact-fix-form .reputation-check {
+  margin-bottom: var(--space-md);
+}
+
 .account-panel details {
   margin-top: var(--space-md);
   font-size: var(--fs-sm);

@@ -1,6 +1,8 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { emailFormHtml, initEmailForm } from '../components/EmailForm.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
 import {
   fetchProfile, needsContact, contactRequiredNotice, contactFieldsHtml, initContactFields, readContactFields,
@@ -32,11 +34,6 @@ const HostProfilePage = {
                 <input type="text" id="name" value="${escapeHtml(user?.name || '')}" required>
               </div>
 
-              <div class="form-group">
-                <label>${t('auth.email')}</label>
-                <input type="email" id="email" value="${escapeHtml(user?.email || '')}" disabled>
-              </div>
-
               ${contactFieldsHtml({
                 phone: user?.phone || '',
                 phoneWhatsapp: user.phone_whatsapp || needsPhone,
@@ -50,6 +47,7 @@ const HostProfilePage = {
               <button type="submit" class="btn btn-primary">${t('profile.saveChanges')}</button>
             </form>
           </div>
+          ${emailFormHtml(user?.email)}
         </div>
       </div>
     `;
@@ -64,6 +62,7 @@ const HostProfilePage = {
       });
     }
     initContactFields(() => 'host');
+    initEmailForm();
   },
 
   async handleSave() {
@@ -93,7 +92,7 @@ const HostProfilePage = {
         auth.setAuth(auth.getToken(), auth.getRefreshToken(), { ...user, name, phone: contact.data.phone, whatsapp_phone: contact.data.whatsapp_phone });
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('profile.updateFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('profile.updateFailed');
       errorEl.style.display = 'block';
     }
   }

@@ -24,11 +24,16 @@ export async function fetchStanding() {
 
 // Aviso de correo sin confirmar, con el boton para pedir otro enlace. Solo sale
 // cuando el backend lo exige (hay proveedor de correo).
-const emailNotice = () => `
+// Sin correo en la cuenta se manda a ponerlo en el perfil.
+const emailNotice = (missing) => (missing ? `
+  <div class="account-panel-email">
+    <p>${escapeHtml(t('emailMissing'))}</p>
+    <a class="btn btn-secondary btn-sm" href="/profile" data-link>${escapeHtml(t('emailAdd'))}</a>
+  </div>` : `
   <div class="account-panel-email">
     <p id="email-notice" role="status">${escapeHtml(t('emailUnverified'))}</p>
     <button type="button" class="btn btn-secondary btn-sm" data-action="resendEmailVerification">${escapeHtml(t('emailResend'))}</button>
-  </div>`;
+  </div>`);
 
 window.resendEmailVerification = async function resendEmailVerification() {
   const notice = document.getElementById('email-notice');
@@ -117,7 +122,7 @@ export async function loadAccountPanel(commissionsPromise = null) {
   const slot = document.getElementById('account-panel');
   if (!slot || !standing || standing.role === 'admin') return;
   slot.innerHTML = (standing.role === 'tourist' ? touristPanel(standing) : ownerPanel(standing, commissions))
-    + (standing.email_unverified ? emailNotice() : '');
+    + (standing.email_unverified ? emailNotice(standing.email_missing) : '');
   slot.hidden = false;
 }
 

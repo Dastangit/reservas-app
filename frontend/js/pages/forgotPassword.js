@@ -13,8 +13,9 @@ const ForgotPasswordPage = {
 
             <form id="forgot-form">
               <div class="form-group">
-                <label for="email">${t('auth.email')}</label>
-                <input type="email" id="email" required placeholder="your@email.com">
+                <label for="email">${t('auth.loginId')}</label>
+                <input type="text" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${t('auth.loginIdPlaceholder')}">
+                <small class="field-hint">${t('auth.loginIdHint')}</small>
               </div>
 
               <div id="error-message" class="error-message" style="display:none;"></div>

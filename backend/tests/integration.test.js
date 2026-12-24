@@ -53,7 +53,7 @@ const makeUser = (role, extra = {}) => {
     password_hash: 'password123',
     name: `${role} ${seq}`,
     role,
-    phone: '+5355512345',
+    phone: `+53555${String(10000 + seq)}`,
     phone_whatsapp: true,
     host_status: 'approved',
     organizer_status: 'approved',
@@ -728,7 +728,7 @@ describe('excursiones', () => {
 
       await answer(id, 'approve');
       expect((await asOrganizer()).tourist_data.phone).toBe('+5355512345');
-      expect((await asTourist()).organizer_id).toMatchObject({ email: organizer.email, whatsapp: '+5355512345' });
+      expect((await asTourist()).organizer_id).toMatchObject({ email: organizer.email, whatsapp: organizer.phone });
     });
 
     test('los limites cuentan juntos alojamientos y eventos', async () => {
@@ -1564,7 +1564,7 @@ describe('auditoria de seguridad (2026-11-14)', () => {
     try {
       for (let i = 0; i < 10; i += 1) {
         const ok = await request(app).post('/api/auth/register').set(from)
-          .send({ email: `bot${i}@test.dev`, password: 'password123', name: 'Bot', phone: '+5355500000' });
+          .send({ email: `bot${i}@test.dev`, password: 'password123', name: 'Bot', phone: `+535560000${i}` });
         expect(ok.status).toBe(201);
       }
       const blocked = await request(app).post('/api/auth/register').set(from)

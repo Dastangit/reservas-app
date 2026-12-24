@@ -48,8 +48,8 @@ const ExperienceWaitlistClaimPage = {
               <input type="text" id="tourist-name" value="${escapeHtml(auth.getUser()?.name || '')}" required>
             </div>
             <div class="form-group">
-              <label>${t('auth.email')}</label>
-              <input type="email" id="tourist-email" required>
+              <label>${t('auth.emailOptional')}</label>
+              <input type="email" id="tourist-email" autocomplete="email">
             </div>
             <div class="form-group">
               <label>${t('booking.phoneLabel')}</label>

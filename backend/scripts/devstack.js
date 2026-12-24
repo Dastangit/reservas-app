@@ -2,7 +2,7 @@
 // con datos demo + frontend estatico.  `npm run dev:local`
 //   Web: http://localhost:5500   API: http://localhost:3000
 //   Usuarios (password: password123): admin@test.dev, host@test.dev,
-//   tourist@test.dev, org@test.dev, suspended@test.dev
+//   tourist@test.dev, org@test.dev, suspended@test.dev (telefonos +5355512340 a 44)
 // Los datos se pierden al parar el proceso.
 const path = require('path');
 
@@ -44,8 +44,9 @@ const withGeo = (location, lng, lat) => {
   const { demoServices } = require(path.join(BACKEND, 'scripts/demoServices'));
 
   const tenant = await Tenant.create({ name: 'Elysio', domain: 'elysioexperiences.com', admin_email: 'admin@test.dev' });
+  let phones = 0;
   const mk = (email, role, extra = {}) => User.create({
-    tenant_id: tenant._id, email, password_hash: 'password123', name: role, role, phone: '+5355512345',
+    tenant_id: tenant._id, email, password_hash: 'password123', name: role, role, phone: `+535551234${phones++}`,
     host_status: 'approved', organizer_status: 'approved', ...extra,
   });
   await mk('admin@test.dev', 'admin');

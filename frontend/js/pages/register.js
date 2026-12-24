@@ -2,6 +2,7 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { registerNoteText } from '../components/AccountPanel.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { passwordToggleButton } from '../utils/passwordToggle.js';
 import { contactFieldsHtml, initContactFields, readContactFields } from '../utils/contactPhone.js';
 
@@ -29,8 +30,9 @@ const RegisterPage = {
               </div>
 
               <div class="form-group">
-                <label for="email">${t('auth.email')}</label>
-                <input type="email" id="email" required placeholder="${t('auth.emailPlaceholder')}">
+                <label for="email">${t('auth.emailOptional')}</label>
+                <input type="email" id="email" autocomplete="email" placeholder="${t('auth.emailPlaceholder')}">
+                <small class="field-hint">${t('auth.emailOptionalHint')}</small>
               </div>
 
               <div class="form-group">
@@ -134,7 +136,7 @@ const RegisterPage = {
         window.location.href = '/dashboard';
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('auth.registrationFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('auth.registrationFailed');
       errorEl.style.display = 'block';
     }
   }

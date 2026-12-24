@@ -63,7 +63,7 @@ const AdminPasswordResetsPage = {
         <div class="property-list-item">
           <div class="property-info">
             <h3>${escapeHtml(r.name)} <span class="status-badge pending">${escapeHtml(r.role)}</span></h3>
-            <p>${escapeHtml(r.email)} ${escapeHtml(r.phone ? '· ' + r.phone : '')}</p>
+            <p>${escapeHtml([r.email, r.phone].filter(Boolean).join(' · '))}</p>
             <p style="font-size:var(--fs-xs);color:var(--text-light);">${t('passwordResets.expires')} ${new Date(r.expires_at).toLocaleString(i18n.currentLang)}</p>
           </div>
           <div class="property-actions">

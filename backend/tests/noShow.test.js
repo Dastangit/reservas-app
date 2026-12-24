@@ -59,7 +59,7 @@ const makeUser = (role, extra = {}) => {
   seq += 1;
   return User.create({
     tenant_id: tenant._id, email: `n-${role}${seq}@test.dev`, password_hash: 'password123', name: `${role} ${seq}`, role,
-    phone: '+5355512345', phone_whatsapp: true, host_status: 'approved', organizer_status: 'approved', ...extra,
+    phone: `+53555${String(10000 + seq)}`, phone_whatsapp: true, host_status: 'approved', organizer_status: 'approved', ...extra,
   });
 };
 const makeProperty = (host) => Property.create({

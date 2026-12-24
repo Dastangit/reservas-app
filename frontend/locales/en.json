@@ -280,10 +280,10 @@
     "phoneHint": "So we can reach you if needed. Include the country code, e.g. +1, +34, +52.",
     "registrationFailed": "Registration failed",
     "forgotPasswordTitle": "Forgot your password?",
-    "forgotPasswordSubtitle": "Enter your email. An administrator will contact you with instructions to reset it.",
+    "forgotPasswordSubtitle": "Enter your phone or email. An administrator will contact you with instructions to reset it.",
     "sendRequest": "Send Request",
     "backToLogin": "Back to Login",
-    "forgotPasswordSuccess": "If that email is registered, our team will contact you shortly via WhatsApp or email with instructions to reset your password.",
+    "forgotPasswordSuccess": "If that account exists, our team will contact you soon by WhatsApp or email with instructions to reset your password.",
     "forgotPasswordError": "An error occurred, please try again.",
     "invalidLinkTitle": "Invalid link",
     "invalidLinkSubtitle": "This reset link is not valid. Please request a new one.",
@@ -307,10 +307,15 @@
     "whatsappRequired": "Enter a WhatsApp number, or mark that your phone has WhatsApp.",
     "verifyEmailTitle": "Confirm email",
     "verifyEmailChecking": "Checking the link…",
-    "verifyEmailDone": "Email confirmed. You can now send requests or publish.",
+    "verifyEmailDone": "Email confirmed. You can now send requests.",
     "verifyEmailInvalid": "The link is not valid or has expired. Log in and request a new one from your profile.",
     "verifyEmailError": "The link could not be checked. Check your connection and open it again.",
-    "verifyEmailAccount": "Go to my account"
+    "verifyEmailAccount": "Go to my account",
+    "loginId": "Phone or email",
+    "loginIdPlaceholder": "+53 5 555 1234 or your@email.com",
+    "loginIdHint": "If you use your phone, include the country code.",
+    "emailOptional": "Email (optional)",
+    "emailOptionalHint": "If you don't have an email, you will log in with your phone."
   },
   "dashboard": {
     "myBookings": "My Bookings",
@@ -684,8 +689,8 @@
       "s1Content": "Elysio Experiences (\"we,\" \"our,\" or \"us\") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our platform.",
       "s2Title": "2. Information We Collect",
       "s2Personal": "Personal Information",
-      "s2Name": "Name and email address (required for registration)",
-      "s2Phone": "Phone number",
+      "s2Name": "Name and email address (email is optional)",
+      "s2Phone": "Phone number (required for registration)",
       "s2Password": "Password (stored securely using bcrypt encryption)",
       "s2Booking": "Booking Information",
       "s2Dates": "Check-in and check-out dates",
@@ -1153,7 +1158,8 @@
       "resolve_no_show_case": "Decided a no-show case",
       "remove_fault": "Removed a fault",
       "lift_tourist_limit": "Lifted a guest’s limit",
-      "reopen_owner_listings": "Reopened an owner’s listings"
+      "reopen_owner_listings": "Reopened an owner’s listings",
+      "update_user_contact": "Fixed an account's contact details"
     },
     "tabExperienceBookings": "Experience bookings"
   },
@@ -1593,7 +1599,14 @@
       "case_changed": "The booking changed in the meantime. Check how it is now.",
       "case_reviewed": "You already reviewed this booking, so you cannot report a no-show.",
       "appeal_closed": "The time to appeal is over.",
-      "email_unverified": "Confirm your email to continue. Open the link we sent you or request a new one from your profile."
+      "email_unverified": "To send requests you need a confirmed email. Open the link we sent you, or request another or fix your email in your profile.",
+      "email_taken": "That email already belongs to another account.",
+      "phone_taken": "That phone already belongs to another account. If it is yours, log in with it or recover your password.",
+      "email_invalid": "The email is not valid.",
+      "phone_invalid": "The phone must include the country code, e.g. +5355512345.",
+      "whatsapp_required": "A WhatsApp number is missing: tick the phone or add another one.",
+      "wrong_password": "The password is not correct.",
+      "email_limit": "Too many attempts. Try again in an hour."
     }
   },
   "eventRequest": {
@@ -1654,12 +1667,14 @@
     "ownerRuleNoShow": "Not showing up or not providing the service counts as one mark.",
     "ownerRuleAnswer": "If a guest says you did not show up, you have 72 h to reply. With no reply their version stands, and you can appeal for 14 more days.",
     "ownerRuleTwoMarks": "With 2 marks, your listings are hidden until the admin reviews your account.",
-    "emailUnverified": "Your email is not confirmed. Open the link we sent you to be able to send requests or publish.",
+    "emailUnverified": "Your email is not confirmed. Open the link we sent you to be able to send requests.",
     "emailResend": "Send another link",
     "emailSent": "Link sent. It works for 24 hours; check your spam folder too.",
     "emailVerified": "Your email is already confirmed.",
     "emailLimit": "You have requested several links. Try again in an hour.",
-    "emailFailed": "The email could not be sent. Try again later."
+    "emailFailed": "The email could not be sent. Try again later.",
+    "emailMissing": "To send requests you need a confirmed email. Add it in your profile.",
+    "emailAdd": "Add email"
   },
   "noShow": {
     "adminOpen": "Open no-show case",
@@ -1747,7 +1762,7 @@
     "subtitle": "Marks for faults, history and response rate. Every change asks for a note, kept in the admin log.",
     "role": "Account type",
     "allRoles": "All accounts",
-    "search": "Name or email",
+    "search": "Name, email or phone",
     "withMarks": "Only with marks",
     "filter": "Search",
     "empty": "No accounts match these filters.",
@@ -1769,5 +1784,26 @@
     "reopened": "Listings visible again. A new fault hides them again.",
     "reopenedStillDebt": "Done, but the listings stay hidden because of an overdue 10%.",
     "faultRemoved": "Fault removed and marks recalculated."
+  },
+  "emailForm": {
+    "label": "Email (optional)",
+    "hint": "You can log in with your email or your phone.",
+    "password": "Your password, to confirm the change",
+    "save": "Save email",
+    "saved": "Email saved.",
+    "savedConfirm": "Email saved. Open the link we sent you to confirm it."
+  },
+  "contactFix": {
+    "view": "Contact",
+    "title": "Fix contact details",
+    "subtitle": "Fix the email or phone of an account. The person keeps their account, password and bookings, without registering again.",
+    "search": "Name, email or phone",
+    "edit": "Fix",
+    "email": "Email (can be left empty)",
+    "otherWhatsapp": "Another WhatsApp number (optional)",
+    "save": "Save",
+    "saved": "Contact fixed. Let them know: they now log in with these details.",
+    "more": "There are more accounts. Search by name, email or phone.",
+    "empty": "No accounts match that search."
   }
 }

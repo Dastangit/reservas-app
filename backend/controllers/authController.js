@@ -29,7 +29,10 @@ const env = require('../config/env');
 const { logAdminAction } = require('../utils/auditLog');
 const { notifyAdmins } = require('../utils/pushNotifications');
 const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
-const { needsEmailVerification, readVerificationToken, sendVerificationEmail } = require('../utils/emailVerification');
+const {
+  needsEmailVerification, readVerificationToken, sendVerificationEmail, sendVerificationInBackground,
+} = require('../utils/emailVerification');
+const { findByLogin, contactTaken } = require('../utils/accountContact');
 
 const bcrypt = require('bcryptjs');
 
@@ -54,25 +57,19 @@ const generatePendingTwoFactorToken = (id) => {
   return jwt.sign({ id, purpose: '2fa_pending' }, env.jwtSecret, { expiresIn: '5m' });
 };
 
-// El registro no espera al correo ni falla con el: se puede pedir otro.
-const sendVerificationInBackground = (user, lang) => {
-  if (!needsEmailVerification(user)) return;
-  sendVerificationEmail(user, lang).catch((err) => console.error('[Correo] No se envio la verificacion:', err.message));
-};
-
 exports.register = async (req, res, next) => {
   try {
-    const { email, password, name, phone, phone_whatsapp: phoneWhatsapp, whatsapp_phone: whatsappPhone, role, lang } = req.body;
+    const { password, name, phone, phone_whatsapp: phoneWhatsapp, whatsapp_phone: whatsappPhone, role, lang } = req.body;
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ success: false, error: 'Email already registered' });
-    }
+    const email = req.body.email || undefined;
 
     const tenant = await Tenant.findOne({ domain: env.defaultTenantDomain });
     if (!tenant) {
       return res.status(503).json({ success: false, error: 'Tenant not configured' });
     }
+
+    const taken = await contactTaken({ email, phone }, tenant._id);
+    if (taken) return res.status(400).json({ success: false, ...taken });
 
     const userRole = role || 'tourist';
     // Con anfitriones y organizadores la comunicacion es por WhatsApp.
@@ -93,10 +90,9 @@ exports.register = async (req, res, next) => {
         tenant_id: tenant._id,
       });
 
-      sendVerificationInBackground(user, lang);
       notifyAdmins(tenant._id, {
         title: userRole === 'host' ? 'Nuevo anfitrion por aprobar' : 'Nuevo organizador por aprobar',
-        body: `${user.name} (${user.email}) se registro y espera aprobacion.`,
+        body: `${user.name} (${user.email || user.phone}) se registro y espera aprobacion.`,
         telegramBody: 'Una cuenta nueva espera aprobacion.',
         url: userRole === 'host' ? '/admin/users' : '/admin/organizers',
       });
@@ -144,10 +140,10 @@ exports.login = async (req, res, next) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ success: false, error: 'Please provide email and password' });
+      return res.status(400).json({ success: false, error: 'Please provide your email or phone and password' });
     }
 
-    const user = await User.findOne({ email }).select('+password_hash');
+    const user = await findByLogin(email, '+password_hash');
     // Se compara siempre contra un hash (aunque el usuario no exista) para no
     // revelar por tiempo de respuesta que emails estan registrados.
     const isMatch = user
@@ -450,13 +446,13 @@ exports.updateOnboarding = async (req, res, next) => {
 exports.forgotPassword = async (req, res, next) => {
   try {
     const { email } = req.body;
-    const user = await User.findOne({ email });
+    const user = await findByLogin(email);
 
     // Respuesta genérica siempre, exista o no la cuenta -- no revela qué
-    // emails están registrados.
+    // correos o teléfonos están registrados.
     const genericResponse = {
       success: true,
-      data: { message: 'If that email is registered, our team will reach out with reset instructions shortly.' },
+      data: { message: 'If that account is registered, our team will reach out with reset instructions shortly.' },
     };
 
     if (!user) {
@@ -472,7 +468,7 @@ exports.forgotPassword = async (req, res, next) => {
 
     notifyAdmins(user.tenant_id, {
       title: 'Solicitud de restablecimiento de contraseña',
-      body: `${user.name} (${user.email}) solicitó recuperar su contraseña.`,
+      body: `${user.name} (${user.email || user.phone}) solicitó recuperar su contraseña.`,
       telegramBody: 'Un usuario solicitó recuperar su contraseña.',
       url: '/admin/password-resets',
     });
@@ -536,7 +532,7 @@ exports.verifyEmail = async (req, res, next) => {
 
 exports.resendVerification = async (req, res, next) => {
   try {
-    if (!needsEmailVerification(req.user)) {
+    if (!req.user.email || !needsEmailVerification(req.user)) {
       return res.json({ success: true, data: { sent: false } });
     }
     try {

@@ -175,7 +175,7 @@ exports.getReputations = async (req, res, next) => {
       ] });
     }
     const q = String(req.query.q || '').trim().slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (q) and.push({ $or: [{ name: new RegExp(q, 'i') }, { email: new RegExp(q, 'i') }] });
+    if (q) and.push({ $or: [{ name: new RegExp(q, 'i') }, { email: new RegExp(q, 'i') }, { phone: new RegExp(q, 'i') }] });
     if (and.length) filter.$and = and;
 
     const [users, total] = await Promise.all([

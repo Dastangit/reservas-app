@@ -90,7 +90,7 @@ const AdminDashboardPage = {
         hostsListEl.innerHTML = pendingHosts.map(h => `
           <div class="booking-list-item">
             <span>${escapeHtml(h.name)}</span>
-            <span>${escapeHtml(h.email)}</span>
+            <span>${escapeHtml(h.email || h.phone)}</span>
             <span>${new Date(h.created_at).toLocaleDateString(i18n.currentLang)}</span>
             <button data-action="approveHost" data-arg="${h._id}" class="btn btn-success btn-sm">${t('admin.approveBtn')}</button>
             <button data-action="rejectHost" data-arg="${h._id}" class="btn btn-danger btn-sm">${t('admin.rejectBtn')}</button>

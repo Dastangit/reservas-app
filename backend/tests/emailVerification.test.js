@@ -53,7 +53,7 @@ const register = async (role = 'tourist', extra = {}) => {
   seq += 1;
   const email = `${role}${seq}@test.dev`;
   const res = await request(app).post('/api/auth/register').send({
-    email, password: 'password123', name: 'Ana', phone: '+5355512345', phone_whatsapp: true, role, ...extra,
+    email, password: 'password123', name: 'Ana', phone: `+53555${10000 + seq}`, phone_whatsapp: true, role, ...extra,
   });
   expect(res.status).toBe(201);
   return { email, id: res.body.data.user_id, headers: { Authorization: `Bearer ${jwt.sign({ id: res.body.data.user_id }, env.jwtSecret)}` } };
@@ -62,12 +62,8 @@ const linkToken = (mail) => mail.match(/\/verify-email\?token=(\S+)/)[1];
 const verify = (token) => request(app).post('/api/auth/verify-email').send({ token });
 const verifiedAt = async (id) => (await User.findById(id)).email_verified_at;
 
-const GATED = {
-  tourist: ['/api/bookings', '/api/experiences/64b000000000000000000000/book',
-    '/api/experiences/64b000000000000000000000/waitlist', '/api/experiences/64b000000000000000000000/waitlist/64b000000000000000000001/claim'],
-  host: ['/api/properties'],
-  organizer: ['/api/organizer/experiences', '/api/organizer/recurrences'],
-};
+const GATED = ['/api/bookings', '/api/experiences/64b000000000000000000000/book',
+    '/api/experiences/64b000000000000000000000/waitlist', '/api/experiences/64b000000000000000000000/waitlist/64b000000000000000000001/claim'];
 
 test('apagada: no envia nada ni bloquea a nadie', async () => {
   env.emailProvider = '';
@@ -80,17 +76,16 @@ test('apagada: no envia nada ni bloquea a nadie', async () => {
   expect(standing.body.data.email_unverified).toBe(false);
 });
 
-test.each(Object.keys(GATED))('encendida: %s no envia ni publica hasta confirmar', async (role) => {
-  const user = await register(role);
-  await User.updateOne({ _id: user.id }, { host_status: 'approved', organizer_status: 'approved' });
-  for (const path of GATED[role]) {
+test('encendida: el cliente no envia solicitudes hasta confirmar', async () => {
+  const user = await register();
+  for (const path of GATED) {
     const res = await request(app).post(path).set(user.headers).send({});
     expect([path, res.status, res.body.code]).toEqual([path, 403, 'email_unverified']);
   }
   expect((await request(app).get('/api/users/standing').set(user.headers)).body.data.email_unverified).toBe(true);
 
   expect((await verify(linkToken(mails[0]))).status).toBe(200);
-  for (const path of GATED[role]) {
+  for (const path of GATED) {
     const res = await request(app).post(path).set(user.headers).send({});
     expect([path, res.body.code]).not.toEqual([path, 'email_unverified']);
   }
@@ -156,4 +151,34 @@ test('no arranca con un proveedor desconocido ni con el de consola en produccion
   expect(assertMailerConfig).toThrow(/desconocido/);
   env.emailProvider = '';
   expect(assertMailerConfig).not.toThrow();
+});
+
+test('encendida: a los duenos no se les pide ni se les envia nada', async () => {
+  for (const [role, path] of [['host', '/api/properties'], ['organizer', '/api/organizer/experiences']]) {
+    const user = await register(role, { email: undefined });
+    await User.updateOne({ _id: user.id }, { host_status: 'approved', organizer_status: 'approved' });
+    const res = await request(app).post(path).set(user.headers).send({});
+    expect([path, res.status, res.body.code]).toEqual([path, 400, undefined]); // validacion normal
+  }
+  expect(mails).toHaveLength(0);
+});
+
+test('encendida: el cliente sin correo lo anade en su perfil, lo confirma y ya puede enviar', async () => {
+  const user = await register('tourist', { email: undefined });
+  expect(mails).toHaveLength(0);
+  const standing = async () => (await request(app).get('/api/users/standing').set(user.headers)).body.data;
+  expect(await standing()).toMatchObject({ email_unverified: true, email_missing: true });
+
+  const set = (body) => request(app).put('/api/users/email').set(user.headers).send(body);
+  expect((await set({ email: 'nuevo@test.dev', current_password: 'otra' })).body.code).toBe('wrong_password');
+  const ok = await set({ email: ' Nuevo@test.dev ', current_password: 'password123' });
+  expect(ok.body.data).toEqual({ email: 'nuevo@test.dev', email_unverified: true });
+  expect(await standing()).toMatchObject({ email_unverified: true, email_missing: false });
+  await verify(linkToken(mails[0]));
+  expect(await standing()).toMatchObject({ email_unverified: false, email_missing: false });
+
+  // Cambiarlo obliga a confirmar el nuevo, y el enlace del anterior ya no vale.
+  await set({ email: 'otro-nuevo@test.dev', current_password: 'password123' });
+  expect((await standing()).email_unverified).toBe(true);
+  expect((await verify(linkToken(mails[0]))).body.code).toBe('link_invalid');
 });

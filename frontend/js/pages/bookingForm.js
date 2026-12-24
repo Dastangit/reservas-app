@@ -115,8 +115,8 @@ const BookingFormPage = {
                 </div>
                 
                 <div class="form-group">
-                  <label for="tourist-email">${t('auth.email')}</label>
-                  <input type="email" id="tourist-email" required>
+                  <label for="tourist-email">${t('auth.emailOptional')}</label>
+                  <input type="email" id="tourist-email" autocomplete="email">
                 </div>
                 
                 <div class="form-group">
@@ -128,8 +128,8 @@ const BookingFormPage = {
                 <div class="form-group">
                   <label for="contact-method">${t('booking.preferredContact')}</label>
                   <select id="contact-method">
-                    <option value="email">${t('auth.email')}</option>
                     <option value="whatsapp">WhatsApp</option>
+                    <option value="email">${t('auth.email')}</option>
                   </select>
                 </div>
                 
@@ -192,7 +192,8 @@ const BookingFormPage = {
         name: document.getElementById('tourist-name')?.value,
         email: document.getElementById('tourist-email')?.value,
         phone,
-        contact_method: document.getElementById('contact-method')?.value,
+        // Sin correo solo se le puede escribir por WhatsApp.
+        contact_method: document.getElementById('tourist-email')?.value ? document.getElementById('contact-method')?.value : 'whatsapp',
         language: window.i18n?.currentLang || 'es',
       },
       offer_accepted: document.getElementById('offer-accepted')?.checked === true,

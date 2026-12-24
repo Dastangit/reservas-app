@@ -7,9 +7,10 @@ const userSchema = new mongoose.Schema({
     ref: 'Tenant',
     required: true,
   },
+  // Opcional: muchos duenos (sobre todo en Cuba) no usan correo. Se entra con el
+  // telefono o con el correo (utils/accountContact.js).
   email: {
     type: String,
-    required: [true, 'Email is required'],
     lowercase: true,
     trim: true,
     // Cualquier dominio con TLD de 2+ letras (.travel, .tours, .info...).
@@ -155,6 +156,8 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password_hash);
 };
 
-userSchema.index({ tenant_id: 1, email: 1 }, { unique: true });
+// Unicos solo si existen: hay cuentas sin correo y cuentas antiguas sin telefono.
+userSchema.index({ tenant_id: 1, email: 1 }, { unique: true, partialFilterExpression: { email: { $gt: '' } } });
+userSchema.index({ tenant_id: 1, phone: 1 }, { unique: true, partialFilterExpression: { phone: { $gt: '' } } });
 
 module.exports = mongoose.model('User', userSchema);

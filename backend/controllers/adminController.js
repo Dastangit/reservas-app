@@ -13,7 +13,7 @@ const { flagOfferChanges } = require('../utils/offerChanges');
 const { isValidPoint, prepareLocation } = require('../utils/geo');
 const { ensurePlacesAround } = require('../utils/placeImport');
 const { sendEmail } = require('../utils/email');
-const { buildWhatsAppLink } = require('../utils/whatsapp');
+const { buildWhatsAppLink, whatsappNumber } = require('../utils/whatsapp');
 const { buildMailtoLink } = require('../utils/mailto');
 const { buildTouristMessage, TOURIST_MESSAGE_TYPES } = require('../utils/touristMessages');
 const { logAdminAction } = require('../utils/auditLog');
@@ -870,7 +870,7 @@ exports.getPasswordResetDeliveryLinks = async (req, res, next) => {
       + `Usa este link para crear una nueva contraseña (válido por 1 hora): ${resetLink}\n\n`
       + `Si no lo solicitaste, ignora este mensaje.`;
 
-    const whatsapp_url = user.phone ? buildWhatsAppLink(user.phone, message) : null;
+    const whatsapp_url = user.phone ? buildWhatsAppLink(whatsappNumber(user) || user.phone, message) : null;
     const mailto_url = user.email ? buildMailtoLink(user.email, 'Restablecer tu contraseña - Elysio Experiences', message) : null;
 
     res.json({ success: true, data: { whatsapp_url, mailto_url, reset_link: resetLink } });

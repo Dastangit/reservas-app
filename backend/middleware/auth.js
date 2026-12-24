@@ -105,7 +105,7 @@ const requireWhatsapp = (req, res, next) => {
   next();
 };
 
-// Para enviar una solicitud o publicar hay que haber confirmado el correo. No
+// Para enviar una solicitud, el cliente debe haber confirmado su correo. No
 // se exige mientras no haya proveedor de correo (utils/mailer.js).
 const requireVerifiedEmail = (req, res, next) => {
   if (needsEmailVerification(req.user)) {

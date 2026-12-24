@@ -3,6 +3,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import AdminReputations from '../components/AdminReputations.js';
+import AdminContacts from '../components/AdminContacts.js';
 import { statusLabel } from '../utils/statusLabel.js';
 
 const AdminUsersPage = {
@@ -13,13 +14,21 @@ const AdminUsersPage = {
       return `<div class="container"><p>${t('admin.accessDenied')}</p></div>`;
     }
 
-    // ?view=reputation: marcas y faltas de clientes y duenos.
-    const isReputation = new URLSearchParams(window.location.search).get('view') === 'reputation';
+    // ?view=reputation: marcas y faltas; ?view=contact: corregir correo o telefono.
+    const current = new URLSearchParams(window.location.search).get('view');
+    const isReputation = current === 'reputation';
+    const isContact = current === 'contact';
     const view = (href, label, active) => `<a href="${href}" data-link class="btn btn-sm ${active ? 'btn-primary" aria-current="page' : 'btn-outline'}">${label}</a>`;
     const views = `<nav class="admin-views">
-      ${view('/admin/users', t('reputation.viewHosts'), !isReputation)}
+      ${view('/admin/users', t('reputation.viewHosts'), !isReputation && !isContact)}
       ${view('/admin/users?view=reputation', t('reputation.viewReputation'), isReputation)}
+      ${view('/admin/users?view=contact', t('contactFix.view'), isContact)}
     </nav>`;
+    if (isContact) {
+      return `<div class="admin-users-page"><div class="container">
+        <h1>${t('contactFix.title')}</h1>${views}${AdminContacts.render()}
+      </div></div>`;
+    }
     if (isReputation) {
       return `<div class="admin-users-page"><div class="container">
         <h1>${t('reputation.title')}</h1>${views}${AdminReputations.render()}
@@ -48,6 +57,10 @@ const AdminUsersPage = {
 
   async init() {
     if (!auth.isLoggedIn() || !auth.isAdmin()) return;
+    if (document.getElementById('contact-list')) {
+      await AdminContacts.init();
+      return;
+    }
     if (document.getElementById('reputation-list')) {
       await AdminReputations.init();
       return;
@@ -137,7 +150,7 @@ const AdminUsersPage = {
           <div class="property-list-item-summary" data-action="toggleHostDetail" data-arg="${h._id}">
             <div class="property-info">
               <h3>${escapeHtml(h.name)}</h3>
-              <p>${escapeHtml(h.email)} | ${escapeHtml(h.phone || i18n.t('admin.noPhone'))}</p>
+              <p>${escapeHtml(h.email || i18n.t('admin.noEmail'))} | ${escapeHtml(h.phone || i18n.t('admin.noPhone'))}</p>
               <span class="status-badge ${escapeHtml(h.host_status)}">${escapeHtml(statusLabel('statusLabel.approval', h.host_status))}</span>
               <span class="status-badge ${escapeHtml(h.status)}" style="margin-left:5px;">${escapeHtml(statusLabel('statusLabel.account', h.status))}</span>
             </div>
@@ -148,7 +161,7 @@ const AdminUsersPage = {
             <div class="property-detail-grid">
               <div>
                 <h4>${i18n.t('admin.contactHeading')}</h4>
-                <p>Email: ${escapeHtml(h.email)}</p>
+                <p>Email: ${escapeHtml(h.email || i18n.t('admin.noEmail'))}</p>
                 <p>${i18n.t('auth.phone')}: ${escapeHtml(h.phone || i18n.t('admin.notRegistered'))}</p>
                 <p>WhatsApp: ${escapeHtml(h.whatsapp_phone || (h.phone_whatsapp ? h.phone : i18n.t('admin.notRegistered')))}</p>
 

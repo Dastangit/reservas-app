@@ -21,8 +21,9 @@ const LoginPage = {
             
             <form id="login-form">
               <div class="form-group">
-                <label for="email">${t('auth.email')}</label>
-                <input type="email" id="email" required placeholder="${t('auth.emailPlaceholder')}">
+                <label for="email">${t('auth.loginId')}</label>
+                <input type="text" id="email" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${t('auth.loginIdPlaceholder')}">
+                <small class="field-hint">${t('auth.loginIdHint')}</small>
               </div>
               
               <div class="form-group">

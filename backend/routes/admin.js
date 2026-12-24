@@ -28,6 +28,7 @@ const {
 const {
   getCases, resolveCase, getReputations, getFaults, liftLimit, reopenListings, removeFault,
 } = require('../controllers/noShowController');
+const { updateUserContact } = require('../controllers/userController');
 const { PLACE_TYPES } = require('../models/Place');
 const { protect, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');
@@ -71,6 +72,8 @@ router.get('/password-resets', getPasswordResetRequests);
 router.get('/password-resets/:id/delivery-links', getPasswordResetDeliveryLinks);
 
 // Organizadores (excursiones y viajes locales)
+// Corregir el correo o el telefono de cualquier cuenta (se buscan en GET /users?q=)
+router.put('/users/:id/contact', [param('id').isMongoId()], validate, updateUserContact);
 router.get('/organizers', getOrganizers);
 router.post('/organizers/:id/approve', approveOrganizer);
 router.post('/organizers/:id/reject', rejectOrganizer);

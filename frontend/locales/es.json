@@ -280,10 +280,10 @@
     "phoneHint": "Para poder contactarte si hace falta. Incluye el código de país, ej. +1, +34, +52.",
     "registrationFailed": "No se pudo completar el registro",
     "forgotPasswordTitle": "¿Olvidaste tu contraseña?",
-    "forgotPasswordSubtitle": "Ingresa tu email. Un administrador se pondrá en contacto contigo con instrucciones para restablecerla.",
+    "forgotPasswordSubtitle": "Escribe tu teléfono o tu correo. Un administrador se pondrá en contacto contigo con instrucciones para restablecerla.",
     "sendRequest": "Enviar solicitud",
     "backToLogin": "Volver a iniciar sesión",
-    "forgotPasswordSuccess": "Si ese email está registrado, nuestro equipo te contactará pronto por WhatsApp o correo con instrucciones para restablecer tu contraseña.",
+    "forgotPasswordSuccess": "Si esa cuenta existe, nuestro equipo te contactará pronto por WhatsApp o correo con instrucciones para restablecer tu contraseña.",
     "forgotPasswordError": "Ocurrió un error, intenta de nuevo.",
     "invalidLinkTitle": "Link inválido",
     "invalidLinkSubtitle": "Este enlace de restablecimiento no es válido. Solicita uno nuevo.",
@@ -307,10 +307,15 @@
     "whatsappRequired": "Escribe un número con WhatsApp, o marca que tu teléfono lo tiene.",
     "verifyEmailTitle": "Confirmar correo",
     "verifyEmailChecking": "Comprobando el enlace…",
-    "verifyEmailDone": "Correo confirmado. Ya puedes enviar solicitudes o publicar.",
+    "verifyEmailDone": "Correo confirmado. Ya puedes enviar solicitudes.",
     "verifyEmailInvalid": "El enlace no es válido o caducó. Entra en tu cuenta y pide otro desde tu perfil.",
     "verifyEmailError": "No se pudo comprobar el enlace. Revisa tu conexión y vuelve a abrirlo.",
-    "verifyEmailAccount": "Ir a mi cuenta"
+    "verifyEmailAccount": "Ir a mi cuenta",
+    "loginId": "Teléfono o correo",
+    "loginIdPlaceholder": "+53 5 555 1234 o tu@email.com",
+    "loginIdHint": "Si usas el teléfono, escríbelo con el código de país.",
+    "emailOptional": "Correo electrónico (opcional)",
+    "emailOptionalHint": "Si no tienes correo, entrarás con tu teléfono."
   },
   "dashboard": {
     "myBookings": "Mis reservas",
@@ -684,8 +689,8 @@
       "s1Content": "Elysio Experiences (\"nosotros\", \"nuestro\" o \"nos\") está comprometido a proteger tu privacidad. Esta Política de Privacidad explica cómo recopilamos, usamos, divulgamos y protegemos tu información cuando usas nuestra plataforma.",
       "s2Title": "2. Información que recopilamos",
       "s2Personal": "Información personal",
-      "s2Name": "Nombre y correo electrónico (requerido para el registro)",
-      "s2Phone": "Número de teléfono",
+      "s2Name": "Nombre y correo electrónico (el correo es opcional)",
+      "s2Phone": "Número de teléfono (necesario para el registro)",
       "s2Password": "Contraseña (almacenada de forma segura usando encriptación bcrypt)",
       "s2Booking": "Información de reserva",
       "s2Dates": "Fechas de check-in y check-out",
@@ -1153,7 +1158,8 @@
       "resolve_no_show_case": "Decidió un caso de ausencia",
       "remove_fault": "Quitó una falta",
       "lift_tourist_limit": "Quitó el límite a un cliente",
-      "reopen_owner_listings": "Reabrió los anuncios de un dueño"
+      "reopen_owner_listings": "Reabrió los anuncios de un dueño",
+      "update_user_contact": "Corrigió el contacto de una cuenta"
     },
     "tabExperienceBookings": "Reservas de excursiones"
   },
@@ -1593,7 +1599,14 @@
       "case_changed": "La reserva cambió mientras tanto. Revisa cómo está ahora.",
       "case_reviewed": "Ya dejaste una reseña de esta reserva, así que no puedes avisar de una ausencia.",
       "appeal_closed": "El plazo para reclamar terminó.",
-      "email_unverified": "Confirma tu correo para continuar. Abre el enlace que te enviamos o pide otro desde tu perfil."
+      "email_unverified": "Para enviar solicitudes necesitas un correo confirmado. Abre el enlace que te enviamos, o pide otro o corrige tu correo en tu perfil.",
+      "email_taken": "Ese correo ya es de otra cuenta.",
+      "phone_taken": "Ese teléfono ya es de otra cuenta. Si es tuyo, entra con él o recupera la contraseña.",
+      "email_invalid": "El correo no es válido.",
+      "phone_invalid": "El teléfono debe llevar el código de país, por ejemplo +5355512345.",
+      "whatsapp_required": "Falta un número con WhatsApp: marca el teléfono o añade otro.",
+      "wrong_password": "La contraseña no es correcta.",
+      "email_limit": "Demasiados intentos. Prueba de nuevo dentro de una hora."
     }
   },
   "eventRequest": {
@@ -1654,12 +1667,14 @@
     "ownerRuleNoShow": "No presentarte o no dar el servicio cuenta como una marca.",
     "ownerRuleAnswer": "Si un cliente dice que no te presentaste, tienes 72 h para responder. Si no respondes, vale su versión, y puedes reclamar durante 14 días más.",
     "ownerRuleTwoMarks": "Con 2 marcas, tus anuncios se ocultan hasta que el administrador revise tu cuenta.",
-    "emailUnverified": "Tu correo no está confirmado. Abre el enlace que te enviamos para poder enviar solicitudes o publicar.",
+    "emailUnverified": "Tu correo no está confirmado. Abre el enlace que te enviamos para poder enviar solicitudes.",
     "emailResend": "Enviar otro enlace",
     "emailSent": "Enlace enviado. Vale 24 horas; mira también en la carpeta de spam.",
     "emailVerified": "Tu correo ya está confirmado.",
     "emailLimit": "Ya pediste varios enlaces. Prueba de nuevo dentro de una hora.",
-    "emailFailed": "No se pudo enviar el correo. Prueba más tarde."
+    "emailFailed": "No se pudo enviar el correo. Prueba más tarde.",
+    "emailMissing": "Para enviar solicitudes necesitas un correo confirmado. Añádelo en tu perfil.",
+    "emailAdd": "Añadir correo"
   },
   "noShow": {
     "adminOpen": "Caso de ausencia abierto",
@@ -1747,7 +1762,7 @@
     "subtitle": "Marcas por faltas, historial y tasa de respuesta. Cada cambio pide una nota, que queda en el registro del admin.",
     "role": "Tipo de cuenta",
     "allRoles": "Todas las cuentas",
-    "search": "Nombre o correo",
+    "search": "Nombre, correo o teléfono",
     "withMarks": "Solo con marcas",
     "filter": "Buscar",
     "empty": "No hay cuentas con estos filtros.",
@@ -1769,5 +1784,26 @@
     "reopened": "Anuncios visibles de nuevo. Una falta nueva los oculta otra vez.",
     "reopenedStillDebt": "Listo, pero sus anuncios siguen ocultos por un 10 % vencido.",
     "faultRemoved": "Falta quitada y marcas recalculadas."
+  },
+  "emailForm": {
+    "label": "Correo electrónico (opcional)",
+    "hint": "Puedes entrar con el correo o con tu teléfono.",
+    "password": "Tu contraseña, para confirmar el cambio",
+    "save": "Guardar correo",
+    "saved": "Correo guardado.",
+    "savedConfirm": "Correo guardado. Abre el enlace que te enviamos para confirmarlo."
+  },
+  "contactFix": {
+    "view": "Contacto",
+    "title": "Corregir contacto",
+    "subtitle": "Corrige el correo o el teléfono de una cuenta. La persona conserva su cuenta, su contraseña y sus reservas, sin registrarse otra vez.",
+    "search": "Nombre, correo o teléfono",
+    "edit": "Corregir",
+    "email": "Correo (puede quedar vacío)",
+    "otherWhatsapp": "Otro número de WhatsApp (opcional)",
+    "save": "Guardar",
+    "saved": "Contacto corregido. Avísale: ahora entra con estos datos.",
+    "more": "Hay más cuentas. Busca por nombre, correo o teléfono.",
+    "empty": "No hay cuentas con esa búsqueda."
   }
 }

@@ -89,8 +89,8 @@ const ExperienceBookingPage = {
                 </div>
 
                 <div class="form-group">
-                  <label>${t('auth.email')}</label>
-                  <input type="email" id="tourist-email" required>
+                  <label>${t('auth.emailOptional')}</label>
+                  <input type="email" id="tourist-email" autocomplete="email">
                 </div>
 
                 <div class="form-group">
@@ -202,7 +202,8 @@ const ExperienceBookingPage = {
         name: document.getElementById('tourist-name')?.value,
         email: document.getElementById('tourist-email')?.value,
         phone,
-        contact_method: document.getElementById('contact-method')?.value,
+        // Sin correo solo se le puede escribir por WhatsApp.
+        contact_method: document.getElementById('tourist-email')?.value ? document.getElementById('contact-method')?.value : 'whatsapp',
         language: window.i18n?.currentLang || 'es',
       },
     };

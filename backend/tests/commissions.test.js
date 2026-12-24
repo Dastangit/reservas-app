@@ -51,7 +51,7 @@ const makeUser = (role, extra = {}) => {
     password_hash: 'password123',
     name: `${role} ${seq}`,
     role,
-    phone: '+5355512345',
+    phone: `+53555${String(10000 + seq)}`,
     host_status: 'approved',
     organizer_status: 'approved',
     ...extra,

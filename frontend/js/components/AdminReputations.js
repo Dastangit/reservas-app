@@ -32,7 +32,7 @@ const userCard = (u) => {
     <section class="commission-item">
       <div class="commission-header">
         <span class="commission-host">${escapeHtml(u.name)}</span>
-        <span class="commission-period">${escapeHtml(i18n.t(`commissions.role_${u.role}`))} · ${escapeHtml(u.email || '')}</span>
+        <span class="commission-period">${escapeHtml(i18n.t(`commissions.role_${u.role}`))} · ${escapeHtml(u.email || u.phone || '')}</span>
         ${isTourist ? `<span class="status-badge standing-${escapeHtml(u.level)}">${escapeHtml(i18n.t(`bookingRequest.level.${u.level}`))}</span>` : ''}
         ${isTourist && u.limits_lifted ? `<span class="status-badge">${escapeHtml(t('limitLifted'))}</span>` : ''}
         ${u.marks_suspended_at ? `<span class="status-badge rejected">${escapeHtml(i18n.t('account.hiddenMarks'))}</span>` : ''}

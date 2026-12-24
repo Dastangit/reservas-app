@@ -280,10 +280,10 @@
     "phoneHint": "Pour pouvoir vous contacter si besoin. Indiquez l’indicatif du pays, ex. +1, +34, +52.",
     "registrationFailed": "Échec de l'inscription",
     "forgotPasswordTitle": "Mot de passe oublié ?",
-    "forgotPasswordSubtitle": "Entrez votre email. Un administrateur vous contactera avec les instructions de réinitialisation.",
+    "forgotPasswordSubtitle": "Saisissez votre téléphone ou votre e-mail. Un administrateur vous contactera avec les instructions pour le réinitialiser.",
     "sendRequest": "Envoyer la demande",
     "backToLogin": "Retour à la connexion",
-    "forgotPasswordSuccess": "Si cet email est enregistré, notre équipe vous contactera bientôt par WhatsApp ou email avec les instructions pour réinitialiser votre mot de passe.",
+    "forgotPasswordSuccess": "Si ce compte existe, notre équipe vous contactera bientôt par WhatsApp ou e-mail avec les instructions pour réinitialiser votre mot de passe.",
     "forgotPasswordError": "Une erreur s'est produite, veuillez réessayer.",
     "invalidLinkTitle": "Lien invalide",
     "invalidLinkSubtitle": "Ce lien de réinitialisation n'est pas valide. Veuillez en demander un nouveau.",
@@ -307,10 +307,15 @@
     "whatsappRequired": "Indiquez un numéro WhatsApp, ou cochez que votre téléphone l’a.",
     "verifyEmailTitle": "Confirmer l'e-mail",
     "verifyEmailChecking": "Vérification du lien…",
-    "verifyEmailDone": "E-mail confirmé. Vous pouvez maintenant envoyer des demandes ou publier.",
+    "verifyEmailDone": "E-mail confirmé. Vous pouvez maintenant envoyer des demandes.",
     "verifyEmailInvalid": "Le lien n'est pas valide ou a expiré. Connectez-vous et demandez-en un autre depuis votre profil.",
     "verifyEmailError": "Le lien n'a pas pu être vérifié. Vérifiez votre connexion et ouvrez-le à nouveau.",
-    "verifyEmailAccount": "Aller à mon compte"
+    "verifyEmailAccount": "Aller à mon compte",
+    "loginId": "Téléphone ou e-mail",
+    "loginIdPlaceholder": "+53 5 555 1234 ou vous@email.com",
+    "loginIdHint": "Si vous utilisez votre téléphone, indiquez l'indicatif du pays.",
+    "emailOptional": "E-mail (facultatif)",
+    "emailOptionalHint": "Si vous n'avez pas d'e-mail, vous vous connecterez avec votre téléphone."
   },
   "dashboard": {
     "myBookings": "Mes réservations",
@@ -684,8 +689,8 @@
       "s1Content": "Elysio Experiences (\"nous\", \"notre\" ou \"nos\") s'engage à protéger votre vie privée. Cette Politique de Confidentialité explique comment nous collectons, utilisons, divulguons et protégeons vos informations lorsque vous utilisez notre plateforme.",
       "s2Title": "2. Informations que nous collectons",
       "s2Personal": "Informations personnelles",
-      "s2Name": "Nom et adresse email (requis pour l'inscription)",
-      "s2Phone": "Numéro de téléphone",
+      "s2Name": "Nom et adresse e-mail (l'e-mail est facultatif)",
+      "s2Phone": "Numéro de téléphone (requis pour l'inscription)",
       "s2Password": "Mot de passe (stocké de manière sécurisée using l'encryption bcrypt)",
       "s2Booking": "Informations de réservation",
       "s2Dates": "Dates d'arrivée et de départ",
@@ -1153,7 +1158,8 @@
       "resolve_no_show_case": "A tranché un cas d’absence",
       "remove_fault": "A retiré un manquement",
       "lift_tourist_limit": "A levé la limite d’un client",
-      "reopen_owner_listings": "A rouvert les annonces d’un propriétaire"
+      "reopen_owner_listings": "A rouvert les annonces d’un propriétaire",
+      "update_user_contact": "A corrigé les coordonnées d'un compte"
     },
     "tabExperienceBookings": "Réservations d’excursions"
   },
@@ -1593,7 +1599,14 @@
       "case_changed": "La réservation a changé entre-temps. Vérifiez son état actuel.",
       "case_reviewed": "Vous avez déjà laissé un avis sur cette réservation : vous ne pouvez plus signaler une absence.",
       "appeal_closed": "Le délai pour contester est terminé.",
-      "email_unverified": "Confirmez votre e-mail pour continuer. Ouvrez le lien que nous vous avons envoyé ou demandez-en un autre depuis votre profil."
+      "email_unverified": "Pour envoyer des demandes, il vous faut un e-mail confirmé. Ouvrez le lien que nous vous avons envoyé, ou demandez-en un autre ou corrigez votre e-mail dans votre profil.",
+      "email_taken": "Cet e-mail appartient déjà à un autre compte.",
+      "phone_taken": "Ce téléphone appartient déjà à un autre compte. S'il est à vous, connectez-vous avec ou récupérez votre mot de passe.",
+      "email_invalid": "L'e-mail n'est pas valide.",
+      "phone_invalid": "Le téléphone doit comporter l'indicatif du pays, par ex. +5355512345.",
+      "whatsapp_required": "Il manque un numéro WhatsApp : cochez le téléphone ou ajoutez-en un autre.",
+      "wrong_password": "Le mot de passe n'est pas correct.",
+      "email_limit": "Trop de tentatives. Réessayez dans une heure."
     }
   },
   "eventRequest": {
@@ -1654,12 +1667,14 @@
     "ownerRuleNoShow": "Ne pas vous présenter ou ne pas assurer le service compte pour une marque.",
     "ownerRuleAnswer": "Si un client indique que vous n’étiez pas là, vous avez 72 h pour répondre. Sans réponse, sa version est retenue et vous pouvez contester pendant 14 jours de plus.",
     "ownerRuleTwoMarks": "Avec 2 marques, vos annonces sont masquées jusqu’à ce que l’administrateur examine votre compte.",
-    "emailUnverified": "Votre e-mail n'est pas confirmé. Ouvrez le lien que nous vous avons envoyé pour pouvoir envoyer des demandes ou publier.",
+    "emailUnverified": "Votre e-mail n'est pas confirmé. Ouvrez le lien que nous vous avons envoyé pour pouvoir envoyer des demandes.",
     "emailResend": "Envoyer un autre lien",
     "emailSent": "Lien envoyé. Il est valable 24 heures ; regardez aussi dans les spams.",
     "emailVerified": "Votre e-mail est déjà confirmé.",
     "emailLimit": "Vous avez déjà demandé plusieurs liens. Réessayez dans une heure.",
-    "emailFailed": "L'e-mail n'a pas pu être envoyé. Réessayez plus tard."
+    "emailFailed": "L'e-mail n'a pas pu être envoyé. Réessayez plus tard.",
+    "emailMissing": "Pour envoyer des demandes, il vous faut un e-mail confirmé. Ajoutez-le dans votre profil.",
+    "emailAdd": "Ajouter un e-mail"
   },
   "noShow": {
     "adminOpen": "Cas d’absence ouvert",
@@ -1747,7 +1762,7 @@
     "subtitle": "Marques pour manquements, historique et taux de réponse. Chaque changement demande une note, conservée dans le journal admin.",
     "role": "Type de compte",
     "allRoles": "Tous les comptes",
-    "search": "Nom ou e-mail",
+    "search": "Nom, e-mail ou téléphone",
     "withMarks": "Seulement avec marques",
     "filter": "Rechercher",
     "empty": "Aucun compte ne correspond à ces filtres.",
@@ -1769,5 +1784,26 @@
     "reopened": "Annonces de nouveau visibles. Un nouveau manquement les masque encore.",
     "reopenedStillDebt": "C’est fait, mais les annonces restent masquées à cause de 10 % en retard.",
     "faultRemoved": "Manquement retiré et marques recalculées."
+  },
+  "emailForm": {
+    "label": "E-mail (facultatif)",
+    "hint": "Vous pouvez vous connecter avec votre e-mail ou votre téléphone.",
+    "password": "Votre mot de passe, pour confirmer le changement",
+    "save": "Enregistrer l'e-mail",
+    "saved": "E-mail enregistré.",
+    "savedConfirm": "E-mail enregistré. Ouvrez le lien que nous vous avons envoyé pour le confirmer."
+  },
+  "contactFix": {
+    "view": "Contact",
+    "title": "Corriger les coordonnées",
+    "subtitle": "Corrigez l'e-mail ou le téléphone d'un compte. La personne garde son compte, son mot de passe et ses réservations, sans se réinscrire.",
+    "search": "Nom, e-mail ou téléphone",
+    "edit": "Corriger",
+    "email": "E-mail (peut rester vide)",
+    "otherWhatsapp": "Autre numéro WhatsApp (facultatif)",
+    "save": "Enregistrer",
+    "saved": "Coordonnées corrigées. Prévenez la personne : elle se connecte désormais avec celles-ci.",
+    "more": "Il y a d'autres comptes. Cherchez par nom, e-mail ou téléphone.",
+    "empty": "Aucun compte ne correspond à cette recherche."
   }
 }

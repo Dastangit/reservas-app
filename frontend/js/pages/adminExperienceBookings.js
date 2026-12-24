@@ -113,7 +113,7 @@ const AdminExperienceBookingsPage = {
           <div class="property-list-item">
             <div class="property-info">
               <h3>${escapeHtml(b.experience_id?.title || i18n.t('experience.fallbackTitle'))}</h3>
-              <p>${escapeHtml(b.tourist_id?.name || i18n.t('host.touristFallback'))} (${escapeHtml(b.tourist_id?.email || '')}) · ${b.num_spots} ${i18n.t('experience.spotsWord')}</p>
+              <p>${escapeHtml(b.tourist_id?.name || i18n.t('host.touristFallback'))} (${escapeHtml(b.tourist_id?.email || i18n.t('admin.noEmail'))}) · ${b.num_spots} ${i18n.t('experience.spotsWord')}</p>
               <p style="font-size:var(--fs-xs);color:var(--text-light);">${escapeHtml(paymentSummary)}</p>
               <span class="status-badge ${escapeHtml(b.status)}">${escapeHtml(statusLabel('bookingCard.status', b.status))}</span>
               ${hasOpenCase(b) ? `<a href="/admin/cases" data-link>${escapeHtml(i18n.t('noShow.adminOpen'))}</a>` : ''}
