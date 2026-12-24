@@ -61,8 +61,8 @@ const drawerGroup = (title, content) => `
 const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2)
   .map((word) => word[0]).join('').toUpperCase();
 
-// Menu del movil: panel lateral con la cuenta arriba, los enlaces agrupados
-// en tarjetas y, abajo, idioma, tema y salir. En el ordenador se usa .nav.
+// Menu del movil: panel lateral con el logo fijo y, debajo, idioma y tema, la
+// cuenta, los enlaces agrupados en tarjetas y salir. En el ordenador se usa .nav.
 function drawerHtml({ role, user, t, experiencesEnabled }) {
   const isLoggedIn = Boolean(role);
   const experiences = experiencesEnabled ? drawerLink('/experiences', 'compass', t('header.experiences')) : '';
@@ -157,16 +157,14 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
         <button type="button" class="drawer-close" data-action="closeMobileMenu" aria-label="${t('drawer.close')}">${icon('close')}</button>
       </div>
       <div class="drawer-body">
-        ${account}
-        ${groups}
-      </div>
-      <div class="drawer-foot">
         <div class="drawer-prefs">
           <div class="drawer-langs" role="group" aria-label="${t('common.language')}">${langs}</div>
           <button type="button" class="theme-toggle" data-action="toggleTheme" aria-label="${t(dark ? 'common.themeToLight' : 'common.themeToDark')}">
             ${dark ? SUN_ICON : MOON_ICON}
           </button>
         </div>
+        ${account}
+        ${groups}
         ${isLoggedIn ? `<button type="button" class="drawer-logout" data-action="logout">${icon('logout')} ${t('common.logout')}</button>` : ''}
       </div>
     </nav>`;
@@ -357,10 +355,15 @@ window.changeLang = async function (lang) {
   const currentPath = window.location.pathname;
   const strippedPath = i18n.stripLocaleFromPath(currentPath);
   if (i18n.isLocalizablePath(strippedPath)) {
+    // Con el menu abierto, su entrada del historial se quita y se vuelve a
+    // poner sobre la direccion nueva, para que atras siga cerrando el menu.
+    const menuEntry = hasMenuEntry();
+    if (menuEntry) await dropMenuEntry();
     // Primero se guarda el idioma: el ingles va sin prefijo y, si no, el
     // router veria "/" con es/fr guardado y volveria a llevar a /es o /fr.
     i18n.setLang(lang);
     router.navigateRaw(i18n.localizePath(currentPath, lang));
+    if (menuEntry) pushMenuEntry();
   } else {
     i18n.setLang(lang);
     window.rerenderCurrentPage();
@@ -375,8 +378,34 @@ function markCurrentLink(root) {
   });
 }
 
+// Al abrir el menu se agrega una entrada al historial con la misma direccion:
+// asi el boton o el gesto de atras del telefono lo cierra sin salir de la
+// pagina. Al tocar un enlace, el router reemplaza esa entrada.
+const hasMenuEntry = () => window.history.state?.menu === true;
+const pushMenuEntry = () => window.history.pushState({ menu: true }, '');
+let onMenuEntryDropped = null;
+
+function dropMenuEntry() {
+  return new Promise((resolve) => {
+    onMenuEntryDropped = resolve;
+    window.history.back();
+  });
+}
+
+router.beforePop = () => {
+  if (onMenuEntryDropped) {
+    onMenuEntryDropped();
+    onMenuEntryDropped = null;
+    return true;
+  }
+  if (!document.body.classList.contains('menu-open')) return false;
+  setMobileMenu(false);
+  document.querySelector('.mobile-menu-btn')?.focus({ preventScroll: true });
+  return true;
+};
+
 // Menu movil: el boton lo abre; se cierra con la X, al tocar un enlace (sin
-// esperar a que cargue la pagina), fuera del panel o con Escape.
+// esperar a que cargue la pagina), fuera del panel, con Escape o con atras.
 function setMobileMenu(open, { instant = false } = {}) {
   const drawer = document.getElementById('mobile-drawer');
   const backdrop = document.querySelector('.drawer-backdrop');
@@ -388,11 +417,10 @@ function setMobileMenu(open, { instant = false } = {}) {
   if (open) {
     drawer.hidden = false;
     backdrop.hidden = false;
-    // Un fotograma con el panel fuera de la pantalla para que entre deslizandose.
-    requestAnimationFrame(() => {
-      drawer.classList.add('open');
-      backdrop.classList.add('open');
-    });
+    // Se mide el panel aun fuera de la pantalla para que entre deslizandose.
+    drawer.getBoundingClientRect();
+    drawer.classList.add('open');
+    backdrop.classList.add('open');
     if (!instant) drawer.querySelector('.drawer-close')?.focus({ preventScroll: true });
   } else {
     drawer.classList.remove('open');
@@ -403,11 +431,17 @@ function setMobileMenu(open, { instant = false } = {}) {
 }
 
 window.toggleMobileMenu = function () {
-  setMobileMenu(!document.body.classList.contains('menu-open'));
+  if (document.body.classList.contains('menu-open')) {
+    window.closeMobileMenu();
+    return;
+  }
+  setMobileMenu(true);
+  if (!hasMenuEntry()) pushMenuEntry();
 };
 
 window.closeMobileMenu = function () {
   setMobileMenu(false);
+  if (hasMenuEntry()) dropMenuEntry();
   document.querySelector('.mobile-menu-btn')?.focus();
 };
 
@@ -423,7 +457,8 @@ window.toggleDrawerSection = function () {
 
 document.addEventListener('click', (event) => {
   if (!document.body.classList.contains('menu-open')) return;
-  if (event.target.closest('.drawer a[href], .drawer-backdrop')) setMobileMenu(false);
+  if (event.target.closest('.drawer-backdrop')) window.closeMobileMenu();
+  else if (event.target.closest('.drawer a[href]')) setMobileMenu(false);
 });
 
 document.addEventListener('keydown', (event) => {

@@ -3,6 +3,12 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { phoneRequiredPath } from '../utils/contactPhone.js';
 
+const HOME_BY_ROLE = {
+  admin: '/admin/dashboard', host: '/host/dashboard', organizer: '/organizer/dashboard', tourist: '/',
+};
+
+export const homePath = (role) => HOME_BY_ROLE[role] || '/';
+
 const LoginPage = {
   meta() {
     return { title: i18n.t('seo.login.title'), description: i18n.t('seo.login.description') };
@@ -86,16 +92,14 @@ const LoginPage = {
       tourist_onboarding: data.tourist_onboarding,
     });
 
-    const HOME_BY_ROLE = {
-      admin: '/admin/dashboard', host: '/host/dashboard', organizer: '/organizer/dashboard', tourist: '/',
-    };
     const params = new URLSearchParams(window.location.search);
     // Solo rutas internas (/algo). Evita open redirect (//evil.com) y javascript: URLs.
-    const rawRedirect = params.get('redirect') || HOME_BY_ROLE[data.role] || '/';
+    const rawRedirect = params.get('redirect') || homePath(data.role);
     const redirect = /^\/(?!\/)[^\\\s]*$/.test(rawRedirect) ? rawRedirect : '/';
     // Cuentas creadas antes de que el telefono (o el WhatsApp de anfitriones y
     // organizadores) fuera obligatorio: primero lo agregan.
-    window.location.href = data.phone_missing || data.whatsapp_missing ? phoneRequiredPath(data.role) : redirect;
+    // replace: atras no debe volver al formulario de acceso.
+    window.location.replace(data.phone_missing || data.whatsapp_missing ? phoneRequiredPath(data.role) : redirect);
   },
 
   async handleLogin() {

@@ -385,6 +385,8 @@ img[src="/assets/placeholder.svg"] {
 .mobile-menu-btn {
   display: none;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
   background: none;
   border: none;
@@ -4538,6 +4540,11 @@ p.offer-no {
   font-size: var(--fs-sm);
 }
 
+.no-results .btn {
+  margin-top: var(--space-lg);
+  font-style: normal;
+}
+
 .mt-4 {
   margin-top: var(--space-xl);
 }
@@ -5244,8 +5251,8 @@ p.offer-no {
 }
 
 /* ===== MENU DEL MOVIL: panel lateral =====
-   La cuenta arriba, los enlaces en tarjetas agrupadas y, abajo, idioma, tema y
-   salir. Va fuera de .header (su backdrop-filter encerraria al panel fijo). */
+   El logo fijo arriba; debajo se desplaza todo: idioma y tema, la cuenta, los
+   enlaces en tarjetas agrupadas y salir. Va fuera de .header (su backdrop-filter encerraria al panel fijo). */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -5274,6 +5281,10 @@ p.offer-no {
   box-shadow: var(--shadow-xl);
   transform: translateX(100%);
   transition: transform var(--transition-base);
+}
+
+.drawer[hidden] {
+  display: none;
 }
 
 .drawer.open {
@@ -5332,7 +5343,7 @@ p.offer-no {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-sm) var(--space-md) var(--space-md);
+  padding: var(--space-xs) var(--space-md) max(24px, env(safe-area-inset-bottom));
 }
 
 /* Cuenta (con sesion) */
@@ -5595,15 +5606,10 @@ p.offer-no {
   opacity: 0.85;
 }
 
-/* Pie: idioma, tema y salir */
-.drawer-foot {
-  flex-shrink: 0;
-  padding: 12px var(--space-md) max(18px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border);
-}
-
+/* Idioma y tema, debajo del logo */
 .drawer-prefs {
   display: flex;
+  margin-bottom: 18px;
   align-items: center;
   gap: 10px;
 }
@@ -5646,10 +5652,11 @@ p.offer-no {
   justify-content: center;
   gap: var(--space-sm);
   width: 100%;
-  min-height: 44px;
-  margin-top: 10px;
-  border: none;
-  background: none;
+  min-height: 48px;
+  margin-top: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--background);
   color: var(--error-text);
   font-family: var(--font-body);
   font-size: var(--fs-sm);

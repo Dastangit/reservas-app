@@ -8,6 +8,11 @@ import { subscribeToPush, syncPushSubscription } from '../utils/push.js';
 const REFRESH_MS = 20 * 1000;
 const t = (key) => i18n.t(`chat.${key}`);
 
+// Sin conversaciones: el cliente las empieza desde un anuncio, asi que se le lleva a buscar.
+const emptyHtml = () => (auth.getRole() === 'tourist'
+  ? `<li class="no-results"><p>${t('emptyClient')}</p><a href="/search" data-link class="btn btn-primary">${i18n.t('drawer.searchStays')}</a></li>`
+  : `<li class="no-results">${t('empty')}</li>`);
+
 // Con quien es la conversacion, para quien la mira.
 export const chatName = (chat) => {
   const owner = chat.owner?.name || t('deletedAccount');
@@ -76,7 +81,7 @@ const MessagesPage = {
         const { data } = await api.get(`/chats?${params}`);
         if (scope !== this.scope) return;
         chats = older ? [...chats, ...data.chats] : data.chats;
-        list.innerHTML = chats.map(rowHtml).join('') || `<li class="no-results">${t(auth.getRole() === 'tourist' ? 'emptyClient' : 'empty')}</li>`;
+        list.innerHTML = chats.map(rowHtml).join('') || emptyHtml();
         more.hidden = !data.has_more;
         this.paged = older;
       } catch {
