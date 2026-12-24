@@ -1,131 +1,128 @@
 import api from '../api.js';
-import auth from '../auth.js';
 import i18n from '../i18n.js';
+import router from '../router.js';
 import { escapeHtml } from '../utils/escape.js';
+import { formatDate } from '../utils/formatters.js';
+import {
+  ASPECTS, LOW_SCORE, REASONS, evidenceHtml, evidenceOf, initEvidence, reviewErrorText, rt,
+} from '../utils/reviews.js';
+
+const starsHtml = (key) => `
+  <fieldset class="rating-row">
+    <legend>${escapeHtml(rt(`aspects.${key}`))}</legend>
+    <div class="rating-input">
+      ${[1, 2, 3, 4, 5].map((n) => `
+        <label class="star"><input type="radio" name="${key}" value="${n}" required aria-label="${escapeHtml(rt('starsOf', { n }))}"><span aria-hidden="true">&#9733;</span></label>`).join('')}
+    </div>
+  </fieldset>`;
 
 const ReviewFormPage = {
   async render() {
-    const t = (key) => i18n.t(key);
-    if (!auth.isLoggedIn()) {
-      return `<div class="container"><p>${t('review.loginPromptBefore')} <a href="/login" data-link>${t('common.login')}</a> ${t('review.loginPromptAfter')}</p></div>`;
-    }
-
     const params = new URLSearchParams(window.location.search);
-    const bookingId = params.get('booking_id');
-
-    // Solo se resena una estancia completada (el backend tambien lo exige):
-    // asi no se llena el formulario para recibir un error al enviarlo.
-    let booking = null;
+    this.service = params.get('service') === 'event' ? 'event' : 'stay';
+    this.bookingId = params.get('booking_id') || '';
+    this.data = null;
+    let message = '';
     try {
-      booking = bookingId ? (await api.get(`/bookings/${encodeURIComponent(bookingId)}`)).data?.booking : null;
-    } catch {
-      booking = null;
+      this.data = (await api.get(`/reviews/form?service=${this.service}&booking_id=${encodeURIComponent(this.bookingId)}`)).data;
+      if (!this.data.can_review) message = rt(this.data.already_written ? 'error.review_exists' : 'error.review_closed');
+    } catch (error) {
+      message = error.code || error.status === 400 ? rt('notFound') : error.message;
     }
-    if (!booking || booking.status !== 'completed') {
+    if (message) {
       return `
-        <div class="review-form-page">
-          <div class="container">
-            <h1>${t('review.title')}</h1>
-            <p>${t(booking ? 'review.onlyCompleted' : 'booking.bookingNotFound')}</p>
-            <a href="/dashboard" data-link class="btn btn-primary">${t('booking.viewMyBookings')}</a>
-          </div>
-        </div>
-      `;
+        <div class="review-form-page"><div class="container">
+          <h1>${escapeHtml(rt('title'))}</h1>
+          <p>${escapeHtml(message)}</p>
+          <a href="/reviews" data-link class="btn btn-primary">${escapeHtml(rt('mineTitle'))}</a>
+        </div></div>`;
     }
 
+    const { subject, title, deadline } = this.data;
+    const guest = subject === 'guest';
     return `
       <div class="review-form-page">
         <div class="container">
-          <h1>${t('review.title')}</h1>
-          
+          <h1>${escapeHtml(rt('title'))}</h1>
           <form id="review-form">
-            <input type="hidden" id="booking-id" value="${escapeHtml(bookingId || '')}">
-            
-            <div class="form-group">
-              <label>${t('review.rating')}</label>
-              <div class="rating-input" id="rating-input">
-                <span class="star" data-value="1">&#9733;</span>
-                <span class="star" data-value="2">&#9733;</span>
-                <span class="star" data-value="3">&#9733;</span>
-                <span class="star" data-value="4">&#9733;</span>
-                <span class="star" data-value="5">&#9733;</span>
-              </div>
-              <input type="hidden" id="rating" value="0">
-            </div>
-            
-            <div class="form-group">
-              <label>${t('review.yourReview')}</label>
-              <textarea id="review-text" rows="5" required placeholder="${t('review.placeholder')}"></textarea>
-            </div>
-            
-            <div id="error-message" class="error-message" style="display:none;"></div>
-            <div id="success-message" class="success-message" style="display:none;"></div>
-            
-            <button type="submit" class="btn btn-primary">${t('review.submit')}</button>
+            <h2>${escapeHtml(guest ? rt('aboutGuest', { title: title || '' }) : title || '')}</h2>
+            <p class="field-hint">${escapeHtml(rt('blindHint', { date: formatDate(deadline) }))}${guest ? ` ${escapeHtml(rt('privateGuest'))}` : ''}</p>
+            ${ASPECTS[subject].map(starsHtml).join('')}
+            <fieldset id="review-reasons" class="review-reason-list" hidden>
+              <legend>${escapeHtml(rt('reasonsTitle'))}</legend>
+              <p class="field-hint">${escapeHtml(rt('lowHint'))}</p>
+              ${REASONS[subject].map((r) => `<label><input type="checkbox" name="reasons" value="${r}"> ${escapeHtml(rt(`reasons.${r}`))}</label>`).join('')}
+            </fieldset>
+            <label for="review-text" id="review-text-label">${escapeHtml(rt('yourReview'))}</label>
+            <textarea id="review-text" class="case-text" name="text" rows="5" maxlength="2000" placeholder="${escapeHtml(rt('placeholder'))}"></textarea>
+            <div id="review-evidence" hidden>${evidenceHtml('review-files')}</div>
+            <p id="review-msg" class="form-message error" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary">${escapeHtml(rt('submit'))}</button>
           </form>
         </div>
-      </div>
-    `;
+      </div>`;
   },
 
   init() {
-    const stars = document.querySelectorAll('.star');
-    const ratingInput = document.getElementById('rating');
-
-    stars.forEach(star => {
-      star.addEventListener('click', () => {
-        const value = parseInt(star.dataset.value);
-        ratingInput.value = value;
-
-        stars.forEach((s, i) => {
-          s.classList.toggle('active', i < value);
-        });
-      });
-    });
-
     const form = document.getElementById('review-form');
-    if (form) {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await this.handleSubmit();
-      });
-    }
+    if (!form) return;
+    initEvidence(form);
+    form.addEventListener('change', () => this.refresh(form));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      this.submit(form);
+    });
   },
 
-  async handleSubmit() {
-    const bookingId = document.getElementById('booking-id')?.value;
-    const rating = parseInt(document.getElementById('rating')?.value);
-    const text = document.getElementById('review-text')?.value;
-    const errorEl = document.getElementById('error-message');
-    const successEl = document.getElementById('success-message');
+  aspects(form) {
+    return Object.fromEntries(ASPECTS[this.data.subject].map((key) => [key, Number(form.elements[key].value)]));
+  },
 
-    if (rating === 0) {
-      errorEl.textContent = i18n.t('review.selectRating');
-      errorEl.style.display = 'block';
+  isLow(form) {
+    return Object.values(this.aspects(form)).some((n) => n > 0 && n <= LOW_SCORE);
+  },
+
+  // Pinta las estrellas y, con una nota baja, pide motivo, texto y pruebas.
+  refresh(form) {
+    form.querySelectorAll('.rating-input').forEach((row) => {
+      const value = Number(row.querySelector('input:checked')?.value || 0);
+      row.querySelectorAll('.star').forEach((star, i) => star.classList.toggle('active', i < value));
+    });
+    const low = this.isLow(form);
+    document.getElementById('review-reasons').hidden = !low;
+    document.getElementById('review-evidence').hidden = !low;
+    document.getElementById('review-text').required = low;
+    document.getElementById('review-text-label').textContent = rt(low ? 'yourReviewLow' : 'yourReview');
+  },
+
+  async submit(form) {
+    const msg = document.getElementById('review-msg');
+    const show = (text) => { msg.textContent = text; msg.hidden = false; };
+    const low = this.isLow(form);
+    const reasons = low ? [...form.querySelectorAll('[name="reasons"]:checked')].map((el) => el.value) : [];
+    if (low && !reasons.length) {
+      show(rt('error.review_reason'));
+      form.querySelector('[name="reasons"]').focus();
       return;
     }
-
+    const button = form.querySelector('[type="submit"]');
+    button.disabled = true;
     try {
-      const response = await api.post('/reviews', {
-        booking_id: bookingId,
-        rating,
-        text,
+      await api.post('/reviews', {
+        service: this.service,
+        booking_id: this.bookingId,
+        aspects: this.aspects(form),
+        reasons,
+        text: form.elements.text.value,
+        evidence: low ? evidenceOf(form) : [],
       });
-
-      if (response.success) {
-        successEl.textContent = i18n.t('review.submitSuccess');
-        successEl.style.display = 'block';
-        errorEl.style.display = 'none';
-
-        setTimeout(() => {
-          window.location.href = '/dashboard';
-        }, 2000);
-      }
+      alert(i18n.t('review.submitSuccess'));
+      router.navigate('/reviews');
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('review.submitFailed');
-      errorEl.style.display = 'block';
+      button.disabled = false;
+      show(reviewErrorText(error));
     }
-  }
+  },
 };
 
 export default ReviewFormPage;

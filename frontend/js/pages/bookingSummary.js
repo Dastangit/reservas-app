@@ -2,10 +2,11 @@ import api from '../api.js';
 import { formatCurrency, formatDate } from '../utils/formatters.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { reviewButton } from '../utils/reviews.js';
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
 import {
-  bookingErrorText, canCancelBooking, deadlineHtml, hasOpenCase, isLateCancel, rejectionReasonText,
+  bookingErrorText, canCancelBooking, deadlineHtml, isLateCancel, rejectionReasonText,
 } from '../utils/bookingRequest.js';
 import { reportHtml } from '../components/ReportBox.js';
 import { bookingChatButton } from '../utils/chat.js';
@@ -89,11 +90,7 @@ const BookingSummaryPage = {
                   </div>
                 ` : ''}
                 
-                ${booking.status === 'completed' && !hasOpenCase(booking) ? `
-                  <div class="booking-actions">
-                    <a href="/review/new?booking_id=${booking._id}" data-link class="btn btn-primary">${t('booking.writeReview')}</a>
-                  </div>
-                ` : ''}
+                ${booking.actions?.review ? `<div class="booking-actions">${reviewButton('stay', booking)}</div>` : ''}
 
                 ${booking.offer_snapshot ? `
                   <div class="detail-section property-offer">

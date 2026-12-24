@@ -1,6 +1,7 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { reviewButton } from '../utils/reviews.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import { statusLabel } from '../utils/statusLabel.js';
@@ -111,7 +112,7 @@ const ExperienceMyBookingsPage = {
             <div class="booking-card-actions">
               <button class="btn btn-danger btn-sm" data-action="cancelExperienceBooking" data-arg="${b._id}" data-arg2="${isLateEventCancel(b) ? '1' : '0'}">${i18n.t('common.cancel')}</button>
             </div>` : ''}
-          <div class="booking-card-actions">${bookingChatButton('event', b, 'client')}</div>
+          <div class="booking-card-actions">${bookingChatButton('event', b, 'client')}${reviewButton('event', b)}</div>
           ${caseHtml('event', b, 'client')}
           ${reportHtml({ service: 'event', booking: b._id })}
         </div>

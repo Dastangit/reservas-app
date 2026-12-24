@@ -4,6 +4,8 @@ const { rejectOverlappingRequests } = require('./bookingController');
 const Property = require('../models/Property');
 const { withPropertyLock } = require('../utils/propertyLock');
 const Feedback = require('../models/Feedback');
+const Review = require('../models/Review');
+const { pendingModeration } = require('../utils/reviews');
 const User = require('../models/User');
 const Commission = require('../models/Commission');
 const Experience = require('../models/Experience');
@@ -1283,7 +1285,7 @@ exports.getPendingCounts = async (req, res, next) => {
 
     const [
       bookings, properties, password_resets, overdue_commissions,
-      pending_experiences, pending_experience_bookings, cases,
+      pending_experiences, pending_experience_bookings, cases, reviews,
     ] = await Promise.all([
       Booking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       Property.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
@@ -1297,6 +1299,7 @@ exports.getPendingCounts = async (req, res, next) => {
       Experience.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       ExperienceBooking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       countDisputed(tenantId),
+      Review.countDocuments(pendingModeration(tenantId)),
     ]);
 
     const counts = {
@@ -1307,6 +1310,7 @@ exports.getPendingCounts = async (req, res, next) => {
       pending_experiences,
       pending_experience_bookings,
       cases,
+      reviews,
     };
     counts.total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 

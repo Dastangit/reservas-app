@@ -40,7 +40,7 @@ const run = async () => {
     if (toDelete.length > 0) {
       await Review.deleteMany({ _id: { $in: toDelete } });
       console.log(`Borradas ${toDelete.length} reseña(s) duplicada(s).`);
-      const propertyIds = [...new Set(groups.map((g) => String(g.property_id)))];
+      const propertyIds = [...new Set(groups.filter((g) => g.property_id).map((g) => String(g.property_id)))];
       for (const id of propertyIds) await recomputePropertyRating(id);
     }
     await Review.syncIndexes();

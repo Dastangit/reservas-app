@@ -8,6 +8,7 @@ import {
 } from '../utils/bookingRequest.js';
 import { cancelledByOwnerHtml, caseHtml } from './NoShowCase.js';
 import { reportHtml } from './ReportBox.js';
+import { reviewButton } from '../utils/reviews.js';
 import { bookingChatButton } from '../utils/chat.js';
 
 // La direccion exacta llega del backend solo con la reserva aprobada; antes,
@@ -101,9 +102,7 @@ const BookingCard = {
           <div class="booking-card-actions">
             <a href="/booking/summary/${booking._id}" data-link class="btn btn-outline btn-sm">${t('bookingCard.viewDetails')}</a>
             ${bookingChatButton('stay', booking, 'client')}
-            ${booking.status === 'completed' && !hasOpenCase(booking) ? `
-              <a href="/review/new?booking_id=${booking._id}" data-link class="btn btn-primary btn-sm">${t('booking.writeReview')}</a>
-            ` : ''}
+            ${reviewButton('stay', booking)}
             ${canComplain(booking) && !booking.offer_changed_at ? `
               <a href="${complaintUrl(booking)}" data-link class="btn btn-outline btn-sm">${t('services.complainBtn')}</a>
             ` : ''}
@@ -120,7 +119,7 @@ const BookingCard = {
             <button data-action="completeBooking" data-arg="${booking._id}" class="btn btn-primary btn-sm">${t('bookingCard.markComplete')}</button>
           </div>
         ` : ''}
-        ${isHost ? `<div class="booking-card-actions">${bookingChatButton('stay', booking, 'owner')}</div>` : ''}
+        ${isHost ? `<div class="booking-card-actions">${bookingChatButton('stay', booking, 'owner')}${reviewButton('stay', booking)}</div>` : ''}
         ${isAdmin ? '' : caseHtml('stay', booking, isHost ? 'owner' : 'client', { late: isHost && isLateCancel(booking) })}
         ${isAdmin ? '' : reportHtml({ service: 'stay', booking: booking._id })}
       </div>

@@ -153,12 +153,11 @@ describe('bookingLifecycle', () => {
   test('cancela las reservas antiguas que se quedaron esperando el pago', async () => {
     const { runBookingLifecycle } = require('../jobs/bookingLifecycle');
     const ExperienceBooking = require('../models/ExperienceBooking');
-    const Review = require('../models/Review');
 
     const updateMany = jest.spyOn(Booking, 'updateMany').mockResolvedValue({ modifiedCount: 0 });
     jest.spyOn(require('../utils/noShow'), 'runNoShowDeadlines').mockResolvedValue(0);
     jest.spyOn(ExperienceBooking, 'find').mockReturnValue({ populate: () => ({ select: () => Promise.resolve([]) }) });
-    jest.spyOn(Review, 'find').mockReturnValue({ select: () => Promise.resolve([]) });
+    jest.spyOn(require('../utils/reviews'), 'runReviewDeadlines').mockResolvedValue(0);
     jest.spyOn(console, 'info').mockImplementation(() => {});
 
     await runBookingLifecycle();

@@ -11,6 +11,7 @@ import { nearPlacesButtonHtml, nearPlacesListHtml, bindNearPlaces } from '../uti
 import { paymentSplitHtml } from '../utils/paymentSplit.js';
 import { galleryImgAttrs, galleryAlt } from '../utils/images.js';
 import { listingChatButton } from '../utils/chat.js';
+import { loadReviews } from '../utils/reviews.js';
 import { bookBarHtml, initBookBar } from '../utils/bookBar.js';
 
 const PropertyDetailPage = {
@@ -144,7 +145,7 @@ const PropertyDetailPage = {
 
               <div class="property-reviews">
                 <h2>${t('property.reviews')}</h2>
-                <p>${p.rating > 0 ? `&#9733; ${p.rating} (${p.reviews_count} ${t('property.reviews').toLowerCase()})` : t('property.noReviews')}</p>
+                <div id="listing-reviews"></div>
               </div>
             </div>
             
@@ -203,6 +204,7 @@ const PropertyDetailPage = {
   init() {
     if (!this.property) return;
     initBookBar();
+    loadReviews(document.getElementById('listing-reviews'), `/reviews/property/${this.property._id}`);
 
     // El mapa solo se descarga si el turista lo pide (ahorra datos en el movil).
     let mapPromise = null;

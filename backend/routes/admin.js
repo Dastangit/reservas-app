@@ -28,6 +28,8 @@ const {
 const {
   getCases, resolveCase, getReputations, getFaults, liftLimit, reopenListings, removeFault,
 } = require('../controllers/noShowController');
+const { getAdminReviews, moderateReview, DECISION_NAMES } = require('../controllers/reviewController');
+const { RULES } = require('../utils/reviewRules');
 const { updateUserContact } = require('../controllers/userController');
 const { PLACE_TYPES } = require('../models/Place');
 const { protect, authorize } = require('../middleware/auth');
@@ -134,6 +136,15 @@ router.get('/reputations/:id/faults', [validId], validate, getFaults);
 router.post('/reputations/:id/lift-limit', [validId, adminNote], validate, liftLimit);
 router.post('/reputations/:id/reopen', [validId, adminNote], validate, reopenListings);
 router.post('/faults/:id/remove', [validId, adminNote], validate, removeFault);
+
+// Resenas: cola de revision y decisiones segun las reglas publicadas
+router.get('/reviews', getAdminReviews);
+router.post('/reviews/:id/moderate', [
+  validId,
+  body('action').isIn(DECISION_NAMES).withMessage('Choose a decision'),
+  body('rule').optional().isIn(RULES).withMessage('Choose the rule it does not follow'),
+  body('note').optional().isString().trim().isLength({ max: 1000 }).withMessage('The note is too long'),
+], validate, moderateReview);
 
 router.get('/pending-counts', getPendingCounts);
 router.get('/settings', getSettings);

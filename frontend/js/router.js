@@ -61,7 +61,7 @@ class Router {
       if (!hasPrefix && i18n.prefixedLocales.includes(i18n.currentLang)) {
         // URL sin prefijo pero el usuario eligio es/fr: se mantiene su idioma y
         // se corrige la URL (antes se le forzaba a ingles, p. ej. tras el login).
-        window.history.replaceState({}, '', i18n.localizePath(path, i18n.currentLang) + window.location.search);
+        window.history.replaceState({}, '', i18n.localizePath(path, i18n.currentLang) + window.location.search + window.location.hash);
       } else if (!i18n.setLang(locale)) {
         // Idioma aun sin descargar: se carga y se vuelve a resolver (si falla,
         // la pagina sale en el idioma actual).

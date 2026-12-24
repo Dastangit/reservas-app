@@ -14,6 +14,8 @@ import BookingConfirmationPage from './pages/bookingConfirmation.js';
 import BookingSummaryPage from './pages/bookingSummary.js';
 import DashboardTouristPage from './pages/dashboardTourist.js';
 import ReviewFormPage from './pages/reviewForm.js';
+import ReviewsPage from './pages/reviews.js';
+import AdminReviewsPage from './pages/adminReviews.js';
 import FeedbackFormPage from './pages/feedbackForm.js';
 import ProfilePage from './pages/profile.js';
 import HostDashboardPage from './pages/hostDashboard.js';
@@ -92,6 +94,9 @@ async function renderPage(page) {
   if (typeof page.init === 'function') {
     page.init();
   }
+
+  // Enlaces a una seccion (/terms#reviews).
+  if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
 }
 
 function guard(allowedRoles) {
@@ -147,9 +152,14 @@ router
     await renderPage(DashboardTouristPage);
   })
   .addRoute('/review/new', async (params) => {
-    if (!guard(['tourist'])) return;
+    if (!guard(['tourist', 'host', 'organizer'])) return;
     ReviewFormPage._params = params;
     await renderPage(ReviewFormPage);
+  })
+  .addRoute('/reviews', async (params) => {
+    if (!guard(['tourist', 'host', 'organizer'])) return;
+    ReviewsPage._params = params;
+    await renderPage(ReviewsPage);
   })
   .addRoute('/feedback', async (params) => {
     if (!guard()) return;
@@ -260,6 +270,11 @@ router
     if (!guard(['admin'])) return;
     AdminCasesPage._params = params;
     await renderPage(AdminCasesPage);
+  })
+  .addRoute('/admin/reviews', async (params) => {
+    if (!guard(['admin'])) return;
+    AdminReviewsPage._params = params;
+    await renderPage(AdminReviewsPage);
   })
   .addRoute('/admin/commissions', async (params) => {
     if (!guard(['admin'])) return;

@@ -1,6 +1,7 @@
 import i18n from '../i18n.js';
 import { escapeHtml } from './escape.js';
 import { formatDateTime } from './formatters.js';
+import { guestReviewsHtml } from './reviews.js';
 
 // Piezas de una solicitud de reserva: plazo del anfitrion, nivel del cliente y
 // textos de error. Las reglas viven en backend/utils/bookingRules.js.
@@ -62,7 +63,7 @@ export const standingHtml = (standing) => {
     <div class="tourist-standing">
       <span class="status-badge standing-${escapeHtml(standing.level)}">${t(`bookingRequest.level.${standing.level}`)}</span>
       <span>${escapeHtml(facts.join(' · '))}</span>
-    </div>`;
+    </div>${guestReviewsHtml(standing.reviews)}`;
 };
 
 // Cerradas sin servicio (pestana «Cerradas»).

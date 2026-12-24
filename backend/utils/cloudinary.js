@@ -9,10 +9,10 @@ cloudinary.config({
 
 // Sube un buffer de imagen (ya en memoria, viene de multer) directo a
 // Cloudinary sin pasar por disco. Devuelve la URL segura (https) final.
-function uploadImageBuffer(buffer, folder = 'reservas-app/properties') {
+function uploadImageBuffer(buffer, folder = 'reservas-app/properties', options = {}) {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: 'image', allowed_formats: ['jpg', 'jpeg', 'png', 'webp'] },
+      { folder, resource_type: 'image', allowed_formats: ['jpg', 'jpeg', 'png', 'webp'], ...options },
       (error, result) => {
         if (error) return reject(error);
         resolve(result);

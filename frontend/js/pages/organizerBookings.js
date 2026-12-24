@@ -2,6 +2,7 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { formatExperiencePrice, formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
+import { reviewButton } from '../utils/reviews.js';
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
 import {
@@ -148,7 +149,7 @@ const OrganizerBookingsPage = {
               <div class="booking-card-actions">
                 <button class="btn btn-primary btn-sm" data-action="completeOrganizerBooking" data-arg="${b._id}">${i18n.t('organizer.markCompletedBtn')}</button>
               </div>` : ''}
-          <div class="booking-card-actions">${bookingChatButton('event', b, 'owner')}</div>
+          <div class="booking-card-actions">${bookingChatButton('event', b, 'owner')}${reviewButton('event', b)}</div>
             ${caseHtml('event', b, 'owner', { late: isLateEventCancel(b) })}
           ${reportHtml({ service: 'event', booking: b._id })}
           </div>
