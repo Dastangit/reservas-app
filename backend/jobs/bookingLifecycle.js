@@ -73,8 +73,24 @@ const revealStaleReviews = async () => {
   return stale.length;
 };
 
+// Ya no hay tarifa: una reserva de antes que se quedo esperando el pago no
+// avanza nunca. Se cancela para que no bloquee fechas ni el limite del turista.
+const cancelLegacyUnpaid = async () => {
+  const result = await Booking.updateMany(
+    { status: 'pending_payment' },
+    {
+      $set: { status: 'cancelled' },
+      $push: { status_history: { status: 'cancelled', changed_at: new Date(), changed_by: 'system' } },
+    },
+    { runValidators: false, strict: false },
+  );
+  return result.modifiedCount;
+};
+
 const runBookingLifecycle = async () => {
   try {
+    const legacy = await cancelLegacyUnpaid();
+    if (legacy > 0) console.info(`[Cron] Lifecycle: ${legacy} reservas antiguas sin pagar canceladas`);
     const completed = await autoCompleteBookings();
     const completedExp = await autoCompleteExperienceBookings();
     const revealed = await revealStaleReviews();

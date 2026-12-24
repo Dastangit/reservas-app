@@ -38,13 +38,6 @@ const tenantSchema = new mongoose.Schema({
       type: String,
       default: 'UTC',
     },
-    payment: {
-      gateway: { type: String, default: 'nowpayments' },
-      nowpayments_api_key: String,
-      nowpayments_ipn_key: String,
-      fee_amount: { type: Number, default: 7 },
-      fee_currency: { type: String, default: 'USD' },
-    },
     branding: {
       logo_url: String,
       primary_color: { type: String, default: '#2C5F8D' },

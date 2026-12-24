@@ -43,11 +43,12 @@ describe('Auth Controller', () => {
 });
 
 describe('Models', () => {
-  test('should have Booking model with fee_amount default 7', () => {
+  test('should have Booking model without a fee: bookings start pending approval', () => {
     const Booking = require('../models/Booking');
     const schema = Booking.schema;
-    const feeAmountField = schema.path('fee_amount');
-    expect(feeAmountField.options.default).toBe(7);
+    expect(schema.path('fee_amount')).toBeUndefined();
+    expect(schema.path('status').options.default).toBe('pending_approval');
+    expect(schema.path('status').enumValues).not.toContain('pending_payment');
   });
 
   test('should have User model with refresh_token field', () => {

@@ -63,17 +63,6 @@ const uploadLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Cada llamada al webhook dispara una consulta saliente a QvaPay: se limita para
-// que no se pueda usar como amplificador ni agotar el cupo de la API de QvaPay.
-const webhookLimiter = rateLimit({
-  keyGenerator: ipKey,
-  windowMs: 60 * 1000,
-  max: 60,
-  message: { success: false, error: 'Too many requests' },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
 // Id de cuenta del pending_token del 2FA, solo si la firma es valida. Con
 // jwt.decode cualquiera podia fabricar un token con el id del admin y agotar
 // su cupo, dejandolo sin poder entrar aunque tuviera el codigo correcto.
@@ -129,7 +118,6 @@ module.exports = {
   passwordResetLimiter,
   apiLimiter,
   uploadLimiter,
-  webhookLimiter,
   twoFactorLimiter,
   registerLimiter,
   registerIpLimiter,

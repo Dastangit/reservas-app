@@ -8,9 +8,6 @@ process.env.MONGODB_URI = 'mongodb://127.0.0.1:1/never-used';
 process.env.JWT_SECRET = 'test-secret';
 process.env.JWT_REFRESH_SECRET = 'test-refresh-secret';
 process.env.NODE_ENV = 'test';
-// Nunca llamar a QvaPay real desde los tests (el .env local puede tener credenciales).
-process.env.QVAPAY_APP_ID = '';
-process.env.QVAPAY_APP_SECRET = '';
 
 // La suite ronda las 100 peticiones por minuto desde la misma IP, el tope del
 // limite general de la API (apiLimiter): con unos tests mas, cortaria los ultimos.
@@ -191,11 +188,23 @@ describe('reservas de propiedades', () => {
     ]);
     const statuses = results.map((r) => r.status).sort();
     expect(statuses).toEqual([201, 400]);
-    const alive = await Booking.countDocuments({ property_id: property._id, check_in: new Date(day(40)), status: 'pending_payment' });
+    const alive = await Booking.countDocuments({ property_id: property._id, check_in: new Date(day(40)), status: 'pending_approval' });
     expect(alive).toBe(1);
   });
 
-  test('maximo 3 reservas sin pagar por turista', async () => {
+  test('la reserva nace como solicitud pendiente de aprobacion, sin tarifa', async () => {
+    const t = await makeUser('tourist');
+    const res = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(50), day(52)));
+    expect(res.status).toBe(201);
+    expect(res.body.data.status).toBe('pending_approval');
+    expect(res.body.data).not.toHaveProperty('fee_amount');
+    const saved = await Booking.findById(res.body.data.booking_id).lean();
+    expect(saved.status).toBe('pending_approval');
+    expect(saved).not.toHaveProperty('fee_amount');
+    expect(saved).not.toHaveProperty('hold_expires_at');
+  });
+
+  test('maximo 3 solicitudes pendientes por turista', async () => {
     const t = await makeUser('tourist');
     for (let i = 0; i < 3; i += 1) {
       const r = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(60 + i * 3), day(61 + i * 3)));
@@ -999,15 +1008,6 @@ describe('IP del cliente detras de Vercel', () => {
   });
 });
 
-describe('pagos', () => {
-  test('sin credenciales de QvaPay, crear factura da 503 con codigo y no llama afuera', async () => {
-    const t = await makeUser('tourist');
-    const res = await request(app).post('/api/payments/create-invoice').set(auth(t)).send({ booking_id: String(new mongoose.Types.ObjectId()) });
-    expect(res.status).toBe(503);
-    expect(res.body.code).toBe('qvapay_unavailable');
-  });
-});
-
 describe('feedback', () => {
   test('el admin lista y responde el feedback en /api/feedback', async () => {
     const t = await makeUser('tourist');
@@ -1071,7 +1071,7 @@ describe('bloqueo por propiedad', () => {
       .send(bookingBody(day(200), day(203)))));
     expect(results.filter((r) => r.status === 201)).toHaveLength(1);
     const alive = await Booking.countDocuments({
-      property_id: property._id, check_in: new Date(day(200)), status: 'pending_payment',
+      property_id: property._id, check_in: new Date(day(200)), status: 'pending_approval',
     });
     expect(alive).toBe(1);
   });
@@ -1344,20 +1344,6 @@ describe('auditoria de seguridad (2026-11-14)', () => {
     }
   });
 
-  test('un pago huerfano sin tenant solo lo ve el admin del tenant principal', async () => {
-    const OrphanedPayment = require('../models/OrphanedPayment');
-    const other = await Tenant.create({ name: 'Otro', domain: 'otro.test', admin_email: 'a@otro.test' });
-    const otherAdmin = await User.create({
-      tenant_id: other._id, email: 'admin@otro.test', password_hash: 'password123', name: 'Otro admin', role: 'admin',
-    });
-    await OrphanedPayment.create({ order_id: 'sin-tenant-1', reason: 'booking_not_found', payment_status: 'paid' });
-
-    const mine = await request(app).get('/api/admin/orphaned-payments').set(auth(admin));
-    expect(mine.body.data.payments.map((p) => p.order_id)).toContain('sin-tenant-1');
-    const theirs = await request(app).get('/api/admin/orphaned-payments').set(auth(otherAdmin));
-    expect(theirs.status).toBe(200);
-    expect(theirs.body.data.payments.map((p) => p.order_id)).not.toContain('sin-tenant-1');
-  });
 });
 
 describe('fotos de la portada', () => {

@@ -8,11 +8,11 @@ const {
 } = require('../utils/email');
 
 // Estados que ocupan las fechas de una propiedad.
-const BLOCKING_STATUSES = ['pending_payment', 'pending_approval', 'approved'];
+const BLOCKING_STATUSES = ['pending_approval', 'approved'];
 
-// Cada reserva sin pagar bloquea fechas 3 h: se limita cuantas puede tener
+// Una solicitud pendiente bloquea las fechas: se limita cuantas puede tener
 // abiertas un turista a la vez para que no se pueda acaparar inventario.
-const MAX_OPEN_UNPAID_BOOKINGS = 3;
+const MAX_OPEN_REQUESTS = 3;
 
 // Cambio de estado atomico: solo aplica si la reserva sigue en uno de los
 // estados esperados. Evita que, p. ej., el turista cancele mientras el admin
@@ -64,14 +64,14 @@ exports.createBooking = async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'This property is not accepting bookings right now' });
     }
 
-    const openUnpaid = await Booking.countDocuments({
+    const openRequests = await Booking.countDocuments({
       tourist_id: req.user._id,
-      status: 'pending_payment',
+      status: 'pending_approval',
     });
-    if (openUnpaid >= MAX_OPEN_UNPAID_BOOKINGS) {
+    if (openRequests >= MAX_OPEN_REQUESTS) {
       return res.status(429).json({
         success: false,
-        error: 'You have too many unpaid bookings. Pay or cancel one before creating another.',
+        error: 'You have too many pending requests. Wait for an answer or cancel one before creating another.',
       });
     }
 
@@ -113,9 +113,6 @@ exports.createBooking = async (req, res, next) => {
       });
       if (existingBooking) return { status: 400, error: 'Property already booked for these dates' };
 
-      const hold_expires_at = new Date();
-      hold_expires_at.setHours(hold_expires_at.getHours() + 3);
-
       const created = await Booking.create({
         tenant_id: req.tenantId,
         property_id,
@@ -132,9 +129,8 @@ exports.createBooking = async (req, res, next) => {
         tourist_data: pickTouristData(tourist_data),
         offer_snapshot: { services: offer.services, amenities: offer.amenities },
         offer_accepted_at: new Date(),
-        hold_expires_at,
-        status: 'pending_payment',
-        status_history: [{ status: 'pending_payment', changed_at: new Date(), changed_by: 'system' }],
+        status: 'pending_approval',
+        status_history: [{ status: 'pending_approval', changed_at: new Date(), changed_by: 'system' }],
       });
       return { booking: created };
     });
@@ -158,7 +154,7 @@ exports.createBooking = async (req, res, next) => {
 
     if (earlierConflict) {
       await Booking.updateOne(
-        { _id: booking._id, status: 'pending_payment' },
+        { _id: booking._id, status: 'pending_approval' },
         {
           $set: { status: 'cancelled' },
           $push: { status_history: { status: 'cancelled', changed_at: new Date(), changed_by: 'system' } },
@@ -172,13 +168,19 @@ exports.createBooking = async (req, res, next) => {
       success: true,
       data: {
         booking_id: booking._id,
-        hold_expires_at: booking.hold_expires_at,
+        status: booking.status,
         total_amount: booking.total_amount,
-        fee_amount: booking.fee_amount,
       },
     });
 
     sendBookingConfirmation(req.user.email, booking, property).catch(() => {});
+    // Sin datos del turista: el aviso tambien va al grupo de Telegram.
+    notifyAdmins(req.tenantId, {
+      title: 'Nueva reserva pendiente de aprobacion',
+      body: `Reserva ${String(booking._id).slice(-6)} en ${property.name}, lista para revisar.`,
+      telegramBody: `Reserva ${String(booking._id).slice(-6)}, lista para revisar.`,
+      url: '/admin/bookings',
+    });
   } catch (error) {
     next(error);
   }
@@ -187,7 +189,7 @@ exports.createBooking = async (req, res, next) => {
 // La direccion y el punto exactos, y el contacto de la otra parte, se dan solo
 // con la reserva aprobada; antes el turista ve la zona aproximada, como en la
 // ficha publica. Evita que turista y anfitrion se contacten directo
-// saltandose la tarifa.
+// saltandose la plataforma (y el 10 %).
 const EXACT_LOCATION_STATUSES = ['approved', 'completed'];
 
 function withLocationForTourist(booking) {
@@ -292,25 +294,16 @@ exports.cancelBooking = async (req, res, next) => {
       return res.status(404).json({ success: false, error: 'Booking not found' });
     }
 
-    if (!['pending_payment', 'pending_approval'].includes(booking.status)) {
+    if (booking.status !== 'pending_approval') {
       return res.status(400).json({ success: false, error: 'Cannot cancel booking in current status' });
     }
 
-    const done = await transitionBooking(booking._id, ['pending_payment', 'pending_approval'], { status: 'cancelled' }, req.user._id);
+    const done = await transitionBooking(booking._id, ['pending_approval'], { status: 'cancelled' }, req.user._id);
     if (!done) {
       return res.status(409).json({ success: false, error: 'Booking status changed, reload and try again' });
     }
 
     res.json({ success: true, data: { booking_id: booking._id, status: 'cancelled' } });
-
-    // Si ya habia pagado el fee, el admin debe decidir sobre el reembolso.
-    if (booking.fee_paid) {
-      notifyAdmins(booking.tenant_id, {
-        title: 'Reserva pagada cancelada por el turista',
-        body: `Reserva ${String(booking._id).slice(-6)} cancelada con el fee de $${booking.fee_amount} ya pagado. Revisa si corresponde reembolso.`,
-        url: '/admin/bookings',
-      });
-    }
   } catch (error) {
     next(error);
   }

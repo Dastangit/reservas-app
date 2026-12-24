@@ -4,12 +4,10 @@ jest.mock('../utils/pushNotifications', () => ({ notifyAdmins: jest.fn(), notify
 
 const Booking = require('../models/Booking');
 const Experience = require('../models/Experience');
-const OrphanedPayment = require('../models/OrphanedPayment');
 const { parseLocalDateTime } = require('../utils/timezone');
 const { sanitizeImages } = require('../utils/images');
 const { parsePagination } = require('../utils/helpers');
 const { generateOccurrences } = require('../utils/experienceRecurrence');
-const { settleQvaPayTransaction } = require('../utils/qvapaySettlement');
 const validate = require('../middleware/validate');
 const errorHandler = require('../middleware/errorHandler');
 const { normalizeServices, offerChanges, removedAmenities } = require('../utils/propertyServices');
@@ -131,106 +129,41 @@ describe('generateOccurrences', () => {
   });
 });
 
-describe('settleQvaPayTransaction', () => {
-  const booking = { _id: 'b1', tenant_id: 't1', status: 'pending_payment', fee_amount: 7, fee_paid: false };
+describe('holdExpiry', () => {
+  test('ya no toca las reservas de alojamiento (no hay plazo de pago)', async () => {
+    const { runHoldExpiry } = require('../jobs/holdExpiry');
+    const ExperienceBooking = require('../models/ExperienceBooking');
+    const ExperienceWaitlist = require('../models/ExperienceWaitlist');
 
-  test('un pago confirmado pasa la reserva a pending_approval', async () => {
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    const outcome = await settleQvaPayTransaction({ ...booking, _id: { toString: () => 'abcdef123456' } }, { status: 'paid', amount: 7 });
-    expect(outcome).toBe('paid');
-    expect(update.mock.calls[0][1].$set.status).toBe('pending_approval');
-  });
+    const selectable = (value) => ({ select: () => Promise.resolve(value) });
+    const find = jest.spyOn(Booking, 'find');
+    const update = jest.spyOn(Booking, 'updateOne');
+    jest.spyOn(ExperienceBooking, 'find').mockReturnValue(selectable([]));
+    jest.spyOn(ExperienceWaitlist, 'find').mockReturnValue(selectable([]));
 
-  test('un fallo guarda payment_stage valido para el enum', async () => {
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    await settleQvaPayTransaction(booking, { status: 'canceled' });
-    expect(update.mock.calls[0][1].$set.payment_stage).toBe('failed');
-  });
+    await runHoldExpiry();
 
-  test('pago que llega con la reserva ya cerrada se registra como huerfano', async () => {
-    jest.spyOn(OrphanedPayment, 'findOne').mockResolvedValue(null);
-    const create = jest.spyOn(OrphanedPayment, 'create').mockResolvedValue({});
-    const outcome = await settleQvaPayTransaction(
-      { ...booking, status: 'cancelled', _id: { toString: () => 'abcdef123456' } },
-      { status: 'paid', amount: 7 },
-    );
-    expect(outcome).toBe('orphaned');
-    expect(create.mock.calls[0][0].reason).toBe('booking_not_pending');
-  });
-
-  test('con la factura correcta y el monto completo, confirma', async () => {
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    const outcome = await settleQvaPayTransaction(
-      { ...booking, invoice_id: 'inv-1', _id: { toString: () => 'abcdef123456' } },
-      { status: 'paid', amount: 7, transaction_uuid: 'inv-1' },
-    );
-    expect(outcome).toBe('paid');
-    expect(update.mock.calls[0][1].$set.status).toBe('pending_approval');
-  });
-
-  test.each([
-    ['otro movimiento con el mismo remote_id', { transaction_uuid: 'otra', amount: 7 }, 'invoice_mismatch'],
-    ['la factura, pero por menos del fee', { transaction_uuid: 'inv-1', amount: 1 }, 'amount_mismatch'],
-  ])('%s: no confirma, queda para revisar', async (_label, tx, reason) => {
-    jest.spyOn(OrphanedPayment, 'findOne').mockResolvedValue(null);
-    const create = jest.spyOn(OrphanedPayment, 'create').mockResolvedValue({});
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    const outcome = await settleQvaPayTransaction(
-      { ...booking, invoice_id: 'inv-1', _id: { toString: () => 'abcdef123456' } },
-      { status: 'paid', ...tx },
-    );
-    expect(outcome).toBe('review');
-    expect(update.mock.calls).toHaveLength(1);
-    expect(update.mock.calls[0][1].$set).toEqual(expect.objectContaining({ payment_needs_review: true }));
-    expect(update.mock.calls[0][1].$set.status).toBeUndefined();
-    expect(create.mock.calls[0][0].reason).toBe(reason);
+    expect(find).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
   });
 });
 
-describe('holdExpiry', () => {
-  test('no cancela una reserva PayPal con "Ya pague" dentro del margen de revision', async () => {
-    const { runHoldExpiry } = require('../jobs/holdExpiry');
+describe('bookingLifecycle', () => {
+  test('cancela las reservas antiguas que se quedaron esperando el pago', async () => {
+    const { runBookingLifecycle } = require('../jobs/bookingLifecycle');
     const ExperienceBooking = require('../models/ExperienceBooking');
-    const ExperienceWaitlist = require('../models/ExperienceWaitlist');
+    const Review = require('../models/Review');
 
-    const selectable = (value) => ({ select: () => Promise.resolve(value) });
-    jest.spyOn(Booking, 'find').mockReturnValue(selectable([
-      {
-        _id: 'paypal1', payment_method: 'paypal_manual', payment_needs_review: true,
-        hold_expires_at: new Date(Date.now() - 60 * 60 * 1000),
-      },
-      { _id: 'plain1', payment_method: undefined, hold_expires_at: new Date(Date.now() - 60 * 1000) },
-    ]));
-    jest.spyOn(ExperienceBooking, 'find').mockReturnValue(selectable([]));
-    jest.spyOn(ExperienceWaitlist, 'find').mockReturnValue(selectable([]));
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    jest.spyOn(console, 'log').mockImplementation(() => {});
-
-    await runHoldExpiry();
-
-    const cancelledIds = update.mock.calls.map((call) => call[0]._id);
-    expect(cancelledIds).toEqual(['plain1']);
-  });
-
-  test('el margen de revision es de 24 h y vale tambien para QvaPay por revisar', async () => {
-    const { runHoldExpiry } = require('../jobs/holdExpiry');
-    const ExperienceBooking = require('../models/ExperienceBooking');
-    const ExperienceWaitlist = require('../models/ExperienceWaitlist');
-
-    const hoursAgo = (h) => new Date(Date.now() - h * 60 * 60 * 1000);
-    const selectable = (value) => ({ select: () => Promise.resolve(value) });
-    jest.spyOn(Booking, 'find').mockReturnValue(selectable([
-      { _id: 'paypalOld', payment_method: 'paypal_manual', payment_needs_review: true, hold_expires_at: hoursAgo(25) },
-      { _id: 'qvapayReview', payment_method: 'qvapay', payment_needs_review: true, hold_expires_at: hoursAgo(5) },
-    ]));
-    jest.spyOn(ExperienceBooking, 'find').mockReturnValue(selectable([]));
-    jest.spyOn(ExperienceWaitlist, 'find').mockReturnValue(selectable([]));
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
+    const updateMany = jest.spyOn(Booking, 'updateMany').mockResolvedValue({ modifiedCount: 0 });
+    jest.spyOn(ExperienceBooking, 'find').mockReturnValue({ populate: () => ({ select: () => Promise.resolve([]) }) });
+    jest.spyOn(Review, 'find').mockReturnValue({ select: () => Promise.resolve([]) });
     jest.spyOn(console, 'info').mockImplementation(() => {});
 
-    await runHoldExpiry();
+    await runBookingLifecycle();
 
-    expect(update.mock.calls.map((call) => call[0]._id)).toEqual(['paypalOld']);
+    const legacy = updateMany.mock.calls.find(([filter]) => filter.status === 'pending_payment');
+    expect(legacy).toBeDefined();
+    expect(legacy[1].$set.status).toBe('cancelled');
   });
 });
 

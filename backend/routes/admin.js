@@ -7,7 +7,6 @@ const {
   getAllProperties, adminEditProperty, adminDeleteProperty,
   adminBlockDates, adminUnblockDates, adminGetAvailabilityCalendar,
   getBookingWhatsAppLink, getBookingTouristContactLinks,
-  getOrphanedPayments, reviewOrphanedPayment, confirmManualPayment,
   getAuditLog,
   getPasswordResetRequests, getPasswordResetDeliveryLinks,
   getOrganizers, approveOrganizer, rejectOrganizer, suspendOrganizer, reactivateOrganizer, deleteOrganizer,
@@ -57,9 +56,6 @@ router.delete('/hosts/:id', deleteHost);
 router.get('/bookings', getAllBookings);
 router.get('/bookings/:id/whatsapp-link', getBookingWhatsAppLink);
 router.get('/bookings/:id/tourist-contact-links', getBookingTouristContactLinks);
-router.post('/bookings/:id/confirm-manual-payment', confirmManualPayment);
-router.get('/orphaned-payments', getOrphanedPayments);
-router.post('/orphaned-payments/:id/review', reviewOrphanedPayment);
 // El 10 % por servicio (deudas de anfitriones y organizadores)
 router.get('/commissions', getCommissions);
 router.post('/commissions/pay', registerPayment);

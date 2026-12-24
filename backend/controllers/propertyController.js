@@ -264,7 +264,7 @@ exports.blockDates = async (req, res, next) => {
       const conflictingBooking = await Booking.findOne({
         property_id: property._id,
         tenant_id: req.tenantId,
-        status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+        status: { $in: ['pending_approval', 'approved'] },
         check_in: { $lt: new Date(end_date) },
         check_out: { $gt: new Date(start_date) },
       });
@@ -349,7 +349,7 @@ exports.getAvailabilityCalendar = async (req, res, next) => {
     const bookings = await Booking.find({
       property_id: property._id,
       tenant_id: req.tenantId,
-      status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+      status: { $in: ['pending_approval', 'approved'] },
       check_in: { $lt: rangeEnd },
       check_out: { $gt: rangeStart },
     }).select('check_in check_out status');
@@ -403,7 +403,7 @@ exports.checkAvailability = async (req, res, next) => {
     const existingBooking = await Booking.findOne({
       property_id: req.params.id,
       tenant_id: req.tenantId,
-      status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+      status: { $in: ['pending_approval', 'approved'] },
       check_in: { $lt: new Date(check_out) },
       check_out: { $gt: new Date(check_in) },
     });

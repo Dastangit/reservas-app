@@ -60,7 +60,7 @@ exports.search = async (req, res, next) => {
     if (checkIn && checkOut && !Number.isNaN(checkIn.getTime()) && !Number.isNaN(checkOut.getTime())) {
       const bookedIds = await Booking.distinct('property_id', {
         tenant_id: req.tenantId,
-        status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+        status: { $in: ['pending_approval', 'approved'] },
         check_in: { $lt: checkOut },
         check_out: { $gt: checkIn },
       });

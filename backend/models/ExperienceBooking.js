@@ -56,20 +56,6 @@ const experienceBookingSchema = new mongoose.Schema({
       min: 1,
     },
   }],
-  // Sin uso en v1 -- no hay fee de reserva de plataforma para excursiones
-  // (se decidio no cobrar dos veces al cliente). Se dejan estos campos por
-  // si a futuro se activa un fee en excursiones puntuales de alta demanda.
-  fee_amount: Number,
-  fee_currency: {
-    type: String,
-    default: 'USD',
-  },
-  fee_paid: {
-    type: Boolean,
-    default: false,
-  },
-  fee_paid_at: Date,
-  fee_transaction_id: String,
   tourist_data: {
     name: String,
     email: String,

@@ -4,21 +4,21 @@ const { notifyAdmins } = require('../utils/pushNotifications');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Los Terminos prometen aprobar en 24 h, pero las reservas de propiedades no
-// caducan (el turista ya pago el fee). Este job avisa al admin, una vez al dia
-// por reserva, de las que llevan mas de 24 h pagadas sin aprobar ni rechazar.
+// Los Terminos prometen aprobar en 24 h, pero las solicitudes de reserva no
+// caducan solas. Este job avisa al admin, una vez al dia por reserva, de las
+// que llevan mas de 24 h sin aprobar ni rechazar.
 const remindPendingApprovals = async () => {
   try {
     const now = Date.now();
     const overdue = await Booking.find({
       status: 'pending_approval',
-      fee_paid_at: { $lt: new Date(now - DAY_MS) },
+      created_at: { $lt: new Date(now - DAY_MS) },
       $or: [
         { approval_reminder_sent_at: { $exists: false } },
         { approval_reminder_sent_at: null },
         { approval_reminder_sent_at: { $lt: new Date(now - DAY_MS) } },
       ],
-    }).select('_id tenant_id fee_paid_at');
+    }).select('_id tenant_id created_at');
 
     if (overdue.length === 0) return 0;
 
@@ -30,7 +30,7 @@ const remindPendingApprovals = async () => {
     }
     for (const { tenantId, count } of byTenant.values()) {
       notifyAdmins(tenantId, {
-        title: 'Reservas pagadas sin aprobar',
+        title: 'Reservas sin aprobar',
         body: `${count} reserva(s) llevan mas de 24 h esperando aprobacion (los Terminos prometen 24 h).`,
         url: '/admin/bookings',
       });

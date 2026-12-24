@@ -3,12 +3,9 @@ const Property = require('../models/Property');
 const { withPropertyLock } = require('../utils/propertyLock');
 const Feedback = require('../models/Feedback');
 const User = require('../models/User');
-const Payment = require('../models/Payment');
-const OrphanedPayment = require('../models/OrphanedPayment');
 const Commission = require('../models/Commission');
 const Experience = require('../models/Experience');
 const ExperienceBooking = require('../models/ExperienceBooking');
-const Tenant = require('../models/Tenant');
 const { promoteNextWaitlistEntry } = require('../utils/experienceWaitlist');
 const { normalizeServices, hasCompleteServices } = require('../utils/propertyServices');
 const { flagOfferChanges } = require('../utils/offerChanges');
@@ -17,13 +14,13 @@ const { ensurePlacesAround } = require('../utils/placeImport');
 const { sendEmail } = require('../utils/email');
 const { buildWhatsAppLink } = require('../utils/whatsapp');
 const { buildMailtoLink } = require('../utils/mailto');
-const { buildTouristMessage } = require('../utils/touristMessages');
+const { buildTouristMessage, TOURIST_MESSAGE_TYPES } = require('../utils/touristMessages');
 const { logAdminAction } = require('../utils/auditLog');
 const env = require('../config/env');
 const { parsePagination } = require('../utils/helpers');
 const { formatCalendarDate, formatExperienceDateTime } = require('../utils/timezone');
 
-const ACTIVE_BOOKING_STATUSES = ['pending_payment', 'pending_approval', 'approved'];
+const ACTIVE_BOOKING_STATUSES = ['pending_approval', 'approved'];
 
 // Campos que el admin puede editar en una propiedad (nunca tenant_id/host_id/_id).
 const ADMIN_PROPERTY_FIELDS = [
@@ -41,7 +38,6 @@ exports.getDashboard = async (req, res, next) => {
       pending_approvals_bookings,
       pending_approvals_properties,
       new_feedback,
-      total_revenue,
       total_properties,
       total_users,
     ] = await Promise.all([
@@ -52,12 +48,6 @@ exports.getDashboard = async (req, res, next) => {
       Booking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       Property.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       Feedback.countDocuments({ tenant_id: tenantId, status: 'new' }),
-      Booking.aggregate([
-        // Fees cobrados: incluye reservas completadas (antes solo 'approved',
-        // asi que el ingreso "desaparecia" al completarse la reserva).
-        { $match: { tenant_id: tenantId, fee_paid: true, status: { $in: ['pending_approval', 'approved', 'completed'] } } },
-        { $group: { _id: null, total: { $sum: '$fee_amount' } } },
-      ]),
       Property.countDocuments({ tenant_id: tenantId }),
       User.countDocuments({ tenant_id: tenantId }),
     ]);
@@ -70,7 +60,6 @@ exports.getDashboard = async (req, res, next) => {
           pending_approvals_bookings,
           pending_approvals_properties,
           new_feedback,
-          total_revenue: total_revenue[0]?.total || 0,
           total_properties,
           total_users,
         },
@@ -246,74 +235,8 @@ exports.getAllBookings = async (req, res, next) => {
   }
 };
 
-// Confirma a mano un pago del metodo 'paypal_manual' (link a la cuenta de
-// un tercero fuera de Cuba -- no hay API ni webhook posible para este metodo,
-// ver decision del 31-ago-2026). El admin revisa el deposito por fuera del
-// sistema y despues llama esto; produce el mismo efecto que el webhook de
-// QvaPay cuando confirma un pago (pasa a pending_approval para revision normal).
-// Tambien confirma un pago de QvaPay que quedo por revisar (no era la factura
-// de la reserva o llego por menos del fee).
-exports.confirmManualPayment = async (req, res, next) => {
-  try {
-    const booking = await Booking.findOne({
-      _id: req.params.id,
-      tenant_id: req.tenantId,
-      $or: [
-        { payment_method: 'paypal_manual' },
-        { payment_method: 'qvapay', payment_needs_review: true },
-      ],
-    });
-
-    if (!booking) {
-      return res.status(404).json({ success: false, error: 'Booking not found or its payment is not awaiting manual review' });
-    }
-
-    if (booking.status !== 'pending_payment') {
-      return res.status(400).json({ success: false, error: 'Booking is not pending payment' });
-    }
-
-    const result = await Booking.updateOne(
-      { _id: booking._id, status: 'pending_payment' },
-      {
-        $set: {
-          status: 'pending_approval',
-          payment_stage: 'paid',
-          fee_paid: true,
-          fee_paid_at: new Date(),
-          fee_transaction_id: String(req.body.reference || booking.payment_reference || `manual-${booking.payment_method}`).slice(0, 200),
-          payment_needs_review: false,
-        },
-        $push: { status_history: { status: 'pending_approval', changed_at: new Date(), changed_by: String(req.user._id) } },
-      },
-    );
-    if (result.modifiedCount !== 1) {
-      return res.status(409).json({ success: false, error: 'Booking status changed, reload and try again' });
-    }
-
-    await Payment.findOneAndUpdate(
-      { booking_id: booking._id, method: booking.payment_method },
-      { payment_status: 'finished' },
-      { sort: { created_at: -1 } }
-    );
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: booking.payment_method === 'qvapay' ? 'confirm_reviewed_qvapay_payment' : 'confirm_manual_paypal_payment',
-      target_type: 'Booking',
-      target_id: booking._id,
-      metadata: { reference: req.body.reference },
-    });
-
-    res.json({ success: true, data: { booking_id: booking._id, status: 'pending_approval' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Solo se exponen/editan los ajustes que de verdad usa la app. Los antiguos
-// campos de pasarela (NOWPayments) y fee no tenian efecto: el fee esta fijo
-// en $7 (Booking.fee_amount) y las credenciales de QvaPay van por variables de entorno.
+// Solo se exponen/editan los ajustes que de verdad usa la app: el turista no
+// paga nada a la plataforma, asi que no hay ajustes de pago.
 const pickSettings = (tenant) => ({
   logo_url: tenant.settings?.branding?.logo_url || '',
   favicon_url: tenant.settings?.branding?.favicon_url || '',
@@ -525,7 +448,7 @@ exports.deleteHost = async (req, res, next) => {
     const activeBookings = await Booking.countDocuments({
       host_id: host._id,
       tenant_id: req.tenantId,
-      status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+      status: { $in: ['pending_approval', 'approved'] },
     });
 
     if (activeBookings > 0) {
@@ -664,7 +587,7 @@ exports.adminBlockDates = async (req, res, next) => {
       const conflictingBooking = await Booking.findOne({
         property_id: property._id,
         tenant_id: req.tenantId,
-        status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+        status: { $in: ['pending_approval', 'approved'] },
         check_in: { $lt: new Date(end_date) },
         check_out: { $gt: new Date(start_date) },
       });
@@ -740,7 +663,7 @@ exports.adminGetAvailabilityCalendar = async (req, res, next) => {
     const bookings = await Booking.find({
       property_id: property._id,
       tenant_id: req.tenantId,
-      status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+      status: { $in: ['pending_approval', 'approved'] },
       check_in: { $lt: rangeEnd },
       check_out: { $gt: rangeStart },
     }).select('check_in check_out status');
@@ -795,7 +718,7 @@ exports.getBookingWhatsAppLink = async (req, res, next) => {
 exports.getBookingTouristContactLinks = async (req, res, next) => {
   try {
     const { type } = req.query;
-    const validTypes = ['payment_received', 'payment_reminder', 'booking_complete'];
+    const validTypes = TOURIST_MESSAGE_TYPES;
 
     if (!validTypes.includes(type)) {
       return res.status(400).json({ success: false, error: 'Invalid or missing type. Use: ' + validTypes.join(', ') });
@@ -817,18 +740,6 @@ exports.getBookingTouristContactLinks = async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'Tourist has no phone or email on file' });
     }
 
-    // Para el recordatorio, si ya existe un intento de pago con red elegida,
-    // se la indicamos explícita en el mensaje (evita que envíen por la red equivocada).
-    let network;
-    if (type === 'payment_reminder') {
-      const payment = await Payment.findOne({ booking_id: booking._id }).sort({ created_at: -1 });
-      const payCurrency = payment?.pay_currency?.toLowerCase();
-      if (payCurrency) {
-        if (payCurrency.includes('trc')) network = 'TRC20';
-        else if (payCurrency.includes('bsc') || payCurrency.includes('bep')) network = 'BEP20';
-      }
-    }
-
     const location = booking.property_id?.location;
     const address = location
       ? [location.address, location.neighborhood, location.city].filter(Boolean).join(', ')
@@ -840,12 +751,8 @@ exports.getBookingTouristContactLinks = async (req, res, next) => {
       address,
       checkIn: formatCalendarDate(booking.check_in, lang),
       checkOut: formatCalendarDate(booking.check_out, lang),
-      bookingType: booking.booking_type,
-      totalAmount: booking.total_amount,
-      feeAmount: booking.fee_amount,
       hostName: booking.host_id?.name || '',
       hostPhone: booking.host_id?.phone || '',
-      network,
     };
 
     const message = buildTouristMessage(type, lang, data);
@@ -857,65 +764,6 @@ exports.getBookingTouristContactLinks = async (req, res, next) => {
     const mailto_url = email ? buildMailtoLink(email, message.subject, message.body) : null;
 
     res.json({ success: true, data: { whatsapp_url, mailto_url } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Los pagos huerfanos pueden no tener tenant_id (un pago sin reserva no dice
-// de que tenant es). Esos solo los ve el admin del tenant principal (el de
-// DEFAULT_TENANT_DOMAIN), no el de cualquier tenant.
-async function orphanTenantFilter(tenantId) {
-  const main = await Tenant.findOne({ domain: env.defaultTenantDomain }).select('_id').lean();
-  if (!main || String(main._id) !== String(tenantId)) return { tenant_id: tenantId };
-  return { $or: [{ tenant_id: tenantId }, { tenant_id: { $exists: false } }, { tenant_id: null }] };
-}
-
-// Lista los pagos que no se pudieron asociar a ninguna reserva, para revision
-// manual del admin (en vez de que se pierdan en el log).
-exports.getOrphanedPayments = async (req, res, next) => {
-  try {
-    const { reviewed } = req.query;
-    const filter = await orphanTenantFilter(req.tenantId);
-    if (reviewed === 'true') filter.reviewed = true;
-    if (reviewed === 'false') filter.reviewed = false;
-
-    const payments = await OrphanedPayment.find(filter).sort({ created_at: -1 }).limit(200);
-
-    res.json({ success: true, data: { payments } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Marca un pago huérfano como revisado, con notas de cómo se resolvió
-// (ej. "se aprobó manualmente la reserva X", "pago duplicado, ignorar", etc.)
-exports.reviewOrphanedPayment = async (req, res, next) => {
-  try {
-    const orphan = await OrphanedPayment.findOne({
-      _id: req.params.id,
-      ...(await orphanTenantFilter(req.tenantId)),
-    });
-    if (!orphan) {
-      return res.status(404).json({ success: false, error: 'Orphaned payment not found' });
-    }
-
-    orphan.reviewed = true;
-    orphan.reviewed_by = req.user._id;
-    orphan.reviewed_at = new Date();
-    orphan.resolution_notes = req.body.notes || '';
-    await orphan.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'review_orphaned_payment',
-      target_type: 'OrphanedPayment',
-      target_id: orphan._id,
-      metadata: { notes: req.body.notes },
-    });
-
-    res.json({ success: true, data: { orphan_id: orphan._id, reviewed: true } });
   } catch (error) {
     next(error);
   }
@@ -1508,9 +1356,8 @@ exports.getPendingCounts = async (req, res, next) => {
     const tenantId = req.tenantId;
 
     const [
-      bookings, properties, password_resets, orphaned_payments, overdue_commissions,
+      bookings, properties, password_resets, overdue_commissions,
       pending_experiences, pending_experience_bookings,
-      manual_payments_pending,
     ] = await Promise.all([
       Booking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       Property.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
@@ -1519,26 +1366,18 @@ exports.getPendingCounts = async (req, res, next) => {
         password_reset_token: { $exists: true, $ne: null },
         password_reset_expires: { $gt: new Date() },
       }),
-      orphanTenantFilter(tenantId).then((filter) => OrphanedPayment.countDocuments({ ...filter, reviewed: false })),
       Commission.countDocuments({ tenant_id: tenantId, status: 'open', due_at: { $lte: new Date() } }),
       Experience.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       ExperienceBooking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
-      Booking.countDocuments({
-        tenant_id: tenantId,
-        status: 'pending_payment',
-        payment_needs_review: true,
-      }),
     ]);
 
     const counts = {
       bookings,
       properties,
       password_resets,
-      orphaned_payments,
       overdue_commissions,
       pending_experiences,
       pending_experience_bookings,
-      manual_payments_pending,
     };
     counts.total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
