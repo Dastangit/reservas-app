@@ -25,6 +25,7 @@ const AdminBookingsPage = {
             <button class="tab-btn" data-tab="completed">${t('dashboard.completed')}</button>
             <button class="tab-btn" data-tab="rejected">${t('booking.statusRejected')}</button>
             <button class="tab-btn" data-tab="expired">${t('bookingCard.status.expired')}</button>
+            <button class="tab-btn" data-tab="no_show">${t('bookingCard.status.no_show')}</button>
           </div>
           
           <div id="bookings-list">

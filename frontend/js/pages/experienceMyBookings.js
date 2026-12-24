@@ -4,6 +4,7 @@ import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import { statusLabel } from '../utils/statusLabel.js';
+import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/NoShowCase.js';
 import {
   bookingErrorText, canCancelEvent, deadlineHtml, isLateEventCancel, rejectionReasonText,
 } from '../utils/bookingRequest.js';
@@ -68,6 +69,7 @@ const ExperienceMyBookingsPage = {
       }
     };
 
+    initCaseActions(() => this.loadBookings());
     await this.loadBookings();
   },
 
@@ -100,12 +102,14 @@ const ExperienceMyBookingsPage = {
             ${contactHtml(b.organizer_id)}
             ${deadlineHtml(b, 'eventTourist')}
             ${b.status === 'rejected' && b.rejection_reason ? `<p class="field-hint">${escapeHtml(rejectionReasonText(b.rejection_reason))}</p>` : ''}
+            ${cancelledByOwnerHtml(b, 'client')}
             ${b.status === 'approved' && canCancelEvent(b) ? `<p class="field-hint">${i18n.t(isLateEventCancel(b) ? 'eventRequest.cancelLateHint' : 'eventRequest.cancelHint')}</p>` : ''}
           </div>
           ${canCancelEvent(b) ? `
             <div class="booking-card-actions">
               <button class="btn btn-danger btn-sm" data-action="cancelExperienceBooking" data-arg="${b._id}" data-arg2="${isLateEventCancel(b) ? '1' : '0'}">${i18n.t('common.cancel')}</button>
             </div>` : ''}
+          ${caseHtml('event', b, 'client')}
         </div>
       `).join('');
     } catch (error) {

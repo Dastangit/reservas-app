@@ -266,7 +266,7 @@ export const offerChangeLabel = (change) => {
 
 // Reservas sobre las que el turista puede presentar un reclamo (igual que
 // COMPLAINT_STATUSES en backend/controllers/feedbackController.js).
-const COMPLAINT_STATUSES = ['pending_approval', 'approved', 'completed', 'cancelled', 'rejected'];
+const COMPLAINT_STATUSES = ['pending_approval', 'approved', 'completed', 'cancelled', 'rejected', 'no_show'];
 export const canComplain = (booking) => COMPLAINT_STATUSES.includes(booking?.status);
 export const complaintUrl = (booking) => `/feedback?category=complaint&booking_id=${encodeURIComponent(booking._id)}`;
 

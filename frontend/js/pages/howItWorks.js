@@ -103,6 +103,7 @@ const HowItWorksPage = {
                   <li>${i18n.t('pages.howItWorks.commissionBase')}</li>
                   <li>${i18n.t('pages.howItWorks.commissionDue')}</li>
                   <li>${i18n.t('pages.howItWorks.commissionOverdue')}</li>
+                  <li>${i18n.t('pages.howItWorks.commissionNoShow')}</li>
                 </ul>
               </div>
             </div>

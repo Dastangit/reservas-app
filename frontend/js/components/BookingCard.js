@@ -3,7 +3,10 @@ import { escapeHtml } from '../utils/escape.js';
 import i18n from '../i18n.js';
 import { offerChangedNoticeHtml, canComplain, complaintUrl } from '../utils/propertyServices.js';
 import { directionsUrl, isPoint } from '../utils/map.js';
-import { deadlineHtml, isRequestOverdue, standingHtml } from '../utils/bookingRequest.js';
+import {
+  deadlineHtml, hasOpenCase, isLateCancel, isRequestOverdue, standingHtml,
+} from '../utils/bookingRequest.js';
+import { cancelledByOwnerHtml, caseHtml } from './NoShowCase.js';
 
 // La direccion exacta llega del backend solo con la reserva aprobada; antes,
 // el turista sabe cuando la recibira (evita dudas y reclamos).
@@ -66,6 +69,8 @@ const BookingCard = {
           ` : ''}
           ${isHost ? standingHtml(booking.tourist_standing) : ''}
           ${deadlineHtml(booking, mode)}
+          ${isAdmin && hasOpenCase(booking) ? `<p class="booking-deadline"><a href="/admin/cases" data-link>${t('noShow.adminOpen')}</a></p>` : ''}
+          ${isAdmin ? '' : cancelledByOwnerHtml(booking, isHost ? 'owner' : 'client')}
         </div>
         ${isAdmin ? `
           <div class="booking-card-actions">
@@ -74,7 +79,7 @@ const BookingCard = {
               <button data-action="rejectBooking" data-arg="${booking._id}" class="btn btn-danger btn-sm">${t('admin.rejectBtn')}</button>
             ` : ''}
             ${booking.status === 'approved' ? `
-              <button data-action="completeBooking" data-arg="${booking._id}" class="btn btn-primary btn-sm">${t('bookingCard.markComplete')}</button>
+              ${hasOpenCase(booking) ? '' : `<button data-action="completeBooking" data-arg="${booking._id}" class="btn btn-primary btn-sm">${t('bookingCard.markComplete')}</button>`}
               <button data-action="notifyHostWhatsApp" data-arg="${booking._id}" class="btn btn-outline btn-sm">${t('bookingCard.whatsappHost')}</button>
             ` : ''}
           </div>
@@ -93,7 +98,7 @@ const BookingCard = {
         ${!isAdmin && !isHost ? `
           <div class="booking-card-actions">
             <a href="/booking/summary/${booking._id}" data-link class="btn btn-outline btn-sm">${t('bookingCard.viewDetails')}</a>
-            ${booking.status === 'completed' ? `
+            ${booking.status === 'completed' && !hasOpenCase(booking) ? `
               <a href="/review/new?booking_id=${booking._id}" data-link class="btn btn-primary btn-sm">${t('booking.writeReview')}</a>
             ` : ''}
             ${canComplain(booking) && !booking.offer_changed_at ? `
@@ -107,11 +112,12 @@ const BookingCard = {
             <button data-action="rejectBooking" data-arg="${booking._id}" class="btn btn-danger btn-sm">${t('bookingRequest.decline')}</button>
           </div>
         ` : ''}
-        ${isHost && booking.status === 'approved' ? `
+        ${isHost && booking.status === 'approved' && !hasOpenCase(booking) ? `
           <div class="booking-card-actions">
             <button data-action="completeBooking" data-arg="${booking._id}" class="btn btn-primary btn-sm">${t('bookingCard.markComplete')}</button>
           </div>
         ` : ''}
+        ${isAdmin ? '' : caseHtml('stay', booking, isHost ? 'owner' : 'client', { late: isHost && isLateCancel(booking) })}
       </div>
     `;
   },

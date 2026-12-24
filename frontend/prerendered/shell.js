@@ -31,6 +31,7 @@ export const ROUTES = [
   "/admin/settings",
   "/admin/reports",
   "/admin/availability",
+  "/admin/cases",
   "/admin/commissions",
   "/commissions",
   "/admin/password-resets",

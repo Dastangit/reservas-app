@@ -84,6 +84,8 @@ const TermsPage = {
             <ul>
               <li>${i18n.t('pages.terms.s7Cancel')}</li>
               <li>${i18n.t('pages.terms.s7AfterApproval')}</li>
+              <li>${i18n.t('pages.terms.s7NoShow')}</li>
+              <li>${i18n.t('pages.terms.s7Owner')}</li>
               <li>${i18n.t('pages.terms.s7Rejected')}</li>
               <li>${i18n.t('pages.terms.s7Complaint')}</li>
             </ul>

@@ -579,7 +579,7 @@
       "remainderFull": "<strong>Full payment on arrival:</strong> Pay the entire amount when you check in",
       "remainderDaily": "<strong>Daily payment:</strong> Pay day by day during your stay (flexible option)",
       "cancellationImportant": "Important",
-      "cancellationDesc": "You can cancel <strong>at no cost</strong>, even after the host accepts. Cancelling an accepted booking less than 24 hours before arrival counts as half a mark on your account; with 2 marks, you can only have one request and one booking at a time. Marks are cleared after a year without faults.",
+      "cancellationDesc": "You can cancel <strong>at no cost</strong>, even after the host accepts. Cancelling an accepted booking less than 24 hours before arrival counts as half a mark on your account; with 2 marks, you can only have one request and one booking at a time. Marks are cleared after a year without faults. Not showing up without cancelling counts as one mark. If the host does not show up, tell us from My bookings until 24 hours after the end.",
       "cancellationRejected": "If your booking is rejected by the admin, we will let you know by WhatsApp or email. You have paid nothing, so there is nothing to refund.",
       "dastanName": "Support Team",
       "dastanEmail": "Email: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a><br>WhatsApp: <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>",
@@ -592,7 +592,8 @@
       "commissionDesc": "Listing is free. For each service that ends thanks to Elysio (a stay or an event), you pay the platform 10%:",
       "commissionBase": "10% of the price set when booking, in the same currency",
       "commissionDue": "Within 7 days after the service ends; we remind you on days 3 and 6. You agree on how to pay with the Elysio team",
-      "commissionOverdue": "If it is overdue, your listings are hidden until the payment is recorded; confirmed bookings stay as they are"
+      "commissionOverdue": "If it is overdue, your listings are hidden until the payment is recorded; confirmed bookings stay as they are",
+      "commissionNoShow": "If the guest does not show up and it is confirmed, you do not pay the 10% of that booking. If you do not show up (one mark) or cancel with less than 24 hours (half a mark), at 2 marks your listings are hidden until we review your account"
     },
     "terms": {
       "title": "Terms of Service",
@@ -666,7 +667,9 @@
       "s6CommissionRate": "For each completed service (a stay or an event) booked through the Platform, you pay a commission of 10% of the price set when booking, in the same currency",
       "s6CommissionDue": "The commission is due 7 days after the service ends. We send reminders before the due date",
       "s6CommissionPay": "The payment is agreed with the Elysio team outside the Platform; only the team records it",
-      "s6CommissionOverdue": "While a commission is overdue, your listings are hidden and you do not receive new bookings; they are shown again once the payment is recorded. Confirmed bookings are not affected"
+      "s6CommissionOverdue": "While a commission is overdue, your listings are hidden and you do not receive new bookings; they are shown again once the payment is recorded. Confirmed bookings are not affected",
+      "s7NoShow": "If one side does not show up, the other can report it from the start of the service until 24 hours after it ends. The side reported has 72 hours to reply: if they accept it or do not reply, it counts as one mark and the booking is closed as a no-show, with no commission or reviews; if they did not reply, they can appeal for 14 days. If the versions do not match, our team decides",
+      "s7Owner": "If the host or organizer cancels an accepted booking less than 24 hours before the start, they get half a mark. With 2 marks, their listings are hidden until we review their account; confirmed bookings are not affected"
     },
     "privacy": {
       "title": "Privacy Policy",
@@ -744,7 +747,7 @@
       "q2Contact": "You can contact our admin team if you have questions about the rejection.",
       "q3Question": "Can I cancel my booking?",
       "q3Answer": "Yes. You can cancel <strong>at no cost</strong>, both a request and a booking the host has already accepted.",
-      "q3Approved": "Cancelling an accepted booking less than 24 hours before arrival counts as half a mark on your account. If you are no longer going, cancel as soon as you can so the host gets the dates back.",
+      "q3Approved": "Cancelling an accepted booking less than 24 hours before arrival counts as half a mark on your account. If you are no longer going, cancel as soon as you can so the host gets the dates back. Not showing up without cancelling counts as one mark.",
       "q4Question": "How do I pay for my booking?",
       "q4Answer": "Booking is <strong>free</strong>: you pay nothing to the platform. You pay for your stay directly to the host at the accommodation:",
       "q4Refund": "That money goes to the host and never passes through the platform, so the platform does not collect or refund it.",
@@ -781,7 +784,8 @@
       "learnHowItWorks": "Learn How It Works",
       "q4Full": "All at once on arrival",
       "q4Daily": "Or day by day during your stay",
-      "q6Address": "Exact address after approval: before booking you see the neighborhood and an approximate area; the exact address arrives once your booking is approved"
+      "q6Address": "Exact address after approval: before booking you see the neighborhood and an approximate area; the exact address arrives once your booking is approved",
+      "q3NoShow": "Did you arrive and nobody received you? Tell us from My bookings, from the start of the service until 24 hours after it ends. The host has 72 hours to reply and, if you disagree, our team decides."
     }
   },
   "profile": {
@@ -1055,7 +1059,8 @@
       "rejected": "Rejected",
       "completed": "Completed",
       "cancelled": "Cancelled",
-      "expired": "Expired"
+      "expired": "Expired",
+      "no_show": "No-show"
     },
     "viewDetails": "View details",
     "address": "Address",
@@ -1138,8 +1143,13 @@
       "remove_hero_photo": "Removed a city from the home page",
       "register_commission_payment": "Recorded a 10% payment",
       "waive_commission": "Waived a 10% debt",
-      "adjust_commission": "Adjusted a 10% debt"
-    }
+      "adjust_commission": "Adjusted a 10% debt",
+      "resolve_no_show_case": "Decided a no-show case",
+      "remove_fault": "Removed a fault",
+      "lift_tourist_limit": "Lifted a guest’s limit",
+      "reopen_owner_listings": "Reopened an owner’s listings"
+    },
+    "tabExperienceBookings": "Experience bookings"
   },
   "adminAvailability": {
     "title": "Property availability",
@@ -1190,12 +1200,15 @@
       "password_resets": "Password resets",
       "overdue_commissions": "Overdue 10% debts",
       "pending_experiences": "Pending experiences",
-      "pending_experience_bookings": "Pending experience bookings"
+      "pending_experience_bookings": "Pending experience bookings",
+      "cases": "Cases to decide"
     },
     "places": "Points of interest",
     "heroPhotos": "Home page photos",
     "commissions": "The 10%",
-    "myCommissions": "My 10%"
+    "myCommissions": "My 10%",
+    "users": "Users",
+    "cases": "Cases to decide"
   },
   "places": {
     "countryLabel": "Country",
@@ -1567,7 +1580,13 @@
       "dates_taken": "You already accepted another booking for those dates.",
       "dates_blocked": "Those dates are blocked in the calendar.",
       "no_spots": "There are not enough spots left for this request.",
-      "experience_unavailable": "This event is not published or has already started."
+      "experience_unavailable": "This event is not published or has already started.",
+      "marks_suspended": "You cannot accept requests until the admin reviews your marks.",
+      "case_window": "You can only report it from the start of the service until 24 h after it ends.",
+      "case_not_allowed": "This booking no longer allows that action.",
+      "case_changed": "The booking changed in the meantime. Check how it is now.",
+      "case_reviewed": "You already reviewed this booking, so you cannot report a no-show.",
+      "appeal_closed": "The time to appeal is over."
     }
   },
   "eventRequest": {
@@ -1620,6 +1639,122 @@
       "tourist": "Booking and cancelling are free. We only ask you to tell us in time if you are no longer going: late cancellations and no-shows leave marks on your account.",
       "host": "Listing is free. You answer each request within 24 h at most and pay the 10% of each finished stay within 7 days; if it is overdue, your listings are hidden until you pay.",
       "organizer": "Listing is free. You answer each request within 24 h at most and pay the 10% of each finished event within 7 days; if it is overdue, your listings are hidden until you pay."
-    }
+    },
+    "hiddenMarks": "Hidden: 2 marks",
+    "noteOwnerHidden": "Your listings are hidden because of your marks until the admin reviews your account. Your confirmed bookings stay as they are. If you think this is a mistake, write to us.",
+    "ruleAnswer": "If the owner says you did not show up, you have 72 h to reply. With no reply their version stands, and you can appeal for 14 more days.",
+    "ownerRuleLateCancel": "Cancelling an accepted booking less than 24 h before it starts counts as half a mark.",
+    "ownerRuleNoShow": "Not showing up or not providing the service counts as one mark.",
+    "ownerRuleAnswer": "If a guest says you did not show up, you have 72 h to reply. With no reply their version stands, and you can appeal for 14 more days.",
+    "ownerRuleTwoMarks": "With 2 marks, your listings are hidden until the admin reviews your account."
+  },
+  "noShow": {
+    "adminOpen": "Open no-show case",
+    "yourNote": "What you said",
+    "note_owner": "What the owner says",
+    "note_client": "What the guest says",
+    "reason": "Reason",
+    "waiting_client": "You reported that the owner did not show up. They have until {date} to reply.",
+    "waiting_owner": "You reported that the guest did not show up. They have until {date} to reply.",
+    "asked_client": "The owner says you did not show up. Reply before {date}; otherwise it will count as your no-show.",
+    "asked_owner": "The guest says you did not show up. Reply before {date}; otherwise it will count as your no-show.",
+    "disputed": "The two versions do not match. The admin will review the case and we will let you know.",
+    "served": "The admin decided that the service did take place.",
+    "absent_client": "It was recorded that you did not show up.",
+    "absent_owner": "It was recorded that you did not show up.",
+    "otherAbsent_client": "It was recorded that the owner did not show up. It does not count against you.",
+    "otherAbsent_owner": "It was recorded that the guest did not show up. You do not pay the 10% of this booking.",
+    "respondLabel": "Tell us what happened (required if you disagree)",
+    "deny_client": "I did show up",
+    "deny_owner": "I was there",
+    "agree_client": "It is true, I did not go",
+    "agree_owner": "It is true, I was not there",
+    "agreeConfirm_client": "The booking will be closed as a no-show and will add a mark to your account. Continue?",
+    "agreeConfirm_owner": "The booking will be closed as a no-show and will add a mark to your account. Continue?",
+    "appeal": "I disagree",
+    "appealHint": "The case was closed because you did not reply in time. You can appeal until {date} and the admin will decide.",
+    "appealLabel": "Tell us what happened",
+    "appealSend": "Send appeal",
+    "report_client": "The owner did not show up",
+    "report_owner": "The guest did not show up",
+    "reportHint_client": "Tell us if you arrived and nobody received you, or the service did not take place. You can do it until 24 h after the end. The owner has 72 h to reply.",
+    "reportHint_owner": "You can report it until 24 h after the end. The guest has 72 h to reply. If it is confirmed, you do not pay the 10% of this booking.",
+    "reportLabel": "What happened (optional; the other side will see it)",
+    "reportSend": "Send report",
+    "reportConfirm_client": "Do you confirm that the owner did not show up? We will ask for their side.",
+    "reportConfirm_owner": "Do you confirm that the guest did not show up? We will ask for their side.",
+    "ownerCancel": "Cancel this booking",
+    "ownerCancelHint": "We will let the guest know. Less than 24 h before the start, it counts as half a mark on your account.",
+    "ownerCancelLate": "We will let the guest know. As it starts in less than 24 h, it will count as half a mark on your account.",
+    "ownerCancelLabel": "Reason (optional; the guest will see it)",
+    "ownerCancelSend": "Cancel the booking",
+    "ownerCancelConfirm": "Cancel this accepted booking? This cannot be undone.",
+    "ownerCancelLateConfirm": "It starts in less than 24 h: cancelling will count as half a mark on your account. Cancel the booking? This cannot be undone.",
+    "cancelledByOwner": "The owner cancelled it. It does not count against you.",
+    "cancelledByYou": "You cancelled this booking.",
+    "noteRequired": "Tell us what happened so the admin can decide.",
+    "reported": "Report sent. We will let you know when there is a reply.",
+    "agreed": "Thanks for replying. The case is closed.",
+    "sentToAdmin": "Sent. The admin will review both versions.",
+    "ownerCancelled": "Booking cancelled. The guest will be notified."
+  },
+  "cases": {
+    "title": "Cases to decide",
+    "subtitle": "Bookings where the guest and the owner disagree on whether the service took place. Your decision closes the case and adjusts both sides’ marks.",
+    "tab_disputed": "To decide",
+    "tab_open": "Waiting for a reply",
+    "empty_disputed": "There are no cases to decide.",
+    "empty_open": "No reports are waiting for a reply.",
+    "loadError": "The cases could not be loaded.",
+    "stay": "Stay",
+    "event": "Event",
+    "untitled": "Deleted listing",
+    "client": "Guest",
+    "owner": "Owner",
+    "deleted": "Deleted account",
+    "says_client": "says the owner did not show up",
+    "says_owner": "says the guest did not show up",
+    "denies": "denies it",
+    "appeals": "appeals after not replying in time",
+    "noNote": "No explanation.",
+    "waitingUntil": "The other side can reply until {date}. With no reply, this report stands.",
+    "decision": "Your decision",
+    "outcome_client_absent": "The guest did not show up",
+    "outcome_owner_absent": "The owner did not show up",
+    "outcome_served": "The service did take place",
+    "noteLabel": "Why (required; only kept in the admin log)",
+    "decide": "Close the case",
+    "decideConfirm": "Close the case with this decision? Both sides will be notified.",
+    "decided": "Case closed."
+  },
+  "reputation": {
+    "viewHosts": "Hosts",
+    "viewReputation": "Reputation",
+    "title": "Guest and owner reputation",
+    "subtitle": "Marks for faults, history and response rate. Every change asks for a note, kept in the admin log.",
+    "role": "Account type",
+    "allRoles": "All accounts",
+    "search": "Name or email",
+    "withMarks": "Only with marks",
+    "filter": "Search",
+    "empty": "No accounts match these filters.",
+    "loadError": "The data could not be loaded.",
+    "limitLifted": "Limit lifted",
+    "note": "Note (required)",
+    "liftBtn": "Lift limit",
+    "reopenBtn": "Reopen listings",
+    "removeBtn": "Remove fault",
+    "history": "Fault history",
+    "noFaults": "No faults.",
+    "amount": "marks: {n}",
+    "removed": "Removed on {date}.",
+    "kind_client_no_show": "Did not show up",
+    "kind_client_late_cancel": "Cancelled with less than 24 h",
+    "kind_owner_no_show": "Owner no-show",
+    "kind_owner_late_cancel": "Cancelled with less than 24 h",
+    "lifted": "Limit lifted. A new fault applies it again.",
+    "reopened": "Listings visible again. A new fault hides them again.",
+    "reopenedStillDebt": "Done, but the listings stay hidden because of an overdue 10%.",
+    "faultRemoved": "Fault removed and marks recalculated."
   }
 }

@@ -5,8 +5,9 @@ import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
 import {
-  bookingErrorText, canCancelBooking, deadlineHtml, isLateCancel, rejectionReasonText,
+  bookingErrorText, canCancelBooking, deadlineHtml, hasOpenCase, isLateCancel, rejectionReasonText,
 } from '../utils/bookingRequest.js';
+import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/NoShowCase.js';
 import {
   servicesDetailHtml, offerChangedNoticeHtml, canComplain, complaintUrl,
 } from '../utils/propertyServices.js';
@@ -29,6 +30,8 @@ const BookingSummaryPage = {
         return `<div class="container"><p class="error">${t('booking.bookingNotFound')}</p></div>`;
       }
 
+      const side = { tourist: 'client', host: 'owner' }[auth.getRole()];
+
       return `
         <div class="booking-summary-page">
           <div class="container">
@@ -45,6 +48,8 @@ const BookingSummaryPage = {
               ${deadlineHtml(booking, 'tourist')}
               ${booking.status === 'expired' ? `<p>${t('confirmation.status.expired.message')}</p>` : ''}
               ${booking.status === 'rejected' && booking.rejection_reason ? `<p><strong>${t('confirmation.reason')}</strong> ${escapeHtml(rejectionReasonText(booking.rejection_reason))}</p>` : ''}
+              ${side ? cancelledByOwnerHtml(booking, side) : ''}
+              ${side ? caseHtml('stay', booking, side, { late: side === 'owner' && isLateCancel(booking) }) : ''}
               ${offerChangedNoticeHtml(booking)}
 
               <div class="booking-body">
@@ -81,7 +86,7 @@ const BookingSummaryPage = {
                   </div>
                 ` : ''}
                 
-                ${booking.status === 'completed' ? `
+                ${booking.status === 'completed' && !hasOpenCase(booking) ? `
                   <div class="booking-actions">
                     <a href="/review/new?booking_id=${booking._id}" data-link class="btn btn-primary">${t('booking.writeReview')}</a>
                   </div>
@@ -116,6 +121,8 @@ const BookingSummaryPage = {
   },
 
   init() {
+    initCaseActions(() => window.rerenderCurrentPage());
+
     window.cancelBooking = async (bookingId, late) => {
       if (confirm(i18n.t(late === 'late' ? 'bookingRequest.cancelLateConfirm' : 'booking.confirmCancel'))) {
         try {

@@ -50,7 +50,7 @@ async function recordFault({
     notifyAdmins(tenantId, {
       title: 'Cliente con 2 marcas',
       body: `Un cliente (${ref}) tiene ${marks} marcas y queda limitado a 1 solicitud.`,
-      url: '/admin/users',
+      url: '/admin/users?view=reputation',
     });
     return true;
   }
@@ -61,7 +61,7 @@ async function recordFault({
     notifyAdmins(tenantId, {
       title: 'Dueño con 2 marcas',
       body: `Un dueño (${ref}) tiene ${marks} marcas: sus anuncios quedan ocultos hasta que lo revises.`,
-      url: '/admin/users',
+      url: '/admin/users?view=reputation',
     });
   }
   return true;

@@ -579,7 +579,7 @@
       "remainderFull": "<strong>Paiement complet à l'arrivée :</strong> réglez la totalité du montant à l'arrivée",
       "remainderDaily": "<strong>Paiement journalier:</strong> Payez jour par jour pendant votre séjour (option flexible)",
       "cancellationImportant": "Important",
-      "cancellationDesc": "Vous pouvez annuler <strong>sans frais</strong>, même après l'acceptation de l'hôte. Annuler une réservation acceptée à moins de 24 heures de l'arrivée compte comme une demi-marque sur votre compte ; avec 2 marques, vous ne pouvez avoir qu'une demande et une réservation à la fois. Les marques sont effacées après un an sans manquement.",
+      "cancellationDesc": "Vous pouvez annuler <strong>sans frais</strong>, même après l'acceptation de l'hôte. Annuler une réservation acceptée à moins de 24 heures de l'arrivée compte comme une demi-marque sur votre compte ; avec 2 marques, vous ne pouvez avoir qu'une demande et une réservation à la fois. Les marques sont effacées après un an sans manquement. Ne pas vous présenter sans annuler compte pour une marque. Si l'hôte n'est pas là, signalez-le depuis Mes réservations jusqu'à 24 heures après la fin.",
       "cancellationRejected": "Si l'administrateur rejette votre réservation, nous vous prévenons par WhatsApp ou email. Vous n'avez rien payé, il n'y a donc rien à rembourser.",
       "dastanName": "Équipe de support",
       "dastanEmail": "Email: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a><br>WhatsApp: <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>",
@@ -592,7 +592,8 @@
       "commissionDesc": "La publication est gratuite. Pour chaque service terminé grâce à Elysio (un séjour ou un événement), vous versez 10 % à la plateforme :",
       "commissionBase": "10 % du prix fixé à la réservation, dans la même devise",
       "commissionDue": "Sous 7 jours après la fin du service ; nous vous le rappelons les jours 3 et 6. Le mode de paiement se convient avec l'équipe d'Elysio",
-      "commissionOverdue": "En cas de retard, vos annonces sont masquées jusqu'à l'enregistrement du paiement ; les réservations confirmées restent inchangées"
+      "commissionOverdue": "En cas de retard, vos annonces sont masquées jusqu'à l'enregistrement du paiement ; les réservations confirmées restent inchangées",
+      "commissionNoShow": "Si le client ne vient pas et que c'est confirmé, vous ne payez pas les 10 % de cette réservation. Si vous n'êtes pas là (une marque) ou annulez à moins de 24 heures (une demi-marque), à 2 marques vos annonces sont masquées jusqu'à l'examen de votre compte"
     },
     "terms": {
       "title": "Conditions d'utilisation",
@@ -666,7 +667,9 @@
       "s6CommissionRate": "Pour chaque service terminé (un séjour ou un événement) réservé via la Plateforme, vous versez une commission de 10 % du prix fixé à la réservation, dans la même devise",
       "s6CommissionDue": "La commission est due 7 jours après la fin du service. Nous envoyons des rappels avant l'échéance",
       "s6CommissionPay": "Le paiement se convient avec l'équipe d'Elysio en dehors de la Plateforme ; seule l'équipe l'enregistre",
-      "s6CommissionOverdue": "Tant qu'une commission est en retard, vos annonces sont masquées et vous ne recevez pas de nouvelles réservations ; elles réapparaissent une fois le paiement enregistré. Les réservations confirmées ne sont pas affectées"
+      "s6CommissionOverdue": "Tant qu'une commission est en retard, vos annonces sont masquées et vous ne recevez pas de nouvelles réservations ; elles réapparaissent une fois le paiement enregistré. Les réservations confirmées ne sont pas affectées",
+      "s7NoShow": "Si l'une des parties ne se présente pas, l'autre peut le signaler du début du service jusqu'à 24 heures après la fin. La partie concernée a 72 heures pour répondre : si elle le reconnaît ou ne répond pas, cela compte pour une marque et la réservation est classée « absence », sans commission ni avis ; si elle n'a pas répondu, elle peut contester pendant 14 jours. Si les versions ne concordent pas, notre équipe tranche",
+      "s7Owner": "Si l'hôte ou l'organisateur annule une réservation acceptée à moins de 24 heures du début, il reçoit une demi-marque. Avec 2 marques, ses annonces sont masquées jusqu'à l'examen de son compte ; les réservations confirmées ne sont pas affectées"
     },
     "privacy": {
       "title": "Politique de confidentialité",
@@ -744,7 +747,7 @@
       "q2Contact": "Vous pouvez contacter notre équipe d'administration si vous avez des questions sur le rejet.",
       "q3Question": "Puis-je annuler ma réservation ?",
       "q3Answer": "Oui. Vous pouvez annuler <strong>sans frais</strong>, qu'il s'agisse d'une demande ou d'une réservation déjà acceptée par l'hôte.",
-      "q3Approved": "Annuler une réservation acceptée à moins de 24 heures de l'arrivée compte comme une demi-marque sur votre compte. Si vous ne venez plus, annulez dès que possible pour que l'hôte récupère ses dates.",
+      "q3Approved": "Annuler une réservation acceptée à moins de 24 heures de l'arrivée compte comme une demi-marque sur votre compte. Si vous ne venez plus, annulez dès que possible pour que l'hôte récupère ses dates. Ne pas vous présenter sans annuler compte pour une marque.",
       "q4Question": "Comment puis-je payer ma réservation?",
       "q4Answer": "Réserver est <strong>gratuit</strong> : vous ne payez rien à la plateforme. Vous réglez votre séjour directement à l'hôte sur place :",
       "q4Refund": "Cet argent revient à l'hôte et ne passe jamais par la plateforme : elle ne l'encaisse ni ne le rembourse.",
@@ -781,7 +784,8 @@
       "learnHowItWorks": "Découvrir comment ça marche",
       "q4Full": "En une fois à l'arrivée",
       "q4Daily": "Ou jour par jour pendant votre séjour",
-      "q6Address": "Adresse exacte après approbation : avant de réserver, vous voyez le quartier et une zone approximative ; l'adresse exacte vous parvient une fois la réservation approuvée"
+      "q6Address": "Adresse exacte après approbation : avant de réserver, vous voyez le quartier et une zone approximative ; l'adresse exacte vous parvient une fois la réservation approuvée",
+      "q3NoShow": "Vous êtes arrivé et personne ne vous a reçu ? Signalez-le depuis Mes réservations, du début du service jusqu'à 24 heures après la fin. L'hôte a 72 heures pour répondre et, en cas de désaccord, notre équipe tranche."
     }
   },
   "profile": {
@@ -1055,7 +1059,8 @@
       "rejected": "Refusée",
       "completed": "Terminée",
       "cancelled": "Annulée",
-      "expired": "Expirée"
+      "expired": "Expirée",
+      "no_show": "Absence"
     },
     "viewDetails": "Voir le détail",
     "address": "Adresse",
@@ -1138,8 +1143,13 @@
       "remove_hero_photo": "A retiré une ville de l’accueil",
       "register_commission_payment": "A enregistré un paiement de 10 %",
       "waive_commission": "A annulé une dette de 10 %",
-      "adjust_commission": "A ajusté une dette de 10 %"
-    }
+      "adjust_commission": "A ajusté une dette de 10 %",
+      "resolve_no_show_case": "A tranché un cas d’absence",
+      "remove_fault": "A retiré un manquement",
+      "lift_tourist_limit": "A levé la limite d’un client",
+      "reopen_owner_listings": "A rouvert les annonces d’un propriétaire"
+    },
+    "tabExperienceBookings": "Réservations d’excursions"
   },
   "adminAvailability": {
     "title": "Disponibilité des logements",
@@ -1190,12 +1200,15 @@
       "password_resets": "Réinitialisations de mot de passe",
       "overdue_commissions": "Dettes de 10 % en retard",
       "pending_experiences": "Excursions en attente",
-      "pending_experience_bookings": "Réservations d’excursions en attente"
+      "pending_experience_bookings": "Réservations d’excursions en attente",
+      "cases": "Cas à trancher"
     },
     "places": "Lieux d'intérêt",
     "heroPhotos": "Photos de l’accueil",
     "commissions": "Les 10 %",
-    "myCommissions": "Mes 10 %"
+    "myCommissions": "Mes 10 %",
+    "users": "Utilisateurs",
+    "cases": "Cas à trancher"
   },
   "places": {
     "countryLabel": "Pays",
@@ -1567,7 +1580,13 @@
       "dates_taken": "Vous avez déjà accepté une autre réservation pour ces dates.",
       "dates_blocked": "Ces dates sont bloquées dans le calendrier.",
       "no_spots": "Il ne reste pas assez de places pour cette demande.",
-      "experience_unavailable": "Cet événement n'est pas publié ou a déjà commencé."
+      "experience_unavailable": "Cet événement n'est pas publié ou a déjà commencé.",
+      "marks_suspended": "Vous ne pouvez pas accepter de demandes tant que l’administrateur n’a pas examiné vos marques.",
+      "case_window": "Le signalement est possible du début du service jusqu’à 24 h après la fin.",
+      "case_not_allowed": "Cette réservation ne permet plus cette action.",
+      "case_changed": "La réservation a changé entre-temps. Vérifiez son état actuel.",
+      "case_reviewed": "Vous avez déjà laissé un avis sur cette réservation : vous ne pouvez plus signaler une absence.",
+      "appeal_closed": "Le délai pour contester est terminé."
     }
   },
   "eventRequest": {
@@ -1620,6 +1639,122 @@
       "tourist": "Réserver et annuler est gratuit. Nous vous demandons seulement de prévenir à temps si vous ne venez plus : une annulation tardive ou une absence laisse des marques sur votre compte.",
       "host": "Publier est gratuit. Vous répondez à chaque demande en 24 h maximum et payez les 10 % de chaque séjour terminé sous 7 jours ; en cas de retard, vos annonces sont masquées jusqu'au paiement.",
       "organizer": "Publier est gratuit. Vous répondez à chaque demande en 24 h maximum et payez les 10 % de chaque événement terminé sous 7 jours ; en cas de retard, vos annonces sont masquées jusqu'au paiement."
-    }
+    },
+    "hiddenMarks": "Masquée : 2 marques",
+    "noteOwnerHidden": "Vos annonces sont masquées en raison de vos marques jusqu’à ce que l’administrateur examine votre compte. Vos réservations confirmées sont maintenues. Si vous pensez que c’est une erreur, écrivez-nous.",
+    "ruleAnswer": "Si le propriétaire indique que vous n’êtes pas venu, vous avez 72 h pour répondre. Sans réponse, sa version est retenue et vous pouvez contester pendant 14 jours de plus.",
+    "ownerRuleLateCancel": "Annuler une réservation acceptée moins de 24 h avant le début compte pour une demi-marque.",
+    "ownerRuleNoShow": "Ne pas vous présenter ou ne pas assurer le service compte pour une marque.",
+    "ownerRuleAnswer": "Si un client indique que vous n’étiez pas là, vous avez 72 h pour répondre. Sans réponse, sa version est retenue et vous pouvez contester pendant 14 jours de plus.",
+    "ownerRuleTwoMarks": "Avec 2 marques, vos annonces sont masquées jusqu’à ce que l’administrateur examine votre compte."
+  },
+  "noShow": {
+    "adminOpen": "Cas d’absence ouvert",
+    "yourNote": "Ce que vous avez indiqué",
+    "note_owner": "Ce que dit le propriétaire",
+    "note_client": "Ce que dit le client",
+    "reason": "Motif",
+    "waiting_client": "Vous avez signalé que le propriétaire n’était pas là. Il a jusqu’au {date} pour répondre.",
+    "waiting_owner": "Vous avez signalé que le client n’est pas venu. Il a jusqu’au {date} pour répondre.",
+    "asked_client": "Le propriétaire indique que vous n’êtes pas venu. Répondez avant le {date}, sinon cela comptera comme une absence de votre part.",
+    "asked_owner": "Le client indique que vous n’étiez pas là. Répondez avant le {date}, sinon cela comptera comme une absence de votre part.",
+    "disputed": "Les deux versions ne concordent pas. L’administrateur examinera le cas et nous vous informerons.",
+    "served": "L’administrateur a décidé que le service a bien eu lieu.",
+    "absent_client": "Il est enregistré que vous n’êtes pas venu.",
+    "absent_owner": "Il est enregistré que vous n’étiez pas là.",
+    "otherAbsent_client": "Il est enregistré que le propriétaire n’était pas là. Cela ne compte pas contre vous.",
+    "otherAbsent_owner": "Il est enregistré que le client n’est pas venu. Vous ne payez pas les 10 % de cette réservation.",
+    "respondLabel": "Expliquez ce qui s’est passé (obligatoire si vous n’êtes pas d’accord)",
+    "deny_client": "Je suis bien venu",
+    "deny_owner": "J’étais bien là",
+    "agree_client": "C’est vrai, je ne suis pas venu",
+    "agree_owner": "C’est vrai, je n’étais pas là",
+    "agreeConfirm_client": "La réservation sera classée « absence » et ajoutera une marque à votre compte. Continuer ?",
+    "agreeConfirm_owner": "La réservation sera classée « absence » et ajoutera une marque à votre compte. Continuer ?",
+    "appeal": "Je ne suis pas d’accord",
+    "appealHint": "Le cas a été clos faute de réponse à temps. Vous pouvez contester jusqu’au {date} et l’administrateur décidera.",
+    "appealLabel": "Expliquez ce qui s’est passé",
+    "appealSend": "Envoyer la contestation",
+    "report_client": "Le propriétaire n’était pas là",
+    "report_owner": "Le client n’est pas venu",
+    "reportHint_client": "Signalez-le si vous êtes arrivé et que personne ne vous a reçu, ou si le service n’a pas eu lieu. Vous pouvez le faire jusqu’à 24 h après la fin. Le propriétaire a 72 h pour répondre.",
+    "reportHint_owner": "Vous pouvez le signaler jusqu’à 24 h après la fin. Le client a 72 h pour répondre. Si c’est confirmé, vous ne payez pas les 10 % de cette réservation.",
+    "reportLabel": "Ce qui s’est passé (facultatif ; l’autre partie le verra)",
+    "reportSend": "Envoyer le signalement",
+    "reportConfirm_client": "Confirmez-vous que le propriétaire n’était pas là ? Nous lui demanderons sa version.",
+    "reportConfirm_owner": "Confirmez-vous que le client n’est pas venu ? Nous lui demanderons sa version.",
+    "ownerCancel": "Annuler cette réservation",
+    "ownerCancelHint": "Nous préviendrons le client. À moins de 24 h du début, cela compte pour une demi-marque sur votre compte.",
+    "ownerCancelLate": "Nous préviendrons le client. Comme il reste moins de 24 h avant le début, cela comptera pour une demi-marque sur votre compte.",
+    "ownerCancelLabel": "Motif (facultatif ; le client le verra)",
+    "ownerCancelSend": "Annuler la réservation",
+    "ownerCancelConfirm": "Annuler cette réservation déjà acceptée ? Cette action est irréversible.",
+    "ownerCancelLateConfirm": "Il reste moins de 24 h : annuler comptera pour une demi-marque sur votre compte. Annuler la réservation ? Cette action est irréversible.",
+    "cancelledByOwner": "Le propriétaire l’a annulée. Cela ne compte pas contre vous.",
+    "cancelledByYou": "Vous avez annulé cette réservation.",
+    "noteRequired": "Expliquez ce qui s’est passé pour que l’administrateur puisse décider.",
+    "reported": "Signalement envoyé. Nous vous préviendrons dès qu’il y aura une réponse.",
+    "agreed": "Merci de votre réponse. Le cas est clos.",
+    "sentToAdmin": "Envoyé. L’administrateur examinera les deux versions.",
+    "ownerCancelled": "Réservation annulée. Le client sera prévenu."
+  },
+  "cases": {
+    "title": "Cas à trancher",
+    "subtitle": "Réservations où le client et le propriétaire ne sont pas d’accord sur la tenue du service. Votre décision clôt le cas et ajuste les marques des deux parties.",
+    "tab_disputed": "À trancher",
+    "tab_open": "En attente de réponse",
+    "empty_disputed": "Aucun cas à trancher.",
+    "empty_open": "Aucun signalement en attente de réponse.",
+    "loadError": "Impossible de charger les cas.",
+    "stay": "Logement",
+    "event": "Événement",
+    "untitled": "Annonce supprimée",
+    "client": "Client",
+    "owner": "Propriétaire",
+    "deleted": "Compte supprimé",
+    "says_client": "dit que le propriétaire n’était pas là",
+    "says_owner": "dit que le client n’est pas venu",
+    "denies": "le nie",
+    "appeals": "conteste après ne pas avoir répondu à temps",
+    "noNote": "Sans explication.",
+    "waitingUntil": "L’autre partie peut répondre jusqu’au {date}. Sans réponse, ce signalement est retenu.",
+    "decision": "Votre décision",
+    "outcome_client_absent": "Le client n’est pas venu",
+    "outcome_owner_absent": "Le propriétaire n’était pas là",
+    "outcome_served": "Le service a bien eu lieu",
+    "noteLabel": "Pourquoi (obligatoire ; conservé uniquement dans le journal admin)",
+    "decide": "Clore le cas",
+    "decideConfirm": "Clore le cas avec cette décision ? Les deux parties seront prévenues.",
+    "decided": "Cas clos."
+  },
+  "reputation": {
+    "viewHosts": "Hôtes",
+    "viewReputation": "Réputation",
+    "title": "Réputation des clients et des propriétaires",
+    "subtitle": "Marques pour manquements, historique et taux de réponse. Chaque changement demande une note, conservée dans le journal admin.",
+    "role": "Type de compte",
+    "allRoles": "Tous les comptes",
+    "search": "Nom ou e-mail",
+    "withMarks": "Seulement avec marques",
+    "filter": "Rechercher",
+    "empty": "Aucun compte ne correspond à ces filtres.",
+    "loadError": "Impossible de charger les données.",
+    "limitLifted": "Limite levée",
+    "note": "Note (obligatoire)",
+    "liftBtn": "Lever la limite",
+    "reopenBtn": "Rouvrir les annonces",
+    "removeBtn": "Retirer le manquement",
+    "history": "Historique des manquements",
+    "noFaults": "Aucun manquement.",
+    "amount": "marques : {n}",
+    "removed": "Retiré le {date}.",
+    "kind_client_no_show": "N’est pas venu",
+    "kind_client_late_cancel": "A annulé à moins de 24 h",
+    "kind_owner_no_show": "Propriétaire absent",
+    "kind_owner_late_cancel": "A annulé à moins de 24 h",
+    "lifted": "Limite levée. Un nouveau manquement la rétablit.",
+    "reopened": "Annonces de nouveau visibles. Un nouveau manquement les masque encore.",
+    "reopenedStillDebt": "C’est fait, mais les annonces restent masquées à cause de 10 % en retard.",
+    "faultRemoved": "Manquement retiré et marques recalculées."
   }
 }

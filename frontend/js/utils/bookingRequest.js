@@ -12,6 +12,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const ERROR_CODES = [
   'request_limit', 'accepted_limit', 'tourist_limit', 'debt_suspended',
   'request_expired', 'dates_taken', 'dates_blocked', 'no_spots', 'experience_unavailable',
+  'marks_suspended', 'case_window', 'case_not_allowed', 'case_changed', 'case_reviewed', 'appeal_closed',
 ];
 export const bookingErrorText = (error) => (
   ERROR_CODES.includes(error?.code) ? t(`bookingRequest.error.${error.code}`) : error?.message || ''
@@ -62,14 +63,20 @@ export const standingHtml = (standing) => {
     </div>`;
 };
 
+// Cerradas sin servicio (pestana «Cerradas»).
+export const CLOSED_STATUSES = ['rejected', 'cancelled', 'expired', 'no_show'];
+
+// Un «no vino» sin resolver: la reserva no se completa, cancela ni resena.
+export const hasOpenCase = (booking) => ['open', 'disputed'].includes(booking.no_show?.state);
+
 // Mismas condiciones que cancelBooking e isLateCancel en el backend.
 export const canCancelBooking = (booking) => booking.status === 'pending_approval'
-  || (booking.status === 'approved' && Date.now() < new Date(booking.check_in).getTime() + DAY_MS);
+  || (booking.status === 'approved' && !hasOpenCase(booking) && Date.now() < new Date(booking.check_in).getTime() + DAY_MS);
 export const isLateCancel = (booking) => booking.status === 'approved'
   && new Date(booking.check_in).getTime() - Date.now() < DAY_MS;
 
 // Eventos: se cancela gratis hasta que empiezan (cancelExperienceBooking).
 export const canCancelEvent = (booking) => booking.status === 'pending_approval'
-  || (booking.status === 'approved' && Date.now() < new Date(booking.experience_id?.date).getTime());
+  || (booking.status === 'approved' && !hasOpenCase(booking) && Date.now() < new Date(booking.experience_id?.date).getTime());
 export const isLateEventCancel = (booking) => booking.status === 'approved'
   && new Date(booking.experience_id?.date).getTime() - Date.now() < DAY_MS;

@@ -31,6 +31,7 @@ import AdminUsersPage from './pages/adminUsers.js';
 import AdminSettingsPage from './pages/adminSettings.js';
 import AdminReportsPage from './pages/adminReports.js';
 import AdminAvailabilityPage from './pages/adminAvailability.js';
+import AdminCasesPage from './pages/adminCases.js';
 import AdminCommissionsPage from './pages/adminCommissions.js';
 import OwnerCommissionsPage from './pages/ownerCommissions.js';
 import AdminPasswordResetsPage from './pages/adminPasswordResets.js';
@@ -233,6 +234,11 @@ router
     if (!guard(['admin'])) return;
     AdminAvailabilityPage._params = params;
     await renderPage(AdminAvailabilityPage);
+  })
+  .addRoute('/admin/cases', async (params) => {
+    if (!guard(['admin'])) return;
+    AdminCasesPage._params = params;
+    await renderPage(AdminCasesPage);
   })
   .addRoute('/admin/commissions', async (params) => {
     if (!guard(['admin'])) return;

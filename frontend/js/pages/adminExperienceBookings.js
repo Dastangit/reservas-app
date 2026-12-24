@@ -4,7 +4,7 @@ import i18n from '../i18n.js';
 import { formatExperiencePrice } from '../utils/formatters.js';
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
-import { bookingErrorText } from '../utils/bookingRequest.js';
+import { bookingErrorText, hasOpenCase } from '../utils/bookingRequest.js';
 
 const AdminExperienceBookingsPage = {
   async render() {
@@ -116,6 +116,7 @@ const AdminExperienceBookingsPage = {
               <p>${escapeHtml(b.tourist_id?.name || i18n.t('host.touristFallback'))} (${escapeHtml(b.tourist_id?.email || '')}) · ${b.num_spots} ${i18n.t('experience.spotsWord')}</p>
               <p style="font-size:var(--fs-xs);color:var(--text-light);">${escapeHtml(paymentSummary)}</p>
               <span class="status-badge ${escapeHtml(b.status)}">${escapeHtml(statusLabel('bookingCard.status', b.status))}</span>
+              ${hasOpenCase(b) ? `<a href="/admin/cases" data-link>${escapeHtml(i18n.t('noShow.adminOpen'))}</a>` : ''}
               ${hoursLeft !== null ? `<span style="font-size:var(--fs-xs);color:var(--text-light);">${i18n.t('admin.expiresInPrefix')}${hoursLeft}${i18n.t('admin.expiresInSuffix')}</span>` : ''}
             </div>
             <div class="property-actions">

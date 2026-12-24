@@ -5,8 +5,9 @@ import { formatExperiencePrice, formatExperienceDate, formatExperienceTime } fro
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
 import {
-  bookingErrorText, deadlineHtml, isRequestOverdue, rejectionReasonText, standingHtml,
+  bookingErrorText, CLOSED_STATUSES, deadlineHtml, hasOpenCase, isLateEventCancel, isRequestOverdue, rejectionReasonText, standingHtml,
 } from '../utils/bookingRequest.js';
+import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/NoShowCase.js';
 import { commissionNoticeSlot, loadCommissionNotice } from '../components/CommissionNotice.js';
 
 const OrganizerBookingsPage = {
@@ -84,10 +85,11 @@ const OrganizerBookingsPage = {
         await api.post(`/organizer/experience-bookings/${id}/complete`);
         await this.load();
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
+    initCaseActions(() => this.load());
     loadCommissionNotice();
     await this.load();
   },
@@ -99,7 +101,7 @@ const OrganizerBookingsPage = {
       const tab = document.querySelector('.tab-btn.active')?.dataset.tab || 'all';
       const bookings = (response.data?.bookings || []).filter((b) => {
         if (tab === 'all') return true;
-        if (tab === 'closed') return ['rejected', 'cancelled', 'expired'].includes(b.status);
+        if (tab === 'closed') return CLOSED_STATUSES.includes(b.status);
         return b.status === tab;
       });
 
@@ -133,16 +135,18 @@ const OrganizerBookingsPage = {
               ${standingHtml(b.tourist_standing)}
               ${deadlineHtml(b, 'host')}
               ${b.status === 'rejected' && b.rejection_reason ? `<p class="field-hint">${escapeHtml(rejectionReasonText(b.rejection_reason))}</p>` : ''}
+              ${cancelledByOwnerHtml(b, 'owner')}
             </div>
             ${canAnswer ? `
               <div class="booking-card-actions">
                 <button class="btn btn-success btn-sm" data-action="approveOrganizerBooking" data-arg="${b._id}">${i18n.t('bookingRequest.accept')}</button>
                 <button class="btn btn-danger btn-sm" data-action="rejectOrganizerBooking" data-arg="${b._id}">${i18n.t('bookingRequest.decline')}</button>
               </div>` : ''}
-            ${b.status === 'approved' ? `
+            ${b.status === 'approved' && !hasOpenCase(b) ? `
               <div class="booking-card-actions">
                 <button class="btn btn-primary btn-sm" data-action="completeOrganizerBooking" data-arg="${b._id}">${i18n.t('organizer.markCompletedBtn')}</button>
               </div>` : ''}
+            ${caseHtml('event', b, 'owner', { late: isLateEventCancel(b) })}
           </div>
         `;
       }).join('');

@@ -111,12 +111,13 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
     groups = drawerGroup(t('drawer.manage'), drawerLink('/admin/dashboard', 'dash', t('admin.dashboard'))
       + drawerLink('/admin/bookings', 'calendar', t('header.bookings'), { count: 'bookings' })
       + drawerLink('/admin/properties', 'building', t('header.properties'), { count: 'properties' })
-      + drawerLink('/admin/users', 'users', t('header.hosts'))
+      + drawerLink('/admin/users', 'users', t('header.users'))
       + drawerToggle('drawer-notif', 'bell', t('header.notifications'), { count: 'total' })
       + `<div class="drawer-sub" id="drawer-notif" hidden><p class="drawer-sub-note">${t('common.loading')}</p></div>`)
       + drawerGroup(t('header.more'), drawerToggle('drawer-more', 'more', t('drawer.moreOptions'))
       + `<div class="drawer-sub" id="drawer-more" hidden>
           <p class="drawer-sub-title">${t('drawer.payments')}</p>
+          ${sub('/admin/cases', t('header.cases'))}
           ${sub('/admin/commissions', t('header.commissions'))}
           ${experiencesEnabled ? `
             <p class="drawer-sub-title">${t('header.experiences')}</p>
@@ -220,7 +221,7 @@ const Header = {
         <a href="/admin/dashboard" data-link>${t('admin.dashboard')}</a>
         <a href="/admin/bookings" data-link>${t('header.bookings')}</a>
         <a href="/admin/properties" data-link>${t('header.properties')}</a>
-        <a href="/admin/users" data-link>${t('header.hosts')}</a>
+        <a href="/admin/users" data-link>${t('header.users')}</a>
         <div class="nav-dropdown">
           <button type="button" class="nav-bell" data-action="toggleNotifBell" aria-label="${t('header.notifications')}">
             🔔<span class="nav-bell-label">${t('header.notifications')}</span><span class="notif-badge" id="notif-badge" style="display:none;">0</span>
@@ -233,6 +234,7 @@ const Header = {
           <button type="button" class="nav-dropdown-toggle" data-action="toggleNavDropdown">${t('header.more')} ▾</button>
           <div class="nav-dropdown-menu">
             <a href="/admin/availability" data-link>${t('header.availability')}</a>
+            <a href="/admin/cases" data-link>${t('header.cases')}</a>
             <a href="/admin/commissions" data-link>${t('header.commissions')}</a>
             ${experiencesEnabled ? `
               <a href="/admin/organizers" data-link>${t('header.organizers')}</a>
@@ -433,6 +435,7 @@ const notifUrls = {
   properties: '/admin/properties',
   password_resets: '/admin/password-resets',
   overdue_commissions: '/admin/commissions',
+  cases: '/admin/cases',
   pending_experiences: '/admin/experiences',
   pending_experience_bookings: '/admin/experience-bookings',
 };

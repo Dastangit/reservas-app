@@ -2405,6 +2405,8 @@ img[src="/assets/placeholder.svg"] {
 
 .status-badge.rejected,
 .status-badge.suspended,
+.status-badge.no_show,
+.booking-status.no_show,
 .booking-status.rejected {
   background: var(--error-soft);
   color: var(--error-text);
@@ -2433,6 +2435,116 @@ img[src="/assets/placeholder.svg"] {
   margin-top: var(--space-sm);
   color: var(--warning-text);
   font-weight: 600;
+}
+
+/* Ausencias («no vino»): caso en la tarjeta de la reserva y pagina del admin */
+.case-box {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+
+.case-box.is-open {
+  padding: var(--space-md);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.case-box.is-open .case-note {
+  color: inherit;
+}
+
+.case-fold summary {
+  display: inline-block;
+  padding: var(--space-sm) 0;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.case-text {
+  display: block;
+  width: 100%;
+  margin: var(--space-xs) 0 var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.case-note,
+.case-contact {
+  margin: var(--space-xs) 0;
+  color: var(--text-light);
+  overflow-wrap: anywhere;
+}
+
+#cases-list .booking-card {
+  margin-bottom: var(--space-md);
+}
+
+.case-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-md) 0;
+}
+
+.case-people p {
+  margin: var(--space-xs) 0;
+}
+
+.case-versions {
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+
+.case-versions li {
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--border);
+}
+
+.case-versions small {
+  color: var(--text-light);
+}
+
+.case-decision fieldset {
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  border: 0;
+}
+
+.case-decision fieldset label {
+  display: block;
+  padding: var(--space-sm) 0;
+}
+
+.admin-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: var(--space-md) 0;
+}
+
+#reputation-filters {
+  margin-bottom: var(--space-lg);
+}
+
+.reputation-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.commission-inline-form .reputation-check input {
+  flex: none;
 }
 
 /* Status inline */
@@ -2951,6 +3063,18 @@ img[src="/assets/placeholder.svg"] {
 .commission-pay-form input {
   flex: 1 1 160px;
   min-width: 0;
+}
+
+.commission-inline-form input:not([type="checkbox"]),
+.commission-inline-form select,
+.commission-pay-form input {
+  min-height: 44px;
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
 }
 
 .commission-pay-hint {

@@ -42,6 +42,10 @@ const touristNote = (s) => {
   return t(s.completed_services > 0 ? 'noteMarks' : 'noteNew');
 };
 
+const marksRow = (s) => [t('marks'), s.marks_expire_at
+  ? t('marksUntil', { marks: num(s.marks), date: formatDate(s.marks_expire_at) })
+  : num(s.marks)];
+
 const touristPanel = (s) => panelHtml({
   badge: i18n.t(`bookingRequest.level.${s.level}`),
   badgeClass: `standing-${escapeHtml(s.level)}`,
@@ -49,12 +53,10 @@ const touristPanel = (s) => panelHtml({
     [t('pending'), usedOf(s.used.pending, s.limits.pending)],
     [t('accepted'), usedOf(s.used.accepted, s.limits.accepted)],
     [t('completed'), num(s.completed_services)],
-    [t('marks'), s.marks_expire_at
-      ? t('marksUntil', { marks: num(s.marks), date: formatDate(s.marks_expire_at) })
-      : num(s.marks)],
+    marksRow(s),
   ],
   note: touristNote(s),
-  rules: ['ruleCancel', 'ruleLateCancel', 'ruleNoShow', 'ruleTwoMarks', 'ruleExpire'],
+  rules: ['ruleCancel', 'ruleLateCancel', 'ruleNoShow', 'ruleAnswer', 'ruleTwoMarks', 'ruleExpire'],
 });
 
 const ownerPanel = (s, commissions) => {
@@ -73,12 +75,18 @@ const ownerPanel = (s, commissions) => {
     const total = openTotalsText(commissions.open_totals);
     rows.push([t('debt'), total ? t('debtDue', { total, date: formatDate(commissions.next_due_at) }) : t('noDebt')]);
   }
-  const suspended = Boolean(commissions?.suspended_at);
+  if (s.response) rows.push(marksRow(s));
+  const byMarks = Boolean(s.marks_suspended_at);
+  const suspended = byMarks || Boolean(commissions?.suspended_at);
   return panelHtml({
-    badge: commissions ? t(suspended ? 'hidden' : 'inOrder') : '',
+    badge: commissions || suspended ? t(suspended ? 'hidden' : 'inOrder') : '',
     badgeClass: suspended ? 'standing-limited' : 'standing-reliable',
     rows,
-    rules: [...(s.response ? ['ruleDeadline', 'ruleExpired'] : []), 'ruleTenPercent', 'ruleHidden'],
+    note: byMarks ? t('noteOwnerHidden') : '',
+    rules: [
+      ...(s.response ? ['ruleDeadline', 'ruleExpired'] : []), 'ruleTenPercent', 'ruleHidden',
+      'ownerRuleLateCancel', 'ownerRuleNoShow', 'ownerRuleAnswer', 'ownerRuleTwoMarks', 'ruleExpire',
+    ],
   });
 };
 

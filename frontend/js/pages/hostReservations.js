@@ -2,7 +2,8 @@ import api from '../api.js';
 import BookingCard from '../components/BookingCard.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
-import { bookingErrorText } from '../utils/bookingRequest.js';
+import { bookingErrorText, CLOSED_STATUSES } from '../utils/bookingRequest.js';
+import { initCaseActions } from '../components/NoShowCase.js';
 import { commissionNoticeSlot, loadCommissionNotice } from '../components/CommissionNotice.js';
 
 const HostReservationsPage = {
@@ -53,6 +54,7 @@ const HostReservationsPage = {
     // Tras cada accion se recarga la pestana abierta, tambien si fallo: el
     // estado pudo cambiar (caduco, el cliente cancelo, fechas ya aceptadas).
     const reload = () => this.loadBookings(document.querySelector('.tab-btn.active')?.dataset.tab);
+    initCaseActions(reload);
 
     window.approveBooking = async (id) => {
       if (!confirm(i18n.t('bookingRequest.acceptConfirm'))) return;
@@ -86,7 +88,7 @@ const HostReservationsPage = {
           alert(i18n.t('host.bookingCompleted'));
           reload();
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
         }
       }
     };
@@ -103,7 +105,7 @@ const HostReservationsPage = {
       let bookings = response.data?.bookings || [];
 
       if (filter === 'closed') {
-        bookings = bookings.filter(b => ['rejected', 'cancelled', 'expired'].includes(b.status));
+        bookings = bookings.filter(b => CLOSED_STATUSES.includes(b.status));
       } else if (filter !== 'all') {
         bookings = bookings.filter(b => b.status === filter);
       }
