@@ -8,4 +8,8 @@ const buildWhatsAppLink = (phone, message) => {
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 };
 
-module.exports = { buildWhatsAppLink };
+// Numero con WhatsApp de un usuario: el campo propio o el telefono si marco
+// que tiene WhatsApp.
+const whatsappNumber = (user) => user?.whatsapp_phone || (user?.phone_whatsapp ? user.phone : null) || null;
+
+module.exports = { buildWhatsAppLink, whatsappNumber };

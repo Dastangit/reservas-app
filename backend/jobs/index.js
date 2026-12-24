@@ -1,6 +1,5 @@
 const { startHoldExpiryCron } = require('./holdExpiry');
-const { startHostCommissionCron } = require('./hostCommissionCron');
-const { startOrganizerCommissionCron } = require('./organizerCommissionCron');
+const { startCommissionCron } = require('./commissionCron');
 const { startExperienceRecurrenceCron } = require('./experienceRecurrenceCron');
 const { startBookingLifecycleCron } = require('./bookingLifecycle');
 const { startApprovalReminderCron } = require('./approvalReminder');
@@ -10,8 +9,7 @@ const { startPlaceImportCron } = require('./placeImport');
 // instancias web se duplicarian. Ver worker.js y RUN_JOBS en server.js.
 const startAllJobs = () => {
   startHoldExpiryCron();
-  startHostCommissionCron();
-  startOrganizerCommissionCron();
+  startCommissionCron();
   startExperienceRecurrenceCron();
   startBookingLifecycleCron();
   startApprovalReminderCron();

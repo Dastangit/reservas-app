@@ -178,9 +178,10 @@ describe('Experiences module', () => {
     expect(ExperienceWaitlist.schema.path('position')).toBeDefined();
   });
 
-  test('should have OrganizerMonthlyCommission model with per-currency totals', () => {
-    const OrganizerMonthlyCommission = require('../models/OrganizerMonthlyCommission');
-    expect(OrganizerMonthlyCommission.schema.path('totals')).toBeDefined();
+  test('should have Commission model (one debt per service and currency)', () => {
+    const Commission = require('../models/Commission');
+    expect(Commission.schema.path('currency')).toBeDefined();
+    expect(Commission.schema.path('due_at')).toBeDefined();
   });
 
   test('should have User model with organizer role and conditional phone requirement', () => {
@@ -211,7 +212,7 @@ describe('Experiences module', () => {
     expect(typeof adminController.approveOrganizer).toBe('function');
     expect(typeof adminController.approveExperience).toBe('function');
     expect(typeof adminController.approveExperienceBooking).toBe('function');
-    expect(typeof adminController.getOrganizerCommissions).toBe('function');
+    expect(typeof require('../controllers/commissionController').getCommissions).toBe('function');
   });
 
   test('should export experiences, experienceBookings and organizer routes', () => {
@@ -237,9 +238,9 @@ describe('Experiences module', () => {
   });
 
   test('should export organizer and recurrence cron jobs', () => {
-    const { startOrganizerCommissionCron } = require('../jobs/organizerCommissionCron');
+    const { startCommissionCron } = require('../jobs/commissionCron');
     const { startExperienceRecurrenceCron } = require('../jobs/experienceRecurrenceCron');
-    expect(typeof startOrganizerCommissionCron).toBe('function');
+    expect(typeof startCommissionCron).toBe('function');
     expect(typeof startExperienceRecurrenceCron).toBe('function');
   });
 });

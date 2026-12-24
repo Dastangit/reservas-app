@@ -1,6 +1,6 @@
 // Tests de comportamiento (sin base de datos): los modelos se simulan con
 // jest.spyOn sobre sus metodos estaticos.
-jest.mock('../utils/pushNotifications', () => ({ notifyAdmins: jest.fn() }));
+jest.mock('../utils/pushNotifications', () => ({ notifyAdmins: jest.fn(), notifyUser: jest.fn() }));
 
 const Booking = require('../models/Booking');
 const Experience = require('../models/Experience');
@@ -357,5 +357,26 @@ describe('destino con errores de escritura', () => {
 
   test('pais mal escrito despues de la coma', () => {
     expect(resolveDestination({ q: 'Habana, Kuva' })).toMatchObject({ country: 'CU', city: 'Habana' });
+  });
+});
+
+describe('10 % por servicio (utils/commissions)', () => {
+  const { commissionAmount, experienceTotalsByCurrency, dueDate } = require('../utils/commissions');
+
+  test('redondea a 2 decimales sin convertir monedas', () => {
+    expect(commissionAmount(123.45)).toBe(12.35);
+    expect(commissionAmount(3000)).toBe(300);
+    expect(commissionAmount(0.04)).toBe(0);
+  });
+
+  test('suma los tramos de un evento por moneda e ignora importes vacios', () => {
+    const totals = experienceTotalsByCurrency([
+      { currency: 'usd', amount: 20 }, { currency: 'USD', amount: 15.5 }, { currency: 'CUP', amount: 500 }, { currency: 'EUR', amount: 0 },
+    ]);
+    expect(Object.fromEntries(totals)).toEqual({ USD: 35.5, CUP: 500 });
+  });
+
+  test('vence 7 dias despues de nacer la deuda', () => {
+    expect(dueDate('2026-12-01T10:00:00Z').toISOString()).toBe('2026-12-08T10:00:00.000Z');
   });
 });

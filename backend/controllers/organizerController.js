@@ -155,8 +155,7 @@ exports.getOrganizerExperienceBookings = async (req, res, next) => {
   }
 };
 
-// Marca la reserva como completada -- la hace elegible para la comisión
-// mensual del organizador (ver jobs/organizerCommissionCron.js).
+// Marca la reserva como completada: genera la deuda del 10 % (jobs/commissionCron.js).
 exports.completeExperienceBooking = async (req, res, next) => {
   try {
     const booking = await ExperienceBooking.findOne({

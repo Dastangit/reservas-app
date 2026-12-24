@@ -55,7 +55,11 @@ exports.createBooking = async (req, res, next) => {
       return res.status(404).json({ success: false, error: 'Property not found' });
     }
 
-    const host = await User.findOne({ _id: property.host_id, status: 'active', host_status: 'approved' }).select('_id');
+    // debt_suspended_at: con un 10 % vencido no recibe reservas nuevas (sus
+    // anuncios ya estan ocultos; esto cubre el que se publique mientras tanto).
+    const host = await User.findOne({
+      _id: property.host_id, status: 'active', host_status: 'approved', debt_suspended_at: null,
+    }).select('_id');
     if (!host) {
       return res.status(400).json({ success: false, error: 'This property is not accepting bookings right now' });
     }
@@ -123,6 +127,7 @@ exports.createBooking = async (req, res, next) => {
         num_nights,
         num_guests: Number(num_guests),
         total_amount,
+        currency: (property.currency || 'USD').toUpperCase(),
         payment_option,
         tourist_data: pickTouristData(tourist_data),
         offer_snapshot: { services: offer.services, amenities: offer.amenities },

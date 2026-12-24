@@ -13,7 +13,7 @@ const SCAN_LIMIT = 500;
 // portada un lugar al que la plataforma no pueda llevarlo.
 const activeFilter = (type) => (type === 'Property'
   ? { status: 'active', suspended: { $ne: true } }
-  : { status: 'active', date: { $gte: new Date() } });
+  : { status: 'active', suspended: { $ne: true }, date: { $gte: new Date() } });
 
 const cleanCity = (city) => String(city || '').trim();
 const cityKey = (country, city) => `${country || ''}|${city}`;

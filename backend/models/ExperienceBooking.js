@@ -92,6 +92,9 @@ const experienceBookingSchema = new mongoose.Schema({
   // de por medio). Si se vence sin aprobacion, se libera el cupo
   // automaticamente via holdExpiry.js. = created_at + 24h.
   hold_expires_at: Date,
+  // Cuando jobs/commissionCron.js creo (o descarto) la deuda del 10 % de esta
+  // reserva completada. Evita crearla dos veces.
+  commission_at: Date,
   status: {
     type: String,
     enum: ['pending_approval', 'approved', 'rejected', 'expired', 'completed', 'cancelled'],
@@ -114,6 +117,7 @@ const experienceBookingSchema = new mongoose.Schema({
 });
 
 experienceBookingSchema.index({ tenant_id: 1, status: 1 });
+experienceBookingSchema.index({ status: 1, commission_at: 1 });
 experienceBookingSchema.index({ experience_id: 1 });
 experienceBookingSchema.index({ organizer_id: 1 });
 experienceBookingSchema.index({ status: 1, hold_expires_at: 1 });

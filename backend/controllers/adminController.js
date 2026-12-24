@@ -5,10 +5,9 @@ const Feedback = require('../models/Feedback');
 const User = require('../models/User');
 const Payment = require('../models/Payment');
 const OrphanedPayment = require('../models/OrphanedPayment');
-const HostMonthlyCommission = require('../models/HostMonthlyCommission');
+const Commission = require('../models/Commission');
 const Experience = require('../models/Experience');
 const ExperienceBooking = require('../models/ExperienceBooking');
-const OrganizerMonthlyCommission = require('../models/OrganizerMonthlyCommission');
 const Tenant = require('../models/Tenant');
 const { promoteNextWaitlistEntry } = require('../utils/experienceWaitlist');
 const { normalizeServices, hasCompleteServices } = require('../utils/propertyServices');
@@ -100,7 +99,7 @@ exports.approveProperty = async (req, res, next) => {
     const property = await Property.findOne({
       _id: req.params.id,
       tenant_id: req.tenantId,
-    }).populate('host_id', 'name email');
+    }).populate('host_id', 'name email debt_suspended_at');
 
     if (!property) {
       return res.status(404).json({ success: false, error: 'Property not found' });
@@ -129,6 +128,10 @@ exports.approveProperty = async (req, res, next) => {
     }
 
     property.status = 'active';
+    // Con un 10 % vencido el anuncio se aprueba pero sigue oculto hasta que pague.
+    if (property.host_id?.debt_suspended_at && !property.suspended) {
+      Object.assign(property, { suspended: true, suspension_reason: 'unpaid_commission', suspended_at: new Date() });
+    }
     property.approval_date = new Date();
     property.changes_pending_review = false;
     await property.save();
@@ -945,107 +948,6 @@ exports.getAuditLog = async (req, res, next) => {
   }
 };
 
-// Lista las comisiones mensuales de hosts (Opción B) -- filtra opcionalmente
-// por status para ver, por ejemplo, solo las vencidas ("overdue").
-exports.getHostCommissions = async (req, res, next) => {
-  try {
-    const { status } = req.query;
-    const filter = { tenant_id: req.tenantId };
-    if (status) filter.status = status;
-
-    const commissions = await HostMonthlyCommission.find(filter)
-      .populate('host_id', 'name email phone')
-      .sort({ year: -1, month: -1 });
-
-    res.json({ success: true, data: { commissions } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.markHostCommissionPaid = async (req, res, next) => {
-  try {
-    const commission = await HostMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-
-    commission.status = 'paid';
-    commission.paid_at = new Date();
-    commission.paid_method = req.body.method || 'manual';
-    commission.notes = req.body.notes;
-    await commission.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'mark_host_commission_paid',
-      target_type: 'HostMonthlyCommission',
-      target_id: commission._id,
-      metadata: { amount: commission.commission_amount, method: req.body.method },
-    });
-
-    res.json({ success: true, data: { commission_id: commission._id, status: 'paid' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.markHostCommissionWaived = async (req, res, next) => {
-  try {
-    const commission = await HostMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-
-    commission.status = 'waived';
-    commission.notes = req.body.reason || 'Waived by admin';
-    await commission.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'waive_host_commission',
-      target_type: 'HostMonthlyCommission',
-      target_id: commission._id,
-      metadata: { amount: commission.commission_amount, reason: req.body.reason },
-    });
-
-    res.json({ success: true, data: { commission_id: commission._id, status: 'waived' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Link wa.me pre-llenado para recordarle al host que debe su comisión
-// mensual. El admin lo abre manualmente -- mismo patrón que los demás wa.me.
-exports.getHostCommissionWhatsAppLink = async (req, res, next) => {
-  try {
-    const commission = await HostMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId })
-      .populate('host_id', 'name phone');
-
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-    if (!commission.host_id?.phone) {
-      return res.status(400).json({ success: false, error: 'Host has no phone number on file' });
-    }
-
-    const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    const monthLabel = `${monthNames[commission.month - 1]} ${commission.year}`;
-
-    const message = `Hola ${commission.host_id.name}, tienes una comisión pendiente de $${commission.commission_amount} USD `
-      + `correspondiente a las reservas de ${monthLabel} pagadas en efectivo (10% sobre $${commission.total_amount} USD). `
-      + `Por favor coordina el pago cuando puedas. ¡Gracias!`;
-
-    const url = buildWhatsAppLink(commission.host_id.phone, message);
-
-    res.json({ success: true, data: { url } });
-  } catch (error) {
-    next(error);
-  }
-};
-
 // Lista los usuarios con una solicitud de reset de contraseña pendiente
 // (token válido, no expirado, sin usar todavía). El admin entrega el link
 // manualmente -- no hay envío automático de email.
@@ -1324,13 +1226,16 @@ exports.approveExperience = async (req, res, next) => {
     const experience = await Experience.findOne({
       _id: req.params.id,
       tenant_id: req.tenantId,
-    }).populate('organizer_id', 'name email');
+    }).populate('organizer_id', 'name email debt_suspended_at');
 
     if (!experience) {
       return res.status(404).json({ success: false, error: 'Experience not found' });
     }
 
     experience.status = 'active';
+    if (experience.organizer_id?.debt_suspended_at && !experience.suspended) {
+      Object.assign(experience, { suspended: true, suspension_reason: 'unpaid_commission', suspended_at: new Date() });
+    }
     await experience.save();
 
     res.json({ success: true, data: { experience_id: experience._id, status: 'active' } });
@@ -1596,114 +1501,6 @@ exports.getExperienceBookingTouristContactLinks = async (req, res, next) => {
   }
 };
 
-// ===== COMISIONES MENSUALES DE ORGANIZADORES =====
-// Mismo patrón que las comisiones de hosts, pero con desglose por moneda
-// (totals[]) en vez de un total_amount único -- ver plan del módulo,
-// sección 3.4.
-
-exports.getOrganizerCommissions = async (req, res, next) => {
-  try {
-    const { status } = req.query;
-    const filter = { tenant_id: req.tenantId };
-    if (status) filter.status = status;
-
-    const commissions = await OrganizerMonthlyCommission.find(filter)
-      .populate('organizer_id', 'name email phone')
-      .sort({ year: -1, month: -1 });
-
-    res.json({ success: true, data: { commissions } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.markOrganizerCommissionPaid = async (req, res, next) => {
-  try {
-    const commission = await OrganizerMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-
-    commission.status = 'paid';
-    commission.paid_at = new Date();
-    commission.paid_method = req.body.method || 'manual';
-    commission.notes = req.body.notes;
-    await commission.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'mark_organizer_commission_paid',
-      target_type: 'OrganizerMonthlyCommission',
-      target_id: commission._id,
-      metadata: { totals: commission.totals, method: req.body.method },
-    });
-
-    res.json({ success: true, data: { commission_id: commission._id, status: 'paid' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.markOrganizerCommissionWaived = async (req, res, next) => {
-  try {
-    const commission = await OrganizerMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-
-    commission.status = 'waived';
-    commission.notes = req.body.reason || 'Waived by admin';
-    await commission.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'waive_organizer_commission',
-      target_type: 'OrganizerMonthlyCommission',
-      target_id: commission._id,
-      metadata: { totals: commission.totals, reason: req.body.reason },
-    });
-
-    res.json({ success: true, data: { commission_id: commission._id, status: 'waived' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Link wa.me pre-llenado -- lista cada moneda por separado, ej:
-// "debes 1500 CUP + 25 USD", ya que no se convierten entre sí.
-exports.getOrganizerCommissionWhatsAppLink = async (req, res, next) => {
-  try {
-    const commission = await OrganizerMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId })
-      .populate('organizer_id', 'name phone');
-
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-    if (!commission.organizer_id?.phone) {
-      return res.status(400).json({ success: false, error: 'Organizer has no phone number on file' });
-    }
-
-    const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    const monthLabel = `${monthNames[commission.month - 1]} ${commission.year}`;
-
-    const amountsLine = commission.totals
-      .map((t) => `${t.commission_amount} ${t.currency}`)
-      .join(' + ');
-
-    const message = `Hola ${commission.organizer_id.name}, tienes una comisión pendiente de ${amountsLine} `
-      + `correspondiente a las excursiones de ${monthLabel} (10% sobre lo cobrado a los clientes). `
-      + `Por favor coordina el pago cuando puedas. ¡Gracias!`;
-
-    const url = buildWhatsAppLink(commission.organizer_id.phone, message);
-
-    res.json({ success: true, data: { url } });
-  } catch (error) {
-    next(error);
-  }
-};
-
 // Conteo de pendientes por categoría -- alimenta la campanita del panel
 // admin. Un solo endpoint liviano en vez de 5 llamadas separadas.
 exports.getPendingCounts = async (req, res, next) => {
@@ -1712,7 +1509,7 @@ exports.getPendingCounts = async (req, res, next) => {
 
     const [
       bookings, properties, password_resets, orphaned_payments, overdue_commissions,
-      pending_experiences, pending_experience_bookings, overdue_organizer_commissions,
+      pending_experiences, pending_experience_bookings,
       manual_payments_pending,
     ] = await Promise.all([
       Booking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
@@ -1723,10 +1520,9 @@ exports.getPendingCounts = async (req, res, next) => {
         password_reset_expires: { $gt: new Date() },
       }),
       orphanTenantFilter(tenantId).then((filter) => OrphanedPayment.countDocuments({ ...filter, reviewed: false })),
-      HostMonthlyCommission.countDocuments({ tenant_id: tenantId, status: 'overdue' }),
+      Commission.countDocuments({ tenant_id: tenantId, status: 'open', due_at: { $lte: new Date() } }),
       Experience.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       ExperienceBooking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
-      OrganizerMonthlyCommission.countDocuments({ tenant_id: tenantId, status: 'overdue' }),
       Booking.countDocuments({
         tenant_id: tenantId,
         status: 'pending_payment',
@@ -1742,7 +1538,6 @@ exports.getPendingCounts = async (req, res, next) => {
       overdue_commissions,
       pending_experiences,
       pending_experience_bookings,
-      overdue_organizer_commissions,
       manual_payments_pending,
     };
     counts.total = Object.values(counts).reduce((sum, n) => sum + n, 0);

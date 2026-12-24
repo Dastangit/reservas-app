@@ -81,6 +81,7 @@ app.use('/api/search', apiLimiter, require('./routes/search'));
 app.use('/api/payments', apiLimiter, require('./routes/payments'));
 app.use('/api/uploads', apiLimiter, require('./routes/uploads'));
 app.use('/api/push', apiLimiter, require('./routes/push'));
+app.use('/api/commissions', apiLimiter, require('./routes/commissions'));
 app.use('/api/experiences', apiLimiter, require('./routes/experiences'));
 app.use('/api/experience-bookings', apiLimiter, require('./routes/experienceBookings'));
 app.use('/api/organizer', apiLimiter, require('./routes/organizer'));

@@ -8,16 +8,17 @@ const {
   adminBlockDates, adminUnblockDates, adminGetAvailabilityCalendar,
   getBookingWhatsAppLink, getBookingTouristContactLinks,
   getOrphanedPayments, reviewOrphanedPayment, confirmManualPayment,
-  getHostCommissions, markHostCommissionPaid, markHostCommissionWaived, getHostCommissionWhatsAppLink,
   getAuditLog,
   getPasswordResetRequests, getPasswordResetDeliveryLinks,
   getOrganizers, approveOrganizer, rejectOrganizer, suspendOrganizer, reactivateOrganizer, deleteOrganizer,
   getPendingExperiences, approveExperience, rejectExperience,
   getAllExperienceBookings, approveExperienceBooking, rejectExperienceBooking,
   getExperienceBookingOrganizerWhatsAppLink, getExperienceBookingTouristContactLinks,
-  getOrganizerCommissions, markOrganizerCommissionPaid, markOrganizerCommissionWaived, getOrganizerCommissionWhatsAppLink,
   getPendingCounts,
 } = require('../controllers/adminController');
+const {
+  getCommissions, registerPayment, waiveCommission, adjustCommission, getOwnerWhatsAppLink,
+} = require('../controllers/commissionController');
 const {
   getPlaces, createPlace, updatePlace, deletePlace, reimportArea,
 } = require('../controllers/placeController');
@@ -59,10 +60,12 @@ router.get('/bookings/:id/tourist-contact-links', getBookingTouristContactLinks)
 router.post('/bookings/:id/confirm-manual-payment', confirmManualPayment);
 router.get('/orphaned-payments', getOrphanedPayments);
 router.post('/orphaned-payments/:id/review', reviewOrphanedPayment);
-router.get('/host-commissions', getHostCommissions);
-router.post('/host-commissions/:id/paid', markHostCommissionPaid);
-router.post('/host-commissions/:id/waive', markHostCommissionWaived);
-router.get('/host-commissions/:id/whatsapp-link', getHostCommissionWhatsAppLink);
+// El 10 % por servicio (deudas de anfitriones y organizadores)
+router.get('/commissions', getCommissions);
+router.post('/commissions/pay', registerPayment);
+router.post('/commissions/:id/waive', [param('id').isMongoId()], validate, waiveCommission);
+router.post('/commissions/:id/adjust', [param('id').isMongoId()], validate, adjustCommission);
+router.get('/commissions/owner/:ownerId/whatsapp-link', getOwnerWhatsAppLink);
 router.get('/audit-log', getAuditLog);
 router.get('/password-resets', getPasswordResetRequests);
 router.get('/password-resets/:id/delivery-links', getPasswordResetDeliveryLinks);
@@ -88,10 +91,6 @@ router.get('/experience-bookings/:id/organizer-whatsapp-link', getExperienceBook
 router.get('/experience-bookings/:id/tourist-contact-links', getExperienceBookingTouristContactLinks);
 
 // Comisiones mensuales de organizadores
-router.get('/organizer-commissions', getOrganizerCommissions);
-router.post('/organizer-commissions/:id/paid', markOrganizerCommissionPaid);
-router.post('/organizer-commissions/:id/waive', markOrganizerCommissionWaived);
-router.get('/organizer-commissions/:id/whatsapp-link', getOrganizerCommissionWhatsAppLink);
 
 // Lugares de interes de los mapas (importados de OpenStreetMap o anadidos a mano)
 router.get('/places', getPlaces);

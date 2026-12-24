@@ -61,6 +61,12 @@ const bookingSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  // Moneda del precio del alojamiento al reservar (base del 10 %).
+  currency: {
+    type: String,
+    uppercase: true,
+    trim: true,
+  },
   payment_option: {
     type: String,
     enum: ['full_payment', 'daily_payment'],
@@ -113,6 +119,9 @@ const bookingSchema = new mongoose.Schema({
   payment_reported_at: Date,
   // Ultimo aviso al admin de que la reserva lleva >24 h sin aprobar (jobs/approvalReminder.js).
   approval_reminder_sent_at: Date,
+  // Cuando jobs/commissionCron.js creo (o descarto) la deuda del 10 % de esta
+  // reserva completada. Evita crearla dos veces.
+  commission_at: Date,
   invoice_id: {
     type: String,
   },
@@ -154,5 +163,6 @@ bookingSchema.index({ host_id: 1 });
 bookingSchema.index({ property_id: 1, check_in: 1, check_out: 1 });
 bookingSchema.index({ status: 1, hold_expires_at: 1 });
 bookingSchema.index({ status: 1, check_out: 1 });
+bookingSchema.index({ status: 1, commission_at: 1 });
 
 module.exports = mongoose.model('Booking', bookingSchema);

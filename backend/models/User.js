@@ -28,6 +28,10 @@ const userSchema = new mongoose.Schema({
     default: false,
   },
   whatsapp_phone: String,
+  // Suspendido por un 10 % vencido (utils/commissions.js): sus anuncios estan
+  // ocultos y no recibe reservas nuevas. No toca `status`: sigue entrando,
+  // ve sus reservas y sus deudas. null = al dia.
+  debt_suspended_at: { type: Date, default: null },
   name: {
     type: String,
     required: [true, 'Name is required'],

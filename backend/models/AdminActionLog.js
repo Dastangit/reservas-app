@@ -18,7 +18,7 @@ const adminActionLogSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  target_type: String, // 'Booking', 'Property', 'User', 'HostMonthlyCommission', etc.
+  target_type: String, // 'Booking', 'Property', 'User', 'Commission', etc.
   target_id: mongoose.Schema.Types.ObjectId,
   metadata: mongoose.Schema.Types.Mixed,
   ip_address: String,

@@ -104,6 +104,11 @@ const experienceSchema = new mongoose.Schema({
   },
   rejection_reason: String,
   admin_notes: String,
+  // Oculta de la busqueda sin cambiar `status` (hoy solo por un 10 % vencido
+  // del organizador, suspension_reason 'unpaid_commission').
+  suspended: { type: Boolean, default: false },
+  suspension_reason: String,
+  suspended_at: Date,
 }, {
   timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
 });

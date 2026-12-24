@@ -20,7 +20,7 @@ function experiencePlaceFilter({ country, city, conflict }) {
 const MAX_PENDING_EXPERIENCE_BOOKINGS = 3;
 const MAX_SPOTS_PER_BOOKING = 20;
 
-const INTERNAL_FIELDS = ['admin_notes', 'rejection_reason'];
+const INTERNAL_FIELDS = ['admin_notes', 'rejection_reason', 'suspended', 'suspension_reason', 'suspended_at'];
 
 const toSpots = (value) => {
   const n = Number(value);
@@ -78,6 +78,7 @@ exports.getExperiences = async (req, res, next) => {
     const query = {
       tenant_id: req.tenantId,
       status: 'active',
+      suspended: { $ne: true },
       date: { $gte: new Date() }, // solo excursiones futuras
     };
 
@@ -141,7 +142,7 @@ exports.getExperienceById = async (req, res, next) => {
     const privileged = Boolean(req.user) && (req.user.role === 'admin'
       || String(req.user._id) === String(experience.organizer_id?._id || experience.organizer_id));
     // Pendientes/rechazadas/canceladas solo las ve su organizador o el admin.
-    if (!['active', 'full', 'completed'].includes(experience.status) && !privileged) {
+    if ((!['active', 'full', 'completed'].includes(experience.status) || experience.suspended) && !privileged) {
       return res.status(404).json({ success: false, error: 'Experience not found' });
     }
 
@@ -172,6 +173,7 @@ exports.createExperienceBooking = async (req, res, next) => {
       _id: req.params.id,
       tenant_id: req.tenantId,
       status: 'active',
+      suspended: { $ne: true },
       date: { $gt: new Date() },
     });
 
