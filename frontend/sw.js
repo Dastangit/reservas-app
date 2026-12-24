@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elysio-v6';
+const CACHE_NAME = 'elysio-v7';
 const STATIC_ASSETS = [
   '/',
   '/app.html',
@@ -86,11 +86,19 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title || 'Elysio Experiences', {
-      body: payload.body || '',
-      icon: '/assets/icons/icon-192.png',
-      badge: '/assets/icons/icon-192.png',
-      data: { url: payload.url || '/admin/dashboard' },
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      // Con esa conversacion a la vista, el mensaje ya aparece en ella.
+      const looking = payload.tag && clientList.some((client) => client.focused
+        && new URL(client.url).pathname === payload.url);
+      if (looking) return undefined;
+      return self.registration.showNotification(payload.title || 'Elysio Experiences', {
+        body: payload.body || '',
+        icon: '/assets/icons/icon-192.png',
+        badge: '/assets/icons/icon-192.png',
+        data: { url: payload.url || '/admin/dashboard' },
+        // Mismo tag: el aviso nuevo sustituye al anterior, pero vuelve a sonar.
+        ...(payload.tag && { tag: payload.tag, renotify: true }),
+      });
     })
   );
 });

@@ -138,7 +138,49 @@ const emailChangeLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Chat: consultas periodicas y envios, por cuenta (van detras de protect). El
+// de IP, holgado, solo frena a quien insiste sin sesion.
+const chatIpLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 1000,
+  keyGenerator: ipKey,
+  message: { success: false, error: 'Too many requests, please try again later' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const chatLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  keyGenerator: (req) => `user:${req.user._id}`,
+  message: { success: false, error: 'Too many requests, please try again later' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const chatSendLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  keyGenerator: (req) => `user:${req.user._id}`,
+  message: { success: false, error: 'You are sending messages too fast, wait a minute', code: 'chat_too_fast' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const reportLimiter = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000,
+  max: 10,
+  keyGenerator: (req) => `user:${req.user._id}`,
+  message: { success: false, error: 'Too many reports today, please try again tomorrow', code: 'report_limit' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
+  chatIpLimiter,
+  chatLimiter,
+  chatSendLimiter,
+  reportLimiter,
   emailChangeLimiter,
   emailVerificationLimiter,
   loginLimiter,

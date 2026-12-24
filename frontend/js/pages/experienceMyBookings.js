@@ -4,6 +4,8 @@ import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import { statusLabel } from '../utils/statusLabel.js';
+import { reportHtml } from '../components/ReportBox.js';
+import { bookingChatButton } from '../utils/chat.js';
 import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/NoShowCase.js';
 import {
   bookingErrorText, canCancelEvent, deadlineHtml, isLateEventCancel, rejectionReasonText,
@@ -109,7 +111,9 @@ const ExperienceMyBookingsPage = {
             <div class="booking-card-actions">
               <button class="btn btn-danger btn-sm" data-action="cancelExperienceBooking" data-arg="${b._id}" data-arg2="${isLateEventCancel(b) ? '1' : '0'}">${i18n.t('common.cancel')}</button>
             </div>` : ''}
+          <div class="booking-card-actions">${bookingChatButton('event', b, 'client')}</div>
           ${caseHtml('event', b, 'client')}
+          ${reportHtml({ service: 'event', booking: b._id })}
         </div>
       `).join('');
     } catch (error) {

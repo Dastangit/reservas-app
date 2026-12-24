@@ -10,6 +10,7 @@ import { isPoint, showAreaMap } from '../utils/map.js';
 import { nearPlacesButtonHtml, nearPlacesListHtml, bindNearPlaces } from '../utils/nearPlaces.js';
 import { paymentSplitHtml } from '../utils/paymentSplit.js';
 import { galleryImgAttrs, galleryAlt } from '../utils/images.js';
+import { listingChatButton } from '../utils/chat.js';
 import { bookBarHtml, initBookBar } from '../utils/bookBar.js';
 
 const PropertyDetailPage = {
@@ -179,6 +180,7 @@ const PropertyDetailPage = {
                   </button>
                 </form>
                 
+                ${p.status === 'active' ? listingChatButton('stay', p._id) : ''}
                 <a class="booking-help" href="mailto:${escapeHtml(window.APP_CONFIG?.admin_email || 'elysio.support@gmail.com')}">${t('property.questionsContact')}</a>
                 ${p.host_id?.name ? `
                 <div class="booking-host">

@@ -7,7 +7,7 @@ const TermsPage = {
   },
 
   render() {
-    const lastUpdated = 'November 9, 2026';
+    const lastUpdated = 'December 24, 2026';
     return `
       <div class="legal-page">
         <div class="container">
@@ -55,6 +55,7 @@ const TermsPage = {
               <li>${i18n.t('pages.terms.s5Approval')}</li>
               <li>${i18n.t('pages.terms.s5Approved')}</li>
               <li>${i18n.t('pages.terms.s5Rejected')}</li>
+              <li>${i18n.t('pages.terms.s5Chat')}</li>
             </ul>
           </section>
 

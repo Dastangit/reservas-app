@@ -684,7 +684,8 @@
       "s6CommissionPay": "The payment is agreed with the Elysio team outside the Platform; only the team records it",
       "s6CommissionOverdue": "While a commission is overdue, your listings are hidden and you do not receive new bookings; they are shown again once the payment is recorded. Confirmed bookings are not affected",
       "s7NoShow": "If one side does not show up, the other can report it from the start of the service until 24 hours after it ends. The side reported has 72 hours to reply: if they accept it or do not reply, it counts as one mark and the booking is closed as a no-show, with no commission or reviews; if they did not reply, they can appeal for 14 days. If the versions do not match, our team decides",
-      "s7Owner": "If the host or organizer cancels an accepted booking less than 24 hours before the start, they get half a mark. With 2 marks, their listings are hidden until we review their account; confirmed bookings are not affected"
+      "s7Owner": "If the host or organizer cancels an accepted booking less than 24 hours before the start, they get half a mark. With 2 marks, their listings are hidden until we review their account; confirmed bookings are not affected",
+      "s5Chat": "You can write to the host or organizer through the Platform's chat before booking and up to 14 days after the service. Contact details stay hidden until the booking is confirmed, and our team can read conversations to review complaints and reports"
     },
     "privacy": {
       "title": "Privacy Policy",
@@ -746,7 +747,9 @@
       "s10Content": "We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated revision date. Continued use of the platform after changes constitutes acceptance of the new policy.",
       "s11Title": "11. Contact",
       "s11Content": "For privacy-related inquiries, contact us at:",
-      "s11Email": "Email: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a> or WhatsApp <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>"
+      "s11Email": "Email: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a> or WhatsApp <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>",
+      "s2Chat": "The messages you send through the platform's chat",
+      "s5Chat": "Our team can read chat messages to review complaints, reports and possible fraud; each time is logged"
     },
     "faq": {
       "title": "Frequently Asked Questions",
@@ -1163,7 +1166,8 @@
       "remove_fault": "Removed a fault",
       "lift_tourist_limit": "Lifted a guest’s limit",
       "reopen_owner_listings": "Reopened an owner’s listings",
-      "update_user_contact": "Fixed an account's contact details"
+      "update_user_contact": "Fixed an account's contact details",
+      "read_chat": "Read a chat"
     },
     "tabExperienceBookings": "Experience bookings"
   },
@@ -1814,5 +1818,70 @@
     "saved": "Contact fixed. Let them know: they now log in with these details.",
     "more": "There are more accounts. Search by name, email or phone.",
     "empty": "No accounts match that search."
+  },
+  "chat": {
+    "title": "Messages",
+    "navUnread": "Messages: {n} unread",
+    "unread": "Unread",
+    "you": "You",
+    "team": "Elysio team",
+    "deletedAccount": "Deleted account",
+    "write": "Message",
+    "writeHost": "Message the host",
+    "writeOrganizer": "Message the organizer",
+    "writeClient": "Message the guest",
+    "writeTeam": "Message the Elysio team",
+    "listingHint": "Ask anything you need before booking.",
+    "empty": "You have no messages yet.",
+    "emptyClient": "You have no messages yet. You can write to the owner from any stay or experience page.",
+    "loadMore": "Show more",
+    "adminHint": "Chats between guests and owners are read-only. Each time you open one, it is recorded in the activity log.",
+    "tabMine": "With owners",
+    "tabService": "Guests and owners",
+    "pushPitch": "Turn on notifications to know when someone writes to you.",
+    "conversation": "Conversation",
+    "seeConversation": "See the conversation",
+    "older": "Show earlier messages",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "sending": "Sending…",
+    "notSent": "Not sent.",
+    "retry": "Try again",
+    "about": "About",
+    "noticeRead": "The Elysio team can read this chat to review complaints.",
+    "noticeContacts": "Phone numbers, emails and links stay hidden until the booking is confirmed.",
+    "noticeAdmin": "Read-only. You see the messages exactly as written, including contact details.",
+    "masked": "Contact hidden until the booking is confirmed",
+    "closed": "This conversation is closed and can only be read.",
+    "closedAskAgain": "Ask again from the listing",
+    "errors": {
+      "chat_closed": "This conversation is closed: you can no longer write in it.",
+      "chat_daily_limit": "You have started many new conversations today. Try again tomorrow.",
+      "chat_too_fast": "You are going too fast. Wait a minute.",
+      "email_unverified": "Confirm your email before writing.",
+      "report_limit": "You have sent many reports today. Try again tomorrow.",
+      "generic": "It could not be sent. Check your connection and try again.",
+      "load": "The messages could not be loaded. Check your connection.",
+      "notFound": "We could not find this conversation, or it is no longer available."
+    }
+  },
+  "report": {
+    "title": "Report to the admin",
+    "hint": "This is private: the other person will not know.",
+    "reasonLabel": "What happened?",
+    "messageLabel": "Tell us more (optional, except for “Something else”)",
+    "messageRequired": "Tell us what happened.",
+    "send": "Send report",
+    "sent": "Report sent. We will review it.",
+    "reasons": {
+      "off_platform": "They suggested booking outside the platform",
+      "advance_payment": "They asked for payment in advance",
+      "offensive": "They were rude or offensive",
+      "scam": "It looks like a scam",
+      "other": "Something else"
+    },
+    "adminTab": "Reports",
+    "adminLabel": "Report",
+    "seeChat": "See the conversation"
   }
 }

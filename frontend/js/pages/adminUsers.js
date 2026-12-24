@@ -190,6 +190,7 @@ const AdminUsersPage = {
             ${h.status === 'suspended' ? `
               <button data-action="reactivateHost" data-arg="${h._id}" class="btn btn-success btn-sm">${i18n.t('admin.reactivateBtn')}</button>
             ` : ''}
+            <a href="/messages/new?owner=${h._id}" data-link class="btn btn-outline btn-sm">${i18n.t('chat.write')}</a>
             <button data-action="deleteHost" data-arg="${h._id}" class="btn btn-danger btn-sm">${i18n.t('admin.deleteBtn')}</button>
           </div>
         </div>

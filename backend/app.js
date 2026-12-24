@@ -8,7 +8,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const mongoSanitize = require('express-mongo-sanitize');
 const env = require('./config/env');
-const { apiLimiter } = require('./middleware/rateLimiter');
+const { apiLimiter, chatIpLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
 
@@ -84,6 +84,7 @@ app.use('/api/commissions', apiLimiter, require('./routes/commissions'));
 app.use('/api/experiences', apiLimiter, require('./routes/experiences'));
 app.use('/api/experience-bookings', apiLimiter, require('./routes/experienceBookings'));
 app.use('/api/organizer', apiLimiter, require('./routes/organizer'));
+app.use('/api/chats', chatIpLimiter, require('./routes/chats'));
 app.use('/api/geo', apiLimiter, require('./routes/geo'));
 app.use('/api/places', apiLimiter, require('./routes/places'));
 

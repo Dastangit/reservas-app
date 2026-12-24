@@ -7,6 +7,8 @@ import { statusLabel } from '../utils/statusLabel.js';
 import {
   bookingErrorText, canCancelBooking, deadlineHtml, hasOpenCase, isLateCancel, rejectionReasonText,
 } from '../utils/bookingRequest.js';
+import { reportHtml } from '../components/ReportBox.js';
+import { bookingChatButton } from '../utils/chat.js';
 import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/NoShowCase.js';
 import {
   servicesDetailHtml, offerChangedNoticeHtml, canComplain, complaintUrl,
@@ -50,6 +52,7 @@ const BookingSummaryPage = {
               ${booking.status === 'rejected' && booking.rejection_reason ? `<p><strong>${t('confirmation.reason')}</strong> ${escapeHtml(rejectionReasonText(booking.rejection_reason))}</p>` : ''}
               ${side ? cancelledByOwnerHtml(booking, side) : ''}
               ${side ? caseHtml('stay', booking, side, { late: side === 'owner' && isLateCancel(booking) }) : ''}
+              ${side ? `<div class="booking-card-actions">${bookingChatButton('stay', booking, side)}</div>${reportHtml({ service: 'stay', booking: booking._id })}` : ''}
               ${offerChangedNoticeHtml(booking)}
 
               <div class="booking-body">

@@ -23,6 +23,7 @@ const AdminFeedbackPage = {
             <button class="tab-btn" data-tab="new">${t('property.new')}</button>
             <button class="tab-btn" data-tab="responded">${t('admin.respondedTab')}</button>
             <button class="tab-btn" data-tab="complaint">${t('admin.complaintsTab')}</button>
+            <button class="tab-btn" data-tab="report">${t('report.adminTab')}</button>
           </div>
           
           <div id="feedback-list">
@@ -77,13 +78,25 @@ const AdminFeedbackPage = {
       </div>`;
   },
 
+  // De donde viene el reporte: la conversacion o la reserva.
+  reportHtml(f) {
+    const event = f.experience_booking_id;
+    const from = f.user_id?.role ? ` · ${escapeHtml(i18n.t(`drawer.role.${f.user_id.role}`))}` : '';
+    return `
+      <p><strong>${escapeHtml(i18n.t(`report.reasons.${f.report_reason}`))}</strong>${from}</p>
+      ${f.chat_id ? `<p><a href="/messages/${f.chat_id}" data-link>${i18n.t('report.seeChat')}</a></p>` : ''}
+      ${f.booking_id ? this.complaintBookingHtml(f.booking_id) : ''}
+      ${event ? `<p><strong>${escapeHtml(event.experience_id?.title || i18n.t('experience.fallbackTitle'))}</strong>
+        · ${formatDate(event.experience_id?.date)} · ${escapeHtml(i18n.t(`bookingCard.status.${event.status}`))}</p>` : ''}`;
+  },
+
   async loadFeedback(status) {
     const list = document.getElementById('feedback-list');
     list.innerHTML = `<p class="loading">${i18n.t('common.loading')}</p>`;
 
     try {
-      // La pestaña "Reclamos" filtra por categoria; las demas, por estado.
-      const url = status === 'complaint' ? '/feedback?category=complaint'
+      // «Reclamos» y «Reportes» filtran por categoria; las demas, por estado.
+      const url = ['complaint', 'report'].includes(status) ? `/feedback?category=${status}`
         : status ? `/feedback?status=${status}` : '/feedback';
       const response = await api.get(url);
       const feedback = response.data?.feedback || [];
@@ -96,9 +109,10 @@ const AdminFeedbackPage = {
       list.innerHTML = feedback.map(f => `
         <div class="property-list-item">
           <div class="property-info">
-            <h3>${f.category === 'complaint' ? i18n.t('admin.complaintLabel') : escapeHtml(f.category)}</h3>
+            <h3>${{ complaint: i18n.t('admin.complaintLabel'), report: i18n.t('report.adminLabel') }[f.category] || escapeHtml(f.category)}</h3>
             <p>${escapeHtml(f.message)}</p>
             ${f.category === 'complaint' && f.booking_id ? this.complaintBookingHtml(f.booking_id) : ''}
+            ${f.category === 'report' ? this.reportHtml(f) : ''}
             <p style="font-size:var(--fs-sm);color:var(--text-light);">${i18n.t('admin.fromLabel')} ${escapeHtml(f.user_id?.name || i18n.t('admin.unknownFallback'))} - ${new Date(f.created_at).toLocaleDateString(i18n.currentLang)}</p>
             ${f.admin_response ? `<p><strong>${i18n.t('admin.adminResponseLabel')}</strong> ${escapeHtml(f.admin_response)}</p>` : ''}
           </div>

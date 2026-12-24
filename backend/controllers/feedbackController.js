@@ -1,7 +1,10 @@
 const mongoose = require('mongoose');
 const Feedback = require('../models/Feedback');
 const Booking = require('../models/Booking');
+const Chat = require('../models/Chat');
+const ExperienceBooking = require('../models/ExperienceBooking');
 const { parsePagination } = require('../utils/helpers');
+const { ownChats } = require('../utils/chat');
 const { notifyAdmins } = require('../utils/pushNotifications');
 
 const CATEGORIES = ['ux', 'payment', 'communication', 'features', 'other', 'complaint'];
@@ -64,6 +67,52 @@ exports.submitFeedback = async (req, res, next) => {
   }
 };
 
+const REPORT_REASONS = {
+  off_platform: 'propuso reservar o pagar fuera de la plataforma',
+  advance_payment: 'pidió el pago por adelantado',
+  offensive: 'trato ofensivo',
+  scam: 'posible estafa',
+  other: 'otro motivo',
+};
+
+// «Reportar» desde un chat o una reserva: lo ve solo el admin, y la otra parte
+// no se entera.
+exports.submitReport = async (req, res, next) => {
+  try {
+    const { reason, chat_id: chatId, booking_id: bookingId, service } = req.body;
+    const { role, _id: userId } = req.user;
+    const base = { tenant_id: req.tenantId };
+    let target = null;
+    if (chatId) {
+      const chat = await Chat.findOne({ ...ownChats(req.user, req.tenantId), _id: chatId, kind: 'service' }).select('_id');
+      target = chat && { chat_id: chat._id };
+    } else if (service === 'event') {
+      const booking = await ExperienceBooking.findOne({
+        ...base, _id: bookingId, [role === 'tourist' ? 'tourist_id' : 'organizer_id']: userId,
+      }).select('_id');
+      target = booking && { experience_booking_id: booking._id };
+    } else {
+      const booking = await Booking.findOne({
+        ...base, _id: bookingId, [role === 'tourist' ? 'tourist_id' : 'host_id']: userId,
+      }).select('_id');
+      target = booking && { booking_id: booking._id };
+    }
+    if (!target) return res.status(404).json({ success: false, error: 'Conversation or booking not found' });
+
+    const message = req.body.message || REPORT_REASONS[reason];
+    await Feedback.create({ ...base, ...target, user_id: userId, category: 'report', report_reason: reason, message });
+    res.status(201).json({ success: true, data: {} });
+
+    notifyAdmins(req.tenantId, {
+      title: 'Reporte nuevo',
+      body: `Motivo: ${REPORT_REASONS[reason]}.`,
+      url: '/admin/feedback',
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 exports.getAllFeedback = async (req, res, next) => {
   try {
     const { status, category, sort_by } = req.query;
@@ -82,7 +131,12 @@ exports.getAllFeedback = async (req, res, next) => {
         .sort(sortOption)
         .skip(skip)
         .limit(limit)
-        .populate('user_id', 'name email')
+        .populate('user_id', 'name email role')
+        .populate({
+          path: 'experience_booking_id',
+          select: 'status experience_id',
+          populate: { path: 'experience_id', select: 'title date timezone' },
+        })
         // Para los reclamos: la reserva con lo que se ofrecia al reservar.
         .populate({
           path: 'booking_id',

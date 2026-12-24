@@ -4,6 +4,7 @@ import api from '../api.js';
 import { subscribeToPush, syncPushSubscription } from '../utils/push.js';
 import router from '../router.js';
 import { escapeHtml } from '../utils/escape.js';
+import { initUnread } from '../utils/chat.js';
 
 // Iconos del boton de tema: dos SVG del mismo trazo (el sol en caracter salia
 // como emoji en algunos sistemas y la luna no).
@@ -26,6 +27,7 @@ const ICONS = {
   repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   close: '<path d="M18 6 6 18M6 6l12 12"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
 };
@@ -33,11 +35,12 @@ const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 
 // Fila del menu movil: enlace con icono, texto, contador opcional y flecha.
 // `count` es la clave de /admin/pending-counts que pone el numero (admin).
-const drawerLink = (href, iconName, label, { count } = {}) => `
+const drawerLink = (href, iconName, label, { count, unread } = {}) => `
   <a href="${href}" data-link class="drawer-item">
     <span class="drawer-icon">${icon(iconName)}</span>
     <span class="drawer-label">${label}</span>
     ${count ? `<span class="drawer-badge" data-count="${count}" hidden></span>` : ''}
+    ${unread ? '<span class="drawer-badge" data-chat-unread hidden></span>' : ''}
     <span class="drawer-chevron">${icon('chevron')}</span>
   </a>`;
 
@@ -79,6 +82,7 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
       <a href="/login" data-link class="btn btn-outline">${t('common.login')}</a>
     </div>`;
 
+  const messages = drawerLink('/messages', 'chat', t('chat.title'), { unread: true });
   let groups = '';
   if (!isLoggedIn) {
     groups = drawerGroup(t('drawer.explore'), drawerLink('/', 'home', t('common.home')) + experiences
@@ -90,17 +94,17 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
   } else if (role === 'tourist') {
     groups = drawerGroup(t('drawer.explore'), drawerLink('/', 'home', t('common.home'))
       + drawerLink('/search', 'search', t('drawer.searchStays')) + experiences)
-      + drawerGroup(t('drawer.account'), drawerLink('/dashboard', 'calendar', t('nav.myBookings'))
+      + drawerGroup(t('drawer.account'), drawerLink('/dashboard', 'calendar', t('nav.myBookings')) + messages
       + drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'host') {
-    groups = drawerGroup(t('drawer.hosting'), drawerLink('/host/dashboard', 'dash', t('host.dashboard'))
+    groups = drawerGroup(t('drawer.hosting'), drawerLink('/host/dashboard', 'dash', t('host.dashboard')) + messages
       + drawerLink('/host/properties', 'building', t('host.myProperties'))
       + drawerLink('/host/bookings', 'calendar', t('nav.myBookings'))
       + drawerLink('/host/earnings', 'wallet', t('host.earnings'))
       + drawerLink('/commissions', 'wallet', t('header.myCommissions')))
       + drawerGroup(t('drawer.account'), drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'organizer') {
-    groups = drawerGroup(t('drawer.organizing'), drawerLink('/organizer/dashboard', 'dash', t('header.organizerDashboard'))
+    groups = drawerGroup(t('drawer.organizing'), drawerLink('/organizer/dashboard', 'dash', t('header.organizerDashboard')) + messages
       + drawerLink('/organizer/experiences', 'compass', t('header.myExperiences'))
       + drawerLink('/organizer/recurrences', 'repeat', t('header.recurrences'))
       + drawerLink('/organizer/bookings', 'calendar', t('header.bookings'))
@@ -108,7 +112,7 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
       + drawerGroup(t('drawer.account'), drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'admin') {
     const sub = (href, label) => `<a href="${href}" data-link>${label}</a>`;
-    groups = drawerGroup(t('drawer.manage'), drawerLink('/admin/dashboard', 'dash', t('admin.dashboard'))
+    groups = drawerGroup(t('drawer.manage'), drawerLink('/admin/dashboard', 'dash', t('admin.dashboard')) + messages
       + drawerLink('/admin/bookings', 'calendar', t('header.bookings'), { count: 'bookings' })
       + drawerLink('/admin/properties', 'building', t('header.properties'), { count: 'properties' })
       + drawerLink('/admin/users', 'users', t('header.users'))
@@ -281,6 +285,10 @@ const Header = {
               ${isDarkTheme() ? SUN_ICON : MOON_ICON}
             </button>
           </nav>
+          ${isLoggedIn ? `
+          <a href="/messages" data-link class="header-messages" aria-label="${t('chat.title')}" title="${t('chat.title')}">
+            ${icon('chat')}<span class="chat-badge" data-chat-unread aria-hidden="true" hidden></span>
+          </a>` : ''}
           <button type="button" class="mobile-menu-btn" data-action="toggleMobileMenu" aria-controls="mobile-drawer" aria-expanded="false" aria-label="${t('header.menu')}">
             <span></span>
             <span></span>
@@ -311,6 +319,7 @@ const Header = {
         window.addEventListener('scroll', onScroll, { passive: true });
       }
 
+      initUnread();
       if (auth.isLoggedIn() && auth.isAdmin()) {
         loadPendingCounts();
       }

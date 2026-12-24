@@ -122,6 +122,7 @@ const AdminOrganizersPage = {
             ${o.status === 'suspended'
               ? `<button data-action="reactivateOrganizerAdmin" data-arg="${o._id}" class="btn btn-success btn-sm">${i18n.t('admin.reactivateBtn')}</button>`
               : `<button data-action="suspendOrganizerAdmin" data-arg="${o._id}" class="btn btn-outline btn-sm">${i18n.t('admin.suspendBtn')}</button>`}
+            <a href="/messages/new?owner=${o._id}" data-link class="btn btn-outline btn-sm">${i18n.t('chat.write')}</a>
             <button data-action="deleteOrganizerAdmin" data-arg="${o._id}" class="btn btn-danger btn-sm">${i18n.t('admin.deleteBtn')}</button>
           </div>
         </div>
