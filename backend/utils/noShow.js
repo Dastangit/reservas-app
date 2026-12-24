@@ -4,6 +4,7 @@ const Review = require('../models/Review');
 const { notifyAdmins, notifyUser } = require('./pushNotifications');
 const { recordFault, revokeFault } = require('./faults');
 const { recomputePropertyRating } = require('./reviews');
+const { WRITE_WINDOW_MS } = require('./reviewRules');
 
 // «No vino» y «no se presento» (plan: «el caso completo»). Una parte lo marca y
 // la otra tiene 72 h: si lo reconoce o calla, vale lo marcado; si lo niega,
@@ -113,6 +114,14 @@ function claimWindow(service, booking) {
   return { opens: start, closes: new Date(end.getTime() + CLAIM_AFTER_END_MS) };
 }
 
+// Hasta cuando se puede resenar. Si el servicio se confirmo tarde (un caso
+// decidido a favor), el plazo cuenta desde la decision.
+function reviewDeadline(service, booking) {
+  const end = SERVICES[service].end(booking);
+  if (!end) return null;
+  return new Date(Math.max(end, booking.no_show?.resolved_at || 0) + WRITE_WINDOW_MS);
+}
+
 const findCase = (service, filter) => {
   const s = SERVICES[service];
   return s.Model.findOne(filter).populate(s.listingField, s.listingSelect);
@@ -141,6 +150,7 @@ function caseActions(service, booking, side, now = new Date()) {
     report: inWindow && !c?.state && reportable.includes(booking.status),
     respond: c?.state === 'open' && c.claimed_by !== side,
     appeal: c?.state === 'resolved' && c.resolved_by === 'silence' && c.claimed_by !== side && now <= c.appeal_until,
+    review: booking.status === 'completed' && !hasOpenCase(booking) && now <= reviewDeadline(service, booking),
     owner_cancel: side === 'owner' && booking.status === 'approved' && !hasOpenCase(booking)
       && Boolean(window) && now < window.opens,
   };
@@ -173,7 +183,7 @@ async function openCase(service, booking, side, note, now = new Date()) {
   if (!window || now < window.opens || now > window.closes) {
     return fail(400, 'case_window', 'You can report it from the start of the service until 24 h after it ends');
   }
-  if (side === 'client' && service === 'stay'
+  if (side === 'client'
     && await Review.exists({ booking_id: booking._id, reviewer_id: idOf(booking.tourist_id) })) {
     return fail(400, 'case_reviewed', 'You already reviewed this booking');
   }
@@ -226,13 +236,11 @@ async function settleCase(service, booking, outcome, { resolvedBy, adminId, now 
     }
   }
 
-  if (service === 'stay') {
-    // Un servicio que no se dio no lleva resenas.
-    const reviews = status === 'no_show'
-      ? await Review.updateMany({ booking_id: booking._id }, { $set: { status: 'hidden' } })
-      : wasNoShow && await Review.updateMany({ booking_id: booking._id, status: 'hidden' }, { $set: { status: 'submitted' } });
-    if (reviews?.modifiedCount) await recomputePropertyRating(idOf(booking.property_id));
-  }
+  // Un servicio que no se dio no lleva resenas.
+  const reviews = status === 'no_show'
+    ? await Review.updateMany({ booking_id: booking._id }, { $set: { status: 'hidden' } })
+    : wasNoShow && await Review.updateMany({ booking_id: booking._id, status: 'hidden' }, { $set: { status: 'submitted' } });
+  if (reviews?.modifiedCount && service === 'stay') await recomputePropertyRating(idOf(booking.property_id));
 
   for (const side of ['client', 'owner']) {
     const absent = outcome === `${side}_absent`;
@@ -301,6 +309,6 @@ async function runNoShowDeadlines(now = new Date()) {
 }
 
 module.exports = {
-  caseActions, SERVICES, noOpenCase, hasOpenCase, claimWindow, findCase, openCase, respondCase, appealCase, decideCase,
+  caseActions, reviewDeadline, SERVICES, noOpenCase, hasOpenCase, claimWindow, findCase, openCase, respondCase, appealCase, decideCase,
   runNoShowDeadlines, cleanNote,
 };

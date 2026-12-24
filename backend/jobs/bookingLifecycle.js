@@ -1,19 +1,14 @@
 const cron = require('node-cron');
 const Booking = require('../models/Booking');
 const ExperienceBooking = require('../models/ExperienceBooking');
-const Review = require('../models/Review');
 const noShow = require('../utils/noShow');
-const { recomputePropertyRating } = require('../utils/reviews');
+const reviews = require('../utils/reviews');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Margen tras el check-out / la excursion antes de completar automaticamente:
 // deja tiempo al host u organizador para reportar un problema.
 const AUTO_COMPLETE_AFTER_MS = DAY_MS;
-
-// Resenas ciegas: si la otra parte no escribe la suya en este plazo, la que
-// existe se publica igual (si no, el host podia silenciar malas resenas).
-const REVIEW_REVEAL_AFTER_MS = 14 * DAY_MS;
 
 // Antes, una reserva solo pasaba a "completed" si el host pulsaba el boton.
 // Como la comision mensual y las resenas dependen de ese estado, el host que
@@ -57,23 +52,6 @@ const autoCompleteExperienceBookings = async () => {
   return result.modifiedCount;
 };
 
-const revealStaleReviews = async () => {
-  const cutoff = new Date(Date.now() - REVIEW_REVEAL_AFTER_MS);
-  const stale = await Review.find({ status: 'submitted', submitted_at: { $lt: cutoff } }).select('_id property_id');
-  if (stale.length === 0) return 0;
-
-  await Review.updateMany(
-    { _id: { $in: stale.map((r) => r._id) }, status: 'submitted' },
-    { $set: { status: 'visible', revealed_at: new Date() } },
-  );
-
-  const propertyIds = [...new Set(stale.map((r) => String(r.property_id)))];
-  for (const propertyId of propertyIds) {
-    await recomputePropertyRating(propertyId);
-  }
-  return stale.length;
-};
-
 // Ya no hay tarifa: una reserva de antes que se quedo esperando el pago no
 // avanza nunca. Se cancela para que no bloquee fechas ni el limite del turista.
 const cancelLegacyUnpaid = async () => {
@@ -96,9 +74,9 @@ const runBookingLifecycle = async () => {
     if (noShows > 0) console.info(`[Cron] Lifecycle: ${noShows} casos «no vino» cerrados por silencio`);
     const completed = await autoCompleteBookings();
     const completedExp = await autoCompleteExperienceBookings();
-    const revealed = await revealStaleReviews();
-    if (completed + completedExp + revealed > 0) {
-      console.info(`[Cron] Lifecycle: ${completed} reservas y ${completedExp} reservas de excursion completadas, ${revealed} resenas publicadas`);
+    const moved = await reviews.runReviewDeadlines();
+    if (completed + completedExp + moved > 0) {
+      console.info(`[Cron] Lifecycle: ${completed} reservas y ${completedExp} reservas de excursion completadas, ${moved} resenas avanzadas`);
     }
   } catch (error) {
     console.error('[Cron] Error en booking lifecycle:', error.message);
@@ -112,5 +90,5 @@ const startBookingLifecycleCron = () => {
 };
 
 module.exports = {
-  startBookingLifecycleCron, runBookingLifecycle, AUTO_COMPLETE_AFTER_MS, REVIEW_REVEAL_AFTER_MS,
+  startBookingLifecycleCron, runBookingLifecycle, AUTO_COMPLETE_AFTER_MS,
 };

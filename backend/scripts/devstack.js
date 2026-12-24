@@ -52,9 +52,9 @@ const withGeo = (location, lng, lat) => {
   await mk('admin@test.dev', 'admin');
   const host = await mk('host@test.dev', 'host');
   await mk('suspended@test.dev', 'host', { status: 'suspended' });
-  await mk('tourist@test.dev', 'tourist');
+  const tourist = await mk('tourist@test.dev', 'tourist');
   const organizer = await mk('org@test.dev', 'organizer');
-  await Property.create({
+  const casaAzul = await Property.create({
     tenant_id: tenant._id, host_id: host._id, name: 'Casa Azul', type: 'casa_particular',
     description: 'Casa de prueba en el Vedado', location: withGeo({ city: 'La Habana', country: 'CU', neighborhood: 'Vedado' }, -82.3836, 23.1394), max_guests: 4,
     price_per_night: 35, status: 'active', services: demoServices(),
@@ -82,6 +82,29 @@ const withGeo = (location, lng, lat) => {
     location: withGeo({ city: 'Madrid', country: 'ES' }, -3.7038, 40.4168), timezone: 'Europe/Madrid',
     date: new Date(Date.now() + 10 * 24 * 3600 * 1000), max_participants: 10,
     pricing: [{ audience: 'tourist', currency: 'USD', amount: 40 }], status: 'active',
+  });
+
+  // Servicios terminados hace poco, para probar las resenas.
+  const DAY_MS = 24 * 3600 * 1000;
+  const ago = (days) => new Date(Date.now() - days * DAY_MS);
+  const touristData = { name: 'tourist', email: tourist.email, phone: tourist.phone };
+  const Booking = require(path.join(BACKEND, 'models/Booking'));
+  const ExperienceBooking = require(path.join(BACKEND, 'models/ExperienceBooking'));
+  await Booking.create({
+    tenant_id: tenant._id, property_id: casaAzul._id, host_id: host._id, tourist_id: tourist._id,
+    check_in: ago(6), check_out: ago(3), num_nights: 3, num_guests: 2, booking_type: 'pre_booking', payment_option: 'full_payment',
+    total_amount: 105, currency: 'EUR', tourist_data: touristData, status: 'completed',
+  });
+  const past = await Experience.create({
+    tenant_id: tenant._id, organizer_id: organizer._id, title: 'Concierto en el Malecón', description: 'Ya terminado',
+    location: withGeo({ city: 'La Habana', country: 'CU' }, -82.3836, 23.1394), timezone: 'America/Havana',
+    date: ago(4), duration_hours: 2, max_participants: 8, status: 'completed',
+    pricing: [{ audience: 'tourist', currency: 'USD', amount: 10 }],
+  });
+  await ExperienceBooking.create({
+    tenant_id: tenant._id, experience_id: past._id, organizer_id: organizer._id, tourist_id: tourist._id, num_spots: 1,
+    payment_info: [{ audience: 'tourist', currency: 'USD', amount: 10, num_spots: 1 }],
+    tourist_data: touristData, status: 'completed', holds_spots: true,
   });
 
   app.listen(3000, () => console.log('API http://localhost:3000'));

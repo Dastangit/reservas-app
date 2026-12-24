@@ -92,6 +92,23 @@ const TermsPage = {
             </ul>
           </section>
 
+          <section class="legal-section" id="reviews">
+            <h2>${i18n.t('pages.terms.sRevTitle')}</h2>
+            <p>${i18n.t('pages.terms.sRevContent')}</p>
+            <ul>
+              <li>${i18n.t('pages.terms.sRevInsults')}</li>
+              <li>${i18n.t('pages.terms.sRevPersonal')}</li>
+              <li>${i18n.t('pages.terms.sRevAds')}</li>
+              <li>${i18n.t('pages.terms.sRevTopic')}</li>
+              <li>${i18n.t('pages.terms.sRevPressure')}</li>
+              <li>${i18n.t('pages.terms.sRevFake')}</li>
+              <li>${i18n.t('pages.terms.sRevNoShow')}</li>
+              <li>${i18n.t('pages.terms.sRevIllegal')}</li>
+            </ul>
+            <p>${i18n.t('pages.terms.sRevProcess')}</p>
+            <p>${i18n.t('pages.terms.sRevScore')}</p>
+          </section>
+
           <section class="legal-section">
             <h2>${i18n.t('pages.terms.s8Title')}</h2>
             <p>${i18n.t('pages.terms.s8Content')}</p>

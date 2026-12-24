@@ -7,7 +7,7 @@ const PrivacyPage = {
   },
 
   render() {
-    const lastUpdated = 'July 8, 2026';
+    const lastUpdated = 'December 24, 2026';
     return `
       <div class="legal-page">
         <div class="container">
@@ -33,6 +33,7 @@ const PrivacyPage = {
               <li>${i18n.t('pages.privacy.s2Guests')}</li>
               <li>${i18n.t('pages.privacy.s2Payment')}</li>
               <li>${i18n.t('pages.privacy.s2Chat')}</li>
+              <li>${i18n.t('pages.privacy.s2Reviews')}</li>
             </ul>
             <p><strong>${i18n.t('pages.privacy.s2Technical')}:</strong></p>
             <ul>
@@ -71,6 +72,7 @@ const PrivacyPage = {
             <ul>
               <li>${i18n.t('pages.privacy.s5Hosts')}</li>
               <li>${i18n.t('pages.privacy.s5Chat')}</li>
+              <li>${i18n.t('pages.privacy.s5Reviews')}</li>
               <li>${i18n.t('pages.privacy.s5Email')}</li>
               <li>${i18n.t('pages.privacy.s5Database')}</li>
             </ul>

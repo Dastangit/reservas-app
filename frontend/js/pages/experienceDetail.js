@@ -8,6 +8,7 @@ import { isPoint, showPointMap, directionsUrl } from '../utils/map.js';
 import { nearPlacesButtonHtml, nearPlacesListHtml, bindNearPlaces } from '../utils/nearPlaces.js';
 import { galleryImgAttrs, galleryAlt } from '../utils/images.js';
 import { listingChatButton } from '../utils/chat.js';
+import { loadReviews } from '../utils/reviews.js';
 import { bookBarHtml, initBookBar } from '../utils/bookBar.js';
 
 const ExperienceDetailPage = {
@@ -157,6 +158,11 @@ const ExperienceDetailPage = {
                   <p>${escapeHtml(exp.cancellation_policy)}</p>
                 </div>
               ` : ''}
+
+              <div class="property-reviews">
+                <h2>${t('review.organizerTitle')}</h2>
+                <div id="listing-reviews"></div>
+              </div>
             </div>
 
             <div class="property-sidebar">
@@ -195,6 +201,7 @@ const ExperienceDetailPage = {
 
   init() {
     initBookBar();
+    if (this.experience) loadReviews(document.getElementById('listing-reviews'), `/reviews/experience/${this.experience._id}`);
     if (!isPoint(this.experience?.location?.geo)) return;
     // El mapa solo se descarga si el turista lo pide (ahorra datos en el movil).
     let mapPromise = null;

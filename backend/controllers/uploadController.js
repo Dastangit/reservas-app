@@ -42,6 +42,8 @@ function hasAllowedImageSignature(buffer) {
   return isJpeg || isPng || isWebp;
 }
 
+exports.hasAllowedImageSignature = hasAllowedImageSignature;
+
 exports.handleImageUpload = async (req, res, _next) => {
   try {
     if (!req.file) {

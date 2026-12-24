@@ -4,6 +4,7 @@ const User = require('../models/User');
 const {
   activeMarks, marksExpireAt, touristLevel, touristLimits,
 } = require('./bookingRules');
+const { guestReviews } = require('./reviews');
 
 // Servicios cumplidos del cliente (estancias y eventos completados).
 async function completedServices(touristId, tenantId) {
@@ -41,6 +42,7 @@ async function pendingStandings(bookings, tenantId) {
     const shown = await touristStanding(id, tenantId);
     delete shown.limits;
     delete shown.marks_expire_at;
+    shown.reviews = await guestReviews(id, tenantId);
     return [id, shown];
   })));
 }

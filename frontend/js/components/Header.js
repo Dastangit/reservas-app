@@ -28,6 +28,7 @@ const ICONS = {
   more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  star: '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
   close: '<path d="M18 6 6 18M6 6l12 12"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
 };
@@ -83,6 +84,7 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
     </div>`;
 
   const messages = drawerLink('/messages', 'chat', t('chat.title'), { unread: true });
+  const reviews = drawerLink('/reviews', 'star', t('header.reviews'));
   let groups = '';
   if (!isLoggedIn) {
     groups = drawerGroup(t('drawer.explore'), drawerLink('/', 'home', t('common.home')) + experiences
@@ -94,17 +96,17 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
   } else if (role === 'tourist') {
     groups = drawerGroup(t('drawer.explore'), drawerLink('/', 'home', t('common.home'))
       + drawerLink('/search', 'search', t('drawer.searchStays')) + experiences)
-      + drawerGroup(t('drawer.account'), drawerLink('/dashboard', 'calendar', t('nav.myBookings')) + messages
+      + drawerGroup(t('drawer.account'), drawerLink('/dashboard', 'calendar', t('nav.myBookings')) + messages + reviews
       + drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'host') {
-    groups = drawerGroup(t('drawer.hosting'), drawerLink('/host/dashboard', 'dash', t('host.dashboard')) + messages
+    groups = drawerGroup(t('drawer.hosting'), drawerLink('/host/dashboard', 'dash', t('host.dashboard')) + messages + reviews
       + drawerLink('/host/properties', 'building', t('host.myProperties'))
       + drawerLink('/host/bookings', 'calendar', t('nav.myBookings'))
       + drawerLink('/host/earnings', 'wallet', t('host.earnings'))
       + drawerLink('/commissions', 'wallet', t('header.myCommissions')))
       + drawerGroup(t('drawer.account'), drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'organizer') {
-    groups = drawerGroup(t('drawer.organizing'), drawerLink('/organizer/dashboard', 'dash', t('header.organizerDashboard')) + messages
+    groups = drawerGroup(t('drawer.organizing'), drawerLink('/organizer/dashboard', 'dash', t('header.organizerDashboard')) + messages + reviews
       + drawerLink('/organizer/experiences', 'compass', t('header.myExperiences'))
       + drawerLink('/organizer/recurrences', 'repeat', t('header.recurrences'))
       + drawerLink('/organizer/bookings', 'calendar', t('header.bookings'))
@@ -122,6 +124,7 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
       + `<div class="drawer-sub" id="drawer-more" hidden>
           <p class="drawer-sub-title">${t('drawer.payments')}</p>
           ${sub('/admin/cases', t('header.cases'))}
+          ${sub('/admin/reviews', t('header.reviews'))}
           ${sub('/admin/commissions', t('header.commissions'))}
           ${experiencesEnabled ? `
             <p class="drawer-sub-title">${t('header.experiences')}</p>
@@ -197,6 +200,7 @@ const Header = {
         <a href="/search" data-link>${t('common.search')}</a>
         ${experiencesLink}
         <a href="/dashboard" data-link>${t('nav.myBookings')}</a>
+        <a href="/reviews" data-link>${t('header.reviews')}</a>
         <a href="/profile" data-link class="nav-user">${escapeHtml(user?.name || t('common.profile'))}</a>
         <button data-action="logout" class="btn btn-outline">${t('common.logout')}</button>
       `;
@@ -207,6 +211,7 @@ const Header = {
         <a href="/host/bookings" data-link>${t('nav.myBookings')}</a>
         <a href="/host/earnings" data-link>${t('host.earnings')}</a>
         <a href="/commissions" data-link>${t('header.myCommissions')}</a>
+        <a href="/reviews" data-link>${t('header.reviews')}</a>
         <a href="/host/profile" data-link class="nav-user">${escapeHtml(user?.name || t('common.profile'))}</a>
         <button data-action="logout" class="btn btn-outline">${t('common.logout')}</button>
       `;
@@ -217,6 +222,7 @@ const Header = {
         <a href="/organizer/recurrences" data-link>${t('header.recurrences')}</a>
         <a href="/organizer/bookings" data-link>${t('header.bookings')}</a>
         <a href="/commissions" data-link>${t('header.myCommissions')}</a>
+        <a href="/reviews" data-link>${t('header.reviews')}</a>
         <a href="/profile" data-link class="nav-user">${escapeHtml(user?.name || t('common.profile'))}</a>
         <button data-action="logout" class="btn btn-outline">${t('common.logout')}</button>
       `;
@@ -239,6 +245,7 @@ const Header = {
           <div class="nav-dropdown-menu">
             <a href="/admin/availability" data-link>${t('header.availability')}</a>
             <a href="/admin/cases" data-link>${t('header.cases')}</a>
+            <a href="/admin/reviews" data-link>${t('header.reviews')}</a>
             <a href="/admin/commissions" data-link>${t('header.commissions')}</a>
             ${experiencesEnabled ? `
               <a href="/admin/organizers" data-link>${t('header.organizers')}</a>
@@ -445,6 +452,7 @@ const notifUrls = {
   password_resets: '/admin/password-resets',
   overdue_commissions: '/admin/commissions',
   cases: '/admin/cases',
+  reviews: '/admin/reviews',
   pending_experiences: '/admin/experiences',
   pending_experience_bookings: '/admin/experience-bookings',
 };
