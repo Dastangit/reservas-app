@@ -1,5 +1,12 @@
 import api from '../api.js';
 import auth from '../auth.js';
+import i18n from '../i18n.js';
+
+// Admins (avisos de la plataforma) y duenos (recordatorios del 10 %).
+const PUSH_ROLES = ['admin', 'host', 'organizer'];
+const canUsePush = () => auth.isLoggedIn() && PUSH_ROLES.includes(auth.getRole());
+// El backend manda cada aviso en el idioma del dispositivo.
+const subscriptionBody = (subscription) => ({ ...subscription.toJSON(), lang: i18n.currentLang });
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -17,10 +24,10 @@ function urlBase64ToUint8Array(base64String) {
 // Se llama en cada carga del panel admin -- es barato y evita que el boton
 // de "Activar notificaciones" se quede escondido para siempre por un flag
 // de localStorage desactualizado.
-export async function syncAdminPushSubscription() {
-  if (!auth.isLoggedIn() || !auth.isAdmin()) return { ok: false, subscribed: false };
+export async function syncPushSubscription() {
+  if (!canUsePush()) return { ok: false, subscribed: false };
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    localStorage.removeItem('admin_push_subscribed');
+    localStorage.removeItem('push_subscribed');
     return { ok: false, subscribed: false, reason: 'unsupported' };
   }
 
@@ -29,28 +36,28 @@ export async function syncAdminPushSubscription() {
     const subscription = await registration.pushManager.getSubscription();
 
     if (!subscription) {
-      localStorage.removeItem('admin_push_subscribed');
+      localStorage.removeItem('push_subscribed');
       return { ok: true, subscribed: false };
     }
 
     // Re-envia la suscripcion activa al backend por si se habia borrado ahi
     // (404/410 previo) -- el upsert la restaura sin duplicar ni pedir permiso de nuevo.
-    await api.post('/push/subscribe', subscription.toJSON());
-    localStorage.setItem('admin_push_subscribed', '1');
+    await api.post('/push/subscribe', subscriptionBody(subscription));
+    localStorage.setItem('push_subscribed', '1');
     return { ok: true, subscribed: true };
   } catch (error) {
     console.error('[Push] Error al sincronizar suscripcion:', error);
     // No borramos el flag local aqui -- un fallo de red (offline, Render
     // dormido) no significa que la suscripcion real dejo de existir.
-    return { ok: false, subscribed: isAdminPushSubscribed(), reason: 'error' };
+    return { ok: false, subscribed: isPushSubscribed(), reason: 'error' };
   }
 }
 
 // Pide permiso de notificaciones y suscribe al admin -- se llama una sola
 // vez por sesi\u00f3n desde el bot\u00f3n de la campanita (necesita un gesto del
 // usuario, los navegadores bloquean pedir permiso autom\u00e1ticamente sin uno).
-export async function subscribeAdminToPush() {
-  if (!auth.isLoggedIn() || !auth.isAdmin()) return { ok: false, reason: 'not_admin' };
+export async function subscribeToPush() {
+  if (!canUsePush()) return { ok: false, reason: 'not_allowed' };
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
     return { ok: false, reason: 'unsupported' };
   }
@@ -75,8 +82,8 @@ export async function subscribeAdminToPush() {
       });
     }
 
-    await api.post('/push/subscribe', subscription.toJSON());
-    localStorage.setItem('admin_push_subscribed', '1');
+    await api.post('/push/subscribe', subscriptionBody(subscription));
+    localStorage.setItem('push_subscribed', '1');
     return { ok: true };
   } catch (error) {
     console.error('[Push] Error al suscribir:', error);
@@ -85,8 +92,8 @@ export async function subscribeAdminToPush() {
 }
 
 // Lectura rapida y sincronica del ultimo estado conocido -- usala solo como
-// hint de UI mientras se resuelve syncAdminPushSubscription(); la fuente de
+// hint de UI mientras se resuelve syncPushSubscription(); la fuente de
 // verdad real es siempre el navegador (ver funcion de arriba).
-export function isAdminPushSubscribed() {
-  return localStorage.getItem('admin_push_subscribed') === '1';
+export function isPushSubscribed() {
+  return localStorage.getItem('push_subscribed') === '1';
 }

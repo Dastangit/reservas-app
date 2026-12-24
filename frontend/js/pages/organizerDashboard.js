@@ -3,6 +3,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
+import { commissionNoticeSlot, loadCommissionNotice } from '../components/CommissionNotice.js';
 
 const OrganizerDashboardPage = {
   async render() {
@@ -16,6 +17,7 @@ const OrganizerDashboardPage = {
       <div class="dashboard-page host-dashboard">
         <div class="container">
           <h1>${t('organizer.dashboardTitle')}</h1>
+          ${commissionNoticeSlot()}
 
           <div class="dashboard-stats">
             <div class="stat-card">
@@ -51,6 +53,7 @@ const OrganizerDashboardPage = {
   },
 
   async init() {
+    loadCommissionNotice();
     if (!auth.isLoggedIn() || !auth.isOrganizer()) return;
 
     try {

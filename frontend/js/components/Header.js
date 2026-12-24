@@ -1,7 +1,7 @@
 ﻿import auth from '../auth.js';
 import i18n from '../i18n.js';
 import api from '../api.js';
-import { subscribeAdminToPush, syncAdminPushSubscription } from '../utils/adminPush.js';
+import { subscribeToPush, syncPushSubscription } from '../utils/push.js';
 import router from '../router.js';
 import { escapeHtml } from '../utils/escape.js';
 
@@ -96,13 +96,15 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
     groups = drawerGroup(t('drawer.hosting'), drawerLink('/host/dashboard', 'dash', t('host.dashboard'))
       + drawerLink('/host/properties', 'building', t('host.myProperties'))
       + drawerLink('/host/bookings', 'calendar', t('nav.myBookings'))
-      + drawerLink('/host/earnings', 'wallet', t('host.earnings')))
+      + drawerLink('/host/earnings', 'wallet', t('host.earnings'))
+      + drawerLink('/commissions', 'wallet', t('header.myCommissions')))
       + drawerGroup(t('drawer.account'), drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'organizer') {
     groups = drawerGroup(t('drawer.organizing'), drawerLink('/organizer/dashboard', 'dash', t('header.organizerDashboard'))
       + drawerLink('/organizer/experiences', 'compass', t('header.myExperiences'))
       + drawerLink('/organizer/recurrences', 'repeat', t('header.recurrences'))
-      + drawerLink('/organizer/bookings', 'calendar', t('header.bookings')))
+      + drawerLink('/organizer/bookings', 'calendar', t('header.bookings'))
+      + drawerLink('/commissions', 'wallet', t('header.myCommissions')))
       + drawerGroup(t('drawer.account'), drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'admin') {
     const sub = (href, label) => `<a href="${href}" data-link>${label}</a>`;
@@ -116,8 +118,7 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
       + `<div class="drawer-sub" id="drawer-more" hidden>
           <p class="drawer-sub-title">${t('drawer.payments')}</p>
           ${sub('/admin/orphaned-payments', t('header.orphanedPayments'))}
-          ${sub('/admin/host-commissions', t('header.hostCommissions'))}
-          ${experiencesEnabled ? sub('/admin/organizer-commissions', t('header.organizerCommissions')) : ''}
+          ${sub('/admin/commissions', t('header.commissions'))}
           ${experiencesEnabled ? `
             <p class="drawer-sub-title">${t('header.experiences')}</p>
             ${sub('/admin/organizers', t('header.organizers'))}
@@ -201,6 +202,7 @@ const Header = {
         <a href="/host/properties" data-link>${t('host.myProperties')}</a>
         <a href="/host/bookings" data-link>${t('nav.myBookings')}</a>
         <a href="/host/earnings" data-link>${t('host.earnings')}</a>
+        <a href="/commissions" data-link>${t('header.myCommissions')}</a>
         <a href="/host/profile" data-link class="nav-user">${escapeHtml(user?.name || t('common.profile'))}</a>
         <button data-action="logout" class="btn btn-outline">${t('common.logout')}</button>
       `;
@@ -210,6 +212,7 @@ const Header = {
         <a href="/organizer/experiences" data-link>${t('header.myExperiences')}</a>
         <a href="/organizer/recurrences" data-link>${t('header.recurrences')}</a>
         <a href="/organizer/bookings" data-link>${t('header.bookings')}</a>
+        <a href="/commissions" data-link>${t('header.myCommissions')}</a>
         <a href="/profile" data-link class="nav-user">${escapeHtml(user?.name || t('common.profile'))}</a>
         <button data-action="logout" class="btn btn-outline">${t('common.logout')}</button>
       `;
@@ -232,12 +235,11 @@ const Header = {
           <div class="nav-dropdown-menu">
             <a href="/admin/availability" data-link>${t('header.availability')}</a>
             <a href="/admin/orphaned-payments" data-link>${t('header.orphanedPayments')}</a>
-            <a href="/admin/host-commissions" data-link>${t('header.hostCommissions')}</a>
+            <a href="/admin/commissions" data-link>${t('header.commissions')}</a>
             ${experiencesEnabled ? `
               <a href="/admin/organizers" data-link>${t('header.organizers')}</a>
               <a href="/admin/experiences" data-link>${t('header.pendingExperiences')}</a>
               <a href="/admin/experience-bookings" data-link>${t('header.experienceBookings')}</a>
-              <a href="/admin/organizer-commissions" data-link>${t('header.organizerCommissions')}</a>
             ` : ''}
             <a href="/admin/password-resets" data-link>${t('header.passwordResets')}</a>
             <a href="/admin/places" data-link>${t('header.places')}</a>
@@ -433,10 +435,9 @@ const notifUrls = {
   properties: '/admin/properties',
   password_resets: '/admin/password-resets',
   orphaned_payments: '/admin/orphaned-payments',
-  overdue_commissions: '/admin/host-commissions',
+  overdue_commissions: '/admin/commissions',
   pending_experiences: '/admin/experiences',
   pending_experience_bookings: '/admin/experience-bookings',
-  overdue_organizer_commissions: '/admin/organizer-commissions',
   manual_payments_pending: '/admin/bookings',
 };
 
@@ -461,7 +462,7 @@ async function loadPendingCounts() {
       .map(([key, url]) => `<a href="${escapeHtml(url)}" data-link>${escapeHtml(i18n.t(`header.notif.${key}`))} <strong>(${counts[key]})</strong></a>`)
       .join('');
 
-    const { subscribed } = await syncAdminPushSubscription();
+    const { subscribed } = await syncPushSubscription();
     const subscribeRow = !subscribed
       ? `<button type="button" class="notif-enable-btn" data-action="enableAdminPush">🔔 ${i18n.t('header.enablePush')}</button>`
       : '';
@@ -494,7 +495,7 @@ window.toggleNotifBell = function () {
 };
 
 window.enableAdminPush = async function () {
-  const result = await subscribeAdminToPush();
+  const result = await subscribeToPush();
   if (result.ok) {
     alert(i18n.t('header.pushEnabled'));
     loadPendingCounts();
