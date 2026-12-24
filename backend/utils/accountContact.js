@@ -1,7 +1,8 @@
 const User = require('../models/User');
-const { normalizePhone, isValidPhone } = require('./phone');
+const { normalizePhone, isValidPhone, isCubanPhone } = require('./phone');
 
-// Con que entra una cuenta: el telefono (obligatorio) o el correo (opcional).
+// Con que entra una cuenta: el telefono (obligatorio) o el correo (se pide
+// siempre; solo es opcional con un telefono de Cuba).
 // Los dos son unicos por tenant (indices parciales en models/User.js).
 const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const normalizeEmail = (value) => String(value ?? '').trim().toLowerCase();
@@ -32,6 +33,11 @@ const TAKEN = {
   phone: { code: 'phone_taken', error: 'Phone already registered' },
 };
 
+// Falta el correo ({ code, error }), o null.
+const emailMissing = ({ email, phone }) => (email || isCubanPhone(phone)
+  ? null
+  : { code: 'email_required', error: 'Email is required' });
+
 // El correo o el telefono ya es de otra cuenta ({ code, error }), o null.
 const contactTaken = async ({ email, phone }, tenantId, exceptId = null) => {
   const other = { tenant_id: tenantId, ...(exceptId ? { _id: { $ne: exceptId } } : {}) };
@@ -40,4 +46,4 @@ const contactTaken = async ({ email, phone }, tenantId, exceptId = null) => {
   return null;
 };
 
-module.exports = { EMAIL_FORMAT, normalizeEmail, parseLogin, findByLogin, contactTaken, TAKEN };
+module.exports = { EMAIL_FORMAT, normalizeEmail, parseLogin, findByLogin, emailMissing, contactTaken, TAKEN };

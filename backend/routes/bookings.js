@@ -47,7 +47,7 @@ router.post('/', authorize('tourist'), requireVerifiedEmail, [
   body('num_guests').isInt({ min: 1 }).withMessage('Number of guests must be at least 1'),
   body('booking_type').isIn(['pre_booking']).withMessage('Invalid booking type'),
   body('payment_option').isIn(['full_payment', 'daily_payment']).withMessage('Invalid payment option'),
-  body('tourist_data.phone').matches(/^\+[1-9]\d{7,14}$/).withMessage('Phone must include country code, e.g. +5355512345'),
+  body('tourist_data.phone').matches(/^\+[1-9]\d{7,14}$/).withMessage('Phone must include country code, e.g. +34600000000'),
   body('tourist_data.language').optional().isIn(['es', 'en', 'fr']).withMessage('Invalid language'),
   // Casilla "He leido lo que incluye y lo que no": queda constancia en la reserva.
   body('offer_accepted').custom((value) => value === true)

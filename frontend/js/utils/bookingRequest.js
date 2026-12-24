@@ -13,7 +13,7 @@ const ERROR_CODES = [
   'request_limit', 'accepted_limit', 'tourist_limit', 'debt_suspended',
   'request_expired', 'dates_taken', 'dates_blocked', 'no_spots', 'experience_unavailable',
   'marks_suspended', 'case_window', 'case_not_allowed', 'case_changed', 'case_reviewed', 'appeal_closed',
-  'email_unverified', 'email_taken', 'phone_taken', 'email_invalid', 'phone_invalid', 'whatsapp_required',
+  'email_unverified', 'email_required', 'email_taken', 'phone_taken', 'email_invalid', 'phone_invalid', 'whatsapp_required',
   'wrong_password', 'email_limit',
 ];
 export const bookingErrorText = (error) => (

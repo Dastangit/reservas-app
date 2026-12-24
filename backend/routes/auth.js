@@ -10,6 +10,7 @@ const { protect, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { normalizePhone, INTL_PHONE, PHONE_FORMAT_ERROR } = require('../utils/phone');
 const { parseLogin } = require('../utils/accountContact');
+const { RESET_CHANNELS } = require('../utils/passwordReset');
 const {
   loginLimiter, loginIpLimiter, passwordResetLimiter, twoFactorLimiter, registerLimiter, registerIpLimiter,
   emailVerificationLimiter,
@@ -19,12 +20,12 @@ const MIN_PASSWORD = 8;
 
 // En login y recuperacion, `email` admite el correo o el telefono de la cuenta.
 const validLogin = (value) => Boolean(parseLogin(value));
-const LOGIN_ERROR = 'Enter your email or your phone with country code, e.g. +5355512345';
+const LOGIN_ERROR = 'Enter your email or your phone with country code, e.g. +34600000000';
 
 const router = express.Router();
 
 router.post('/register', registerIpLimiter, registerLimiter, [
-  // Opcional: sin correo se entra con el telefono.
+  // Obligatorio salvo con telefono de Cuba (lo comprueba register).
   body('email').optional({ values: 'falsy' }).trim().toLowerCase().isEmail().withMessage('Valid email is required'),
   body('password').isString().isLength({ min: MIN_PASSWORD, max: 128 }).withMessage(`Password must be at least ${MIN_PASSWORD} characters`),
   body('name').isString().trim().isLength({ min: 1, max: 100 }).withMessage('Name is required'),
@@ -75,6 +76,8 @@ router.post('/2fa/disable', protect, authorize('admin'), [
 // esto varias veces no debe agotar los intentos de login/registro de la IP.
 router.post('/forgot-password', passwordResetLimiter, [
   body('email').custom(validLogin).withMessage(LOGIN_ERROR),
+  body('channel').optional().isIn(RESET_CHANNELS).withMessage('Invalid channel'),
+  body('lang').optional().isIn(['en', 'es', 'fr']).withMessage('Invalid language'),
 ], validate, forgotPassword);
 
 router.post('/reset-password', passwordResetLimiter, [

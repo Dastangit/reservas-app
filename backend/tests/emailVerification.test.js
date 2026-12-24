@@ -166,6 +166,11 @@ test('encendida: a los duenos no se les pide ni se les envia nada', async () => 
 test('encendida: el cliente sin correo lo anade en su perfil, lo confirma y ya puede enviar', async () => {
   const user = await register('tourist', { email: undefined });
   expect(mails).toHaveLength(0);
+  // Con telefono de Cuba el correo es opcional: puede enviar sin el.
+  const free = await request(app).post('/api/bookings').set(user.headers).send({});
+  expect([free.status, free.body.code]).toEqual([400, undefined]); // validacion normal
+  expect((await request(app).get('/api/users/standing').set(user.headers)).body.data.email_unverified).toBe(false);
+  await User.updateOne({ _id: user.id }, { phone: '+34600000009' }); // cuenta antigua de otro pais
   const standing = async () => (await request(app).get('/api/users/standing').set(user.headers)).body.data;
   expect(await standing()).toMatchObject({ email_unverified: true, email_missing: true });
 

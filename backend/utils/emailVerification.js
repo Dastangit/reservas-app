@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const { mailerEnabled, sendMail } = require('./mailer');
+const { isCubanPhone } = require('./phone');
 
 // Confirmar el correo con un enlace (paso 3d). Solo se exige cuando hay
 // proveedor de correo (utils/mailer.js): registrarse y mirar no lo piden,
@@ -33,7 +34,9 @@ const TEXTS = {
   },
 };
 
-const needsEmailVerification = (user) => mailerEnabled() && user.role === 'tourist' && !user.email_verified_at;
+// Con telefono de Cuba el correo es opcional: sin correo no hay nada que confirmar.
+const needsEmailVerification = (user) => mailerEnabled() && user.role === 'tourist' && !user.email_verified_at
+  && Boolean(user.email || !isCubanPhone(user.phone));
 
 // Token firmado en vez de guardado: si un correo tarda y se pide otro, los dos
 // enlaces valen. `purpose` impide usarlo como sesion (middleware/auth.js) y

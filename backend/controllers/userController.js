@@ -3,7 +3,7 @@ const { touristStanding, touristUsage } = require('../utils/touristReputation');
 const { ownerResponseStats } = require('../utils/ownerReputation');
 const { activeMarks, marksExpireAt } = require('../utils/bookingRules');
 const { needsEmailVerification, sendVerificationInBackground } = require('../utils/emailVerification');
-const { EMAIL_FORMAT, normalizeEmail, contactTaken } = require('../utils/accountContact');
+const { EMAIL_FORMAT, normalizeEmail, contactTaken, emailMissing } = require('../utils/accountContact');
 const { logAdminAction } = require('../utils/auditLog');
 const { parsePagination } = require('../utils/helpers');
 const { normalizePhone, isValidPhone, PHONE_FORMAT_ERROR } = require('../utils/phone');
@@ -53,6 +53,9 @@ exports.updateProfile = async (req, res, next) => {
     if (user.isModified('phone')) {
       const taken = await contactTaken({ phone: user.phone }, user.tenant_id, user._id);
       if (taken) return res.status(400).json({ success: false, ...taken });
+      // El correo solo es opcional con un telefono de Cuba.
+      const missing = user.role !== 'admin' && emailMissing(user);
+      if (missing) return res.status(400).json({ success: false, ...missing });
     }
 
     await user.save();
@@ -199,7 +202,7 @@ exports.updateMyEmail = async (req, res, next) => {
 
 // El admin corrige el contacto de una cuenta (correo o telefono mal escrito).
 // La cuenta, su contrasena y sus reservas siguen igual: no hay que registrarse
-// de nuevo. El correo puede quedar vacio; el telefono (y el WhatsApp de los duenos), no.
+// de nuevo. El correo solo puede quedar vacio con telefono de Cuba; el telefono (y el WhatsApp de los duenos), no.
 exports.updateUserContact = async (req, res, next) => {
   try {
     const user = await User.findOne({ _id: req.params.id, tenant_id: req.tenantId, role: { $ne: 'admin' } });
@@ -214,6 +217,9 @@ exports.updateUserContact = async (req, res, next) => {
     if (!isValidPhone(phone) || (whatsapp && !isValidPhone(whatsapp))) {
       return res.status(400).json({ success: false, error: PHONE_FORMAT_ERROR, code: 'phone_invalid' });
     }
+
+    const missing = emailMissing({ email, phone });
+    if (missing) return res.status(400).json({ success: false, ...missing });
 
     const previous = { email: user.email, phone: user.phone, whatsapp_phone: user.whatsapp_phone };
     if (email !== (user.email || '')) setEmail(user, email);

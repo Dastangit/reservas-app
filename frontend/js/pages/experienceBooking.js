@@ -8,6 +8,7 @@ import { formatPlace } from '../utils/places.js';
 import { cardImgAttrs } from '../utils/images.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
 import { loadRequestReminder } from '../components/AccountPanel.js';
+import { emailFieldHtml, initEmailField } from '../utils/contactPhone.js';
 
 const ExperienceBookingPage = {
   experience: null,
@@ -88,10 +89,7 @@ const ExperienceBookingPage = {
                   <input type="text" id="tourist-name" value="${escapeHtml(auth.getUser()?.name || '')}" required>
                 </div>
 
-                <div class="form-group">
-                  <label>${t('auth.emailOptional')}</label>
-                  <input type="email" id="tourist-email" autocomplete="email">
-                </div>
+                ${emailFieldHtml({ id: 'tourist-email' })}
 
                 <div class="form-group">
                   <label>${t('booking.phoneLabel')}</label>
@@ -124,6 +122,7 @@ const ExperienceBookingPage = {
   },
 
   init() {
+    initEmailField({ id: 'tourist-email', phoneId: 'tourist-phone' });
     loadRequestReminder();
     const addBtn = document.getElementById('add-spots-row-btn');
     if (addBtn) {

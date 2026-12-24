@@ -39,6 +39,35 @@ export const contactRequiredNotice = (user, { withLink = false } = {}) => {
 
 export const needsContact = (user) => (user?.role !== 'admin' && !user?.phone) || needsWhatsapp(user);
 
+// El correo se pide siempre y solo es opcional con un telefono de Cuba (mismo
+// criterio que emailMissing en backend/utils/accountContact.js). Los textos no
+// nombran el pais: el aviso de que puede quedar vacio sale al escribir el numero.
+// Acepta el numero sin + o con 00, como el login.
+export const isCubanPhone = (phone) => /^(\+|00)?53\d/.test(sanitizePhone(phone));
+
+export const emailFieldHtml = ({ id = 'email', placeholder = '' } = {}) => `
+  <div class="form-group">
+    <label for="${id}">${i18n.t('auth.email')}</label>
+    <input type="email" id="${id}" required autocomplete="email" placeholder="${escapeHtml(placeholder)}">
+    <small class="field-hint" id="${id}-optional" aria-live="polite" hidden>${i18n.t('auth.emailOptionalHint')}</small>
+  </div>
+`;
+
+export function initEmailField({ id = 'email', phoneId = 'phone' } = {}) {
+  const email = document.getElementById(id);
+  const phone = document.getElementById(phoneId);
+  if (!email || !phone) return;
+  const hint = document.getElementById(`${id}-optional`);
+  const update = () => {
+    const optional = isCubanPhone(phone.value);
+    email.required = !optional;
+    if (hint) hint.hidden = !optional;
+  };
+  phone.addEventListener('input', update);
+  phone.addEventListener('change', update);
+  update();
+}
+
 // Telefono + «tiene WhatsApp» + numero de WhatsApp aparte. El campo aparte
 // solo aparece a anfitriones y organizadores cuando el telefono no tiene
 // WhatsApp, y entonces es obligatorio. initContactFields() lo muestra u oculta.

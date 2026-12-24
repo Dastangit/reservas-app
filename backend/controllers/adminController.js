@@ -15,9 +15,10 @@ const { ensurePlacesAround } = require('../utils/placeImport');
 const { sendEmail } = require('../utils/email');
 const { buildWhatsAppLink, whatsappNumber } = require('../utils/whatsapp');
 const { buildMailtoLink } = require('../utils/mailto');
+const { LINK_MS, setResetToken, resetLink: buildResetLink, buildResetSms } = require('../utils/passwordReset');
+const { isCubanPhone } = require('../utils/phone');
 const { buildTouristMessage, TOURIST_MESSAGE_TYPES } = require('../utils/touristMessages');
 const { logAdminAction } = require('../utils/auditLog');
-const env = require('../config/env');
 const { parsePagination } = require('../utils/helpers');
 const { OWNER_HIDDEN_FIELDS, hideIfOwnerHidden, syncOwnerListings } = require('../utils/ownerSuspension');
 const { countDisputed } = require('./noShowController');
@@ -807,15 +808,16 @@ exports.getAuditLog = async (req, res, next) => {
 };
 
 // Lista los usuarios con una solicitud de reset de contraseña pendiente
-// (token válido, no expirado, sin usar todavía). El admin entrega el link
-// manualmente -- no hay envío automático de email.
+// (token válido, no expirado, sin usar todavía) que el admin entrega a mano.
+// Los que ya salieron solos por correo no aparecen.
 exports.getPasswordResetRequests = async (req, res, next) => {
   try {
     const users = await User.find({
       tenant_id: req.tenantId,
       password_reset_token: { $exists: true, $ne: null },
       password_reset_expires: { $gt: new Date() },
-    }).select('+password_reset_token +password_reset_expires').sort({ password_reset_expires: -1 });
+      password_reset_auto: { $ne: true },
+    }).select('+password_reset_expires +password_reset_channel').sort({ password_reset_expires: -1 });
 
     res.json({
       success: true,
@@ -826,6 +828,8 @@ exports.getPasswordResetRequests = async (req, res, next) => {
           email: u.email,
           phone: u.phone,
           role: u.role,
+          channel: u.password_reset_channel,
+          sms_available: isCubanPhone(u.phone),
           expires_at: u.password_reset_expires,
         })),
       },
@@ -835,7 +839,7 @@ exports.getPasswordResetRequests = async (req, res, next) => {
   }
 };
 
-// Arma los links wa.me/mailto con el enlace de reset real, para que el
+// Arma los links wa.me/sms/mailto con el enlace de reset real, para que el
 // admin se lo mande al usuario con un clic. Regenera el token al momento de
 // la entrega (el guardado está hasheado y no se puede revertir).
 exports.getPasswordResetDeliveryLinks = async (req, res, next) => {
@@ -844,15 +848,15 @@ exports.getPasswordResetDeliveryLinks = async (req, res, next) => {
       _id: req.params.id,
       tenant_id: req.tenantId,
       password_reset_expires: { $gt: new Date() },
+      password_reset_auto: { $ne: true },
     }).select('+password_reset_token +password_reset_expires');
 
     if (!user) {
       return res.status(404).json({ success: false, error: 'No pending reset request found (may have expired)' });
     }
 
-    const crypto = require('crypto');
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    user.password_reset_token = crypto.createHash('sha256').update(rawToken).digest('hex');
+    // La hora de validez empieza ahora, no cuando la persona lo pidio.
+    const rawToken = setResetToken(user, LINK_MS);
     await user.save();
 
     // Con este link el admin puede entrar en la cuenta: queda registrado.
@@ -865,7 +869,7 @@ exports.getPasswordResetDeliveryLinks = async (req, res, next) => {
       metadata: { email: user.email },
     });
 
-    const resetLink = `${env.frontendUrl}/reset-password?token=${rawToken}`;
+    const resetLink = buildResetLink(rawToken);
     const message = `Hola ${user.name}, recibimos tu solicitud para restablecer tu contraseña en Elysio Experiences. `
       + `Usa este link para crear una nueva contraseña (válido por 1 hora): ${resetLink}\n\n`
       + `Si no lo solicitaste, ignora este mensaje.`;
@@ -873,7 +877,7 @@ exports.getPasswordResetDeliveryLinks = async (req, res, next) => {
     const whatsapp_url = user.phone ? buildWhatsAppLink(whatsappNumber(user) || user.phone, message) : null;
     const mailto_url = user.email ? buildMailtoLink(user.email, 'Restablecer tu contraseña - Elysio Experiences', message) : null;
 
-    res.json({ success: true, data: { whatsapp_url, mailto_url, reset_link: resetLink } });
+    res.json({ success: true, data: { whatsapp_url, mailto_url, sms: buildResetSms(user, rawToken), reset_link: resetLink } });
   } catch (error) {
     next(error);
   }
@@ -1287,6 +1291,7 @@ exports.getPendingCounts = async (req, res, next) => {
         tenant_id: tenantId,
         password_reset_token: { $exists: true, $ne: null },
         password_reset_expires: { $gt: new Date() },
+        password_reset_auto: { $ne: true },
       }),
       Commission.countDocuments({ tenant_id: tenantId, status: 'open', due_at: { $lte: new Date() } }),
       Experience.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),

@@ -63,7 +63,7 @@ const experienceBookingSchema = new mongoose.Schema({
     phone: {
       type: String,
       required: [true, 'Phone number is required'],
-      match: [/^\+[1-9]\d{7,14}$/, 'Phone must be in international format, e.g. +5355512345'],
+      match: [/^\+[1-9]\d{7,14}$/, 'Phone must be in international format, e.g. +34600000000'],
     },
     contact_method: {
       type: String,

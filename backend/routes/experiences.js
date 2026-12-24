@@ -21,7 +21,7 @@ router.get('/:id', getExperienceById);
 // Turista (autenticado)
 router.post('/:id/book', protect, authorize('tourist'), requireVerifiedEmail, [
   body('payment_info').isArray({ min: 1 }).withMessage('payment_info is required'),
-  body('tourist_data.phone').matches(/^\+[1-9]\d{7,14}$/).withMessage('Phone must include country code, e.g. +5355512345'),
+  body('tourist_data.phone').matches(/^\+[1-9]\d{7,14}$/).withMessage('Phone must include country code, e.g. +34600000000'),
   body('tourist_data.language').optional().isIn(['es', 'en', 'fr']).withMessage('Invalid language'),
 ], validate, createExperienceBooking);
 
@@ -29,7 +29,7 @@ router.post('/:id/waitlist', protect, authorize('tourist'), requireVerifiedEmail
 
 router.post('/:id/waitlist/:waitlistId/claim', protect, authorize('tourist'), requireVerifiedEmail, [
   body('payment_info').isArray({ min: 1 }).withMessage('payment_info is required'),
-  body('tourist_data.phone').matches(/^\+[1-9]\d{7,14}$/).withMessage('Phone must include country code, e.g. +5355512345'),
+  body('tourist_data.phone').matches(/^\+[1-9]\d{7,14}$/).withMessage('Phone must include country code, e.g. +34600000000'),
 ], validate, claimWaitlistSpot);
 
 module.exports = router;

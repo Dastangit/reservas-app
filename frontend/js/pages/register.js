@@ -4,7 +4,7 @@ import i18n from '../i18n.js';
 import { registerNoteText } from '../components/AccountPanel.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
 import { passwordToggleButton } from '../utils/passwordToggle.js';
-import { contactFieldsHtml, initContactFields, readContactFields } from '../utils/contactPhone.js';
+import { emailFieldHtml, initEmailField, contactFieldsHtml, initContactFields, readContactFields } from '../utils/contactPhone.js';
 
 const RegisterPage = {
   meta() {
@@ -29,11 +29,7 @@ const RegisterPage = {
                 <input type="text" id="name" required placeholder="${t('auth.namePlaceholder')}">
               </div>
 
-              <div class="form-group">
-                <label for="email">${t('auth.emailOptional')}</label>
-                <input type="email" id="email" autocomplete="email" placeholder="${t('auth.emailPlaceholder')}">
-                <small class="field-hint">${t('auth.emailOptionalHint')}</small>
-              </div>
+              ${emailFieldHtml({ placeholder: t('auth.emailPlaceholder') })}
 
               <div class="form-group">
                 <label for="password">${t('auth.password')}</label>
@@ -79,6 +75,7 @@ const RegisterPage = {
       });
     }
     const roleSelect = document.getElementById('role');
+    initEmailField();
     initContactFields(() => roleSelect?.value, roleSelect);
     roleSelect?.addEventListener('change', () => {
       document.getElementById('register-note').textContent = registerNoteText(roleSelect.value);

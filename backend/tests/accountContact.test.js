@@ -122,3 +122,94 @@ test('corregir contacto: solo el admin, sobre cuentas de su tenant que no sean a
   expect((await fix(id, { ...good, phone_whatsapp: false })).body.code).toBe('whatsapp_required');
   expect((await fix(id, { ...good, email: 'admin@test.dev' })).body.code).toBe('email_taken');
 });
+
+test('el correo es obligatorio salvo con telefono de Cuba: registro, perfil y admin', async () => {
+  expect((await register({ phone: '+34600000001' })).body.code).toBe('email_required');
+  expect((await register({ phone: '+34600000001', email: 'es@test.dev' })).status).toBe(201);
+  const { user_id: id } = (await register({ phone: '+5355560001' })).body.data;
+  const move = () => request(app).put('/api/users/profile').set(headers(id)).send({ phone: '+34600000002' });
+  expect((await move()).body.code).toBe('email_required');
+  expect((await fix(id, { phone: '+34600000002' })).body.code).toBe('email_required');
+  expect((await fix(id, { phone: '+5355560001', email: 'cu@test.dev' })).status).toBe(200);
+  expect((await move()).status).toBe(200);
+});
+
+describe('recuperar la contrasena: correo, WhatsApp o SMS', () => {
+  let ip = 0;
+  // Cada peticion desde otra IP: el limite no es lo que se prueba aqui.
+  const forgot = (body) => {
+    ip += 1;
+    return request(app).post('/api/auth/forgot-password')
+      .set({ 'x-elysio-proxy': 'secreto', 'x-elysio-client-ip': `198.51.100.${ip}` }).send(body);
+  };
+  const pending = async () => (await request(app).get('/api/admin/password-resets').set(headers(admin._id))).body.data.requests;
+  const links = (id) => request(app).get(`/api/admin/password-resets/${id}/delivery-links`).set(headers(admin._id));
+  const prevSecret = process.env.PROXY_SECRET;
+  beforeAll(() => { process.env.PROXY_SECRET = 'secreto'; });
+  beforeEach(() => User.updateMany({}, { $unset: { password_reset_token: 1, password_reset_expires: 1 } }));
+  afterEach(() => { env.emailProvider = ''; jest.restoreAllMocks(); });
+  afterAll(() => { if (prevSecret === undefined) delete process.env.PROXY_SECRET; else process.env.PROXY_SECRET = prevSecret; });
+
+  test('SMS a mano solo para Cuba: cabe en un SMS, y la hora cuenta desde que se genera', async () => {
+    const { user_id: id } = (await register({ phone: '+5355570001' })).body.data;
+    expect((await forgot({ email: '+5355570001', channel: 'sms' })).status).toBe(200);
+    expect(await pending()).toMatchObject([{ user_id: id, channel: 'sms', sms_available: true }]);
+    // La pidio hace 20 horas: sigue pendiente.
+    await User.updateOne({ _id: id }, { password_reset_expires: new Date(Date.now() + 4 * 3600e3) });
+
+    const { sms } = (await links(id)).body.data;
+    expect(sms.url).toBe(`sms:+5355570001?&body=${encodeURIComponent(sms.text)}`);
+    expect(sms.text.replace(env.frontendUrl, 'https://reservas-app-blue.vercel.app').length).toBeLessThanOrEqual(160);
+    const user = await User.findById(id).select('+password_reset_expires');
+    expect(user.password_reset_expires - Date.now()).toBeLessThanOrEqual(3600e3);
+
+    const token = sms.text.match(/token=(\w+)/)[1];
+    const reset = await request(app).post('/api/auth/reset-password').send({ token, new_password: 'clave-nueva-1' });
+    expect(reset.status).toBe(200);
+    expect((await login('+5355570001', 'clave-nueva-1')).status).toBe(200);
+    expect(await pending()).toEqual([]);
+
+    const { user_id: foreign } = (await register({ phone: '+34600000003', email: 'es3@test.dev' })).body.data;
+    await forgot({ email: 'es3@test.dev', channel: 'sms' });
+    expect((await pending())[0].sms_available).toBe(false);
+    expect((await links(foreign)).body.data.sms).toBeNull();
+    expect((await forgot({ email: 'es3@test.dev', channel: 'paloma' })).status).toBe(400);
+  });
+
+  test('por correo: a mano sin proveedor; con proveedor sale solo y no llega al admin', async () => {
+    const { user_id: id } = (await register({ phone: '+34600000004', email: 'es4@test.dev' })).body.data;
+    await forgot({ email: 'es4@test.dev', channel: 'email' });
+    expect(await pending()).toMatchObject([{ user_id: id, channel: 'email' }]);
+    expect((await links(id)).body.data.mailto_url).toContain('mailto:es4@test.dev');
+
+    env.emailProvider = 'console';
+    const mail = jest.spyOn(console, 'info').mockImplementation(() => {});
+    const known = await forgot({ email: 'es4@test.dev', channel: 'email', lang: 'es' });
+    expect(known.body).toEqual((await forgot({ email: 'nadie@test.dev', channel: 'email', lang: 'es' })).body);
+    expect(mail).toHaveBeenCalledTimes(1);
+    expect(mail.mock.calls[0][0]).toMatch(/es4@test\.dev[\s\S]*crear una contraseña nueva/);
+    expect(await pending()).toEqual([]);
+    expect((await links(id)).status).toBe(404); // no anula el enlace enviado
+    const token = mail.mock.calls[0][0].match(/token=(\w+)/)[1];
+    expect((await request(app).post('/api/auth/reset-password').send({ token, new_password: 'clave-nueva-2' })).status).toBe(200);
+
+    // Pide WhatsApp aunque haya correo: lo entrega el admin.
+    await forgot({ email: 'es4@test.dev', channel: 'whatsapp' });
+    expect(mail).toHaveBeenCalledTimes(1);
+    expect(await pending()).toMatchObject([{ user_id: id, channel: 'whatsapp' }]);
+  });
+
+  test('si el correo automatico falla, la solicitud pasa al admin', async () => {
+    const { user_id: id } = (await register({ phone: '+34600000005', email: 'es5@test.dev' })).body.data;
+    env.emailProvider = 'console';
+    jest.spyOn(console, 'info').mockImplementation(() => { throw new Error('caido'); });
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await forgot({ email: 'es5@test.dev', channel: 'email' })).status).toBe(200);
+    let list = [];
+    for (let i = 0; i < 40 && !list.length; i += 1) {
+      await new Promise((r) => { setTimeout(r, 25); });
+      list = await pending();
+    }
+    expect(list).toMatchObject([{ user_id: id, channel: 'email' }]);
+  });
+});

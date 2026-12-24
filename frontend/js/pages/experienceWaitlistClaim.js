@@ -4,6 +4,7 @@ import i18n from '../i18n.js';
 import { validateInternationalPhone } from '../utils/validators.js';
 import { escapeHtml } from '../utils/escape.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
+import { emailFieldHtml, initEmailField } from '../utils/contactPhone.js';
 
 const ExperienceWaitlistClaimPage = {
   experience: null,
@@ -47,10 +48,7 @@ const ExperienceWaitlistClaimPage = {
               <label>${t('profile.name')}</label>
               <input type="text" id="tourist-name" value="${escapeHtml(auth.getUser()?.name || '')}" required>
             </div>
-            <div class="form-group">
-              <label>${t('auth.emailOptional')}</label>
-              <input type="email" id="tourist-email" autocomplete="email">
-            </div>
+            ${emailFieldHtml({ id: 'tourist-email' })}
             <div class="form-group">
               <label>${t('booking.phoneLabel')}</label>
               <input type="tel" id="tourist-phone" placeholder="+34 600 000 000" required>
@@ -71,6 +69,7 @@ const ExperienceWaitlistClaimPage = {
   },
 
   init() {
+    initEmailField({ id: 'tourist-email', phoneId: 'tourist-phone' });
     document.getElementById('claim-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       await this.handleClaim();

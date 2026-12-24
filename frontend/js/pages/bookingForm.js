@@ -11,6 +11,7 @@ import { formatPlace } from '../utils/places.js';
 import { servicesDetailHtml } from '../utils/propertyServices.js';
 import { paymentSplitHtml } from '../utils/paymentSplit.js';
 import { cardImgAttrs } from '../utils/images.js';
+import { emailFieldHtml, initEmailField } from '../utils/contactPhone.js';
 
 const BookingFormPage = {
   property: null,
@@ -114,10 +115,7 @@ const BookingFormPage = {
                   <input type="text" id="tourist-name" value="${escapeHtml(auth.getUser()?.name || '')}" required>
                 </div>
                 
-                <div class="form-group">
-                  <label for="tourist-email">${t('auth.emailOptional')}</label>
-                  <input type="email" id="tourist-email" autocomplete="email">
-                </div>
+                ${emailFieldHtml({ id: 'tourist-email' })}
                 
                 <div class="form-group">
                   <label for="tourist-phone">${t('booking.phoneLabel')}</label>
@@ -159,6 +157,7 @@ const BookingFormPage = {
   },
 
   init() {
+    initEmailField({ id: 'tourist-email', phoneId: 'tourist-phone' });
     const form = document.getElementById('booking-confirm-form');
     if (form) {
       loadRequestReminder();

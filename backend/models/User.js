@@ -122,6 +122,10 @@ const userSchema = new mongoose.Schema({
     type: Date,
     select: false,
   },
+  // Por donde pidio el enlace, y si ya salio solo por correo (entonces el admin
+  // no lo ve en su lista: generar otro anularia el enviado).
+  password_reset_channel: { type: String, enum: ['email', 'whatsapp', 'sms'], select: false },
+  password_reset_auto: { type: Boolean, select: false },
   // Los tokens emitidos antes de esta fecha dejan de valer (cambio de
   // contrasena, rechazo de la cuenta). Va redondeada al segundo, como el
   // `iat` del JWT, para no invalidar el token del login que viene justo despues.
