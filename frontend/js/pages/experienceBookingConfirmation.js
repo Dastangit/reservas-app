@@ -2,6 +2,7 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { deadlineHtml } from '../utils/bookingRequest.js';
 
 const ExperienceBookingConfirmationPage = {
   async render() {
@@ -21,8 +22,6 @@ const ExperienceBookingConfirmationPage = {
         return `<div class="container"><p class="error">${t('booking.bookingNotFound')}</p></div>`;
       }
 
-      const hoursLeft = Math.max(0, Math.round((new Date(booking.hold_expires_at) - new Date()) / (1000 * 60 * 60)));
-
       return `
         <div class="confirmation-page">
           <div class="container">
@@ -32,7 +31,8 @@ const ExperienceBookingConfirmationPage = {
 
               <div class="confirmation-details">
                 <h2>${t('confirmation.whatNext')}</h2>
-                <p>${t('experience.noFeePaidPrefix')}${hoursLeft}${t('experience.noFeePaidSuffix')}</p>
+                <p>${t('eventRequest.sentNote')}</p>
+                ${deadlineHtml(booking, 'eventTourist')}
                 <p>${t('experience.approvedContactNote')}</p>
               </div>
 

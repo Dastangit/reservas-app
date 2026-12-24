@@ -6,6 +6,8 @@ import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatPlace } from '../utils/places.js';
 import { cardImgAttrs } from '../utils/images.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
+import { loadRequestReminder } from '../components/AccountPanel.js';
 
 const ExperienceBookingPage = {
   experience: null,
@@ -112,6 +114,7 @@ const ExperienceBookingPage = {
                 <p class="fee-notice">
                   ${t('experience.feeNotice')}
                 </p>
+                <p class="field-hint" id="request-reminder"></p>
               </form>
             </div>
           </div>
@@ -121,6 +124,7 @@ const ExperienceBookingPage = {
   },
 
   init() {
+    loadRequestReminder();
     const addBtn = document.getElementById('add-spots-row-btn');
     if (addBtn) {
       addBtn.addEventListener('click', () => this.addSpotsRow());
@@ -213,7 +217,7 @@ const ExperienceBookingPage = {
       if (error.message === 'NOT_ENOUGH_SPOTS' || /cupos/i.test(error.message || '')) {
         errorEl.innerHTML = `${i18n.t('experience.notEnoughSpots')} <a href="/experiences/${this.experience._id}" data-link>${i18n.t('experience.backToExperience')}</a>`;
       } else {
-        errorEl.textContent = error.message || i18n.t('experience.bookingFailed');
+        errorEl.textContent = bookingErrorText(error) || i18n.t('experience.bookingFailed');
       }
       errorEl.style.display = 'block';
     }

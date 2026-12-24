@@ -11,7 +11,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Errores del backend con `code`; sin traduccion, el mensaje tal cual.
 const ERROR_CODES = [
   'request_limit', 'accepted_limit', 'tourist_limit', 'debt_suspended',
-  'request_expired', 'dates_taken', 'dates_blocked',
+  'request_expired', 'dates_taken', 'dates_blocked', 'no_spots', 'experience_unavailable',
 ];
 export const bookingErrorText = (error) => (
   ERROR_CODES.includes(error?.code) ? t(`bookingRequest.error.${error.code}`) : error?.message || ''
@@ -21,6 +21,7 @@ export const bookingErrorText = (error) => (
 const SYSTEM_REASONS = {
   'Another booking was accepted for these dates': 'bookingRequest.reasonDatesTaken',
   'The host blocked these dates': 'bookingRequest.reasonDatesBlocked',
+  'The experience is full': 'eventRequest.reasonFull',
 };
 export const rejectionReasonText = (reason) => (SYSTEM_REASONS[reason] ? t(SYSTEM_REASONS[reason]) : reason || '');
 
@@ -32,10 +33,15 @@ const timeLeft = (date) => {
   return minutes < 60 ? `${minutes} min` : `${Math.round(minutes / 60)} h`;
 };
 
+const DEADLINE_TEXTS = {
+  host: 'bookingRequest.deadlineHost', // tambien el organizador: «Responde antes del…»
+  tourist: 'bookingRequest.deadlineTourist',
+  eventTourist: 'eventRequest.deadlineTourist',
+};
 export const deadlineHtml = (booking, mode) => {
   if (booking.status !== 'pending_approval' || !booking.respond_by) return '';
   if (isRequestOverdue(booking)) return `<p class="booking-deadline">${t('bookingRequest.overdue')}</p>`;
-  const text = t(mode === 'host' ? 'bookingRequest.deadlineHost' : 'bookingRequest.deadlineTourist')
+  const text = t(DEADLINE_TEXTS[mode] || DEADLINE_TEXTS.tourist)
     .replace('{date}', formatDateTime(booking.respond_by))
     .replace('{left}', timeLeft(booking.respond_by));
   return `<p class="booking-deadline">${escapeHtml(text)}</p>`;
@@ -61,3 +67,9 @@ export const canCancelBooking = (booking) => booking.status === 'pending_approva
   || (booking.status === 'approved' && Date.now() < new Date(booking.check_in).getTime() + DAY_MS);
 export const isLateCancel = (booking) => booking.status === 'approved'
   && new Date(booking.check_in).getTime() - Date.now() < DAY_MS;
+
+// Eventos: se cancela gratis hasta que empiezan (cancelExperienceBooking).
+export const canCancelEvent = (booking) => booking.status === 'pending_approval'
+  || (booking.status === 'approved' && Date.now() < new Date(booking.experience_id?.date).getTime());
+export const isLateEventCancel = (booking) => booking.status === 'approved'
+  && new Date(booking.experience_id?.date).getTime() - Date.now() < DAY_MS;

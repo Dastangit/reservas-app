@@ -4,6 +4,7 @@ import i18n from '../i18n.js';
 import { formatExperiencePrice } from '../utils/formatters.js';
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 
 const AdminExperienceBookingsPage = {
   async render() {
@@ -17,6 +18,7 @@ const AdminExperienceBookingsPage = {
       <div class="admin-properties-page">
         <div class="container">
           <h1>${t('admin.experienceBookingsTitle')}</h1>
+          <p class="subtitle">${t('eventRequest.adminIntro')}</p>
 
           <div class="dashboard-tabs">
             <button class="tab-btn active" data-action="filterExpBookings" data-arg="">${t('dashboard.all')}</button>
@@ -46,7 +48,7 @@ const AdminExperienceBookingsPage = {
         await api.post(`/admin/experience-bookings/${id}/approve`);
         await this.load('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
@@ -57,7 +59,7 @@ const AdminExperienceBookingsPage = {
         await api.post(`/admin/experience-bookings/${id}/reject`, { reason });
         await this.load('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
@@ -104,7 +106,7 @@ const AdminExperienceBookingsPage = {
           .join(', ');
 
         const hoursLeft = b.status === 'pending_approval'
-          ? Math.max(0, Math.round((new Date(b.hold_expires_at) - new Date()) / (1000 * 60 * 60)))
+          ? Math.max(0, Math.round((new Date(b.respond_by || b.hold_expires_at) - new Date()) / (1000 * 60 * 60)))
           : null;
 
         return `

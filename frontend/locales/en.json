@@ -162,7 +162,7 @@
     "quantity": "Quantity",
     "addAnotherType": "+ Add another spot type",
     "reserveSpots": "Reserve Spots",
-    "feeNotice": "* No fee is charged to book. Payment for the service is coordinated directly with the organizer. Your booking is pending admin approval (up to 24h).",
+    "feeNotice": "* Booking is free. You pay the organizer directly for the service, and they accept or decline your request within 24 h at most. Until then, your spots are not reserved.",
     "checkSpots": "Please check the number of spots",
     "notEnoughSpots": "Not enough spots available.",
     "backToExperience": "Back to experience",
@@ -203,11 +203,9 @@
     "fallbackTitle": "Excursion",
     "spotsWord": "spot(s)",
     "requestSentTitle": "Booking request sent!",
-    "bookedSpotsPrefix": "You booked",
+    "bookedSpotsPrefix": "You requested",
     "inQuotes": "in",
-    "noFeePaidPrefix": "You didn't pay anything to book. Your request is pending admin approval — you have a window of approximately ",
-    "noFeePaidSuffix": "h left for it to be approved, or the spots will be released automatically.",
-    "approvedContactNote": "Once approved, you'll receive the organizer's contact info to coordinate payment for the service and meeting point details.",
+    "approvedContactNote": "Once they accept it, you will see their contact details in your experience bookings to agree on the details.",
     "viewMyBookingsBtn": "View my excursion bookings",
     "couldNotLoadBooking": "Could not load booking",
     "waitlistTitlePrefix": "Waitlist:",
@@ -618,7 +616,7 @@
       "s5Title": "5. Booking Process",
       "s5Content": "When you make a booking:",
       "s5Offer": "You are making an offer to rent the property for the selected dates",
-      "s5Approval": "The host accepts or declines the request within 24 hours at most; if they do not answer in time, it expires. A pending request does not hold the dates",
+      "s5Approval": "The host (or the organizer, for an event) accepts or declines the request within 24 hours at most; if they do not answer in time, it expires. A pending request does not hold the dates or the spots",
       "s5Approved": "When the host accepts, the booking is confirmed and you see the exact address and their contact details in My bookings.",
       "s5Rejected": "If it is rejected, our team will notify you by WhatsApp or email",
       "s6Title": "6. Payments and Fees",
@@ -628,7 +626,7 @@
       "s6RemainderMethods": "Payment methods and timing are arranged between you and the host",
       "s7Title": "7. Cancellation Policy",
       "s7Cancel": "You may cancel your request or your accepted booking at no cost",
-      "s7AfterApproval": "Cancelling an accepted booking less than 24 hours before arrival counts as half a mark on your account. With 2 marks, the account is limited to one request and one booking at a time. Marks are cleared after a year without faults",
+      "s7AfterApproval": "Cancelling an accepted booking less than 24 hours before arrival or the event counts as half a mark on your account. With 2 marks, the account is limited to one request and one booking at a time. Marks are cleared after a year without faults",
       "s7Rejected": "If the admin rejects your booking, nothing is charged, since booking is free",
       "s8Title": "8. Host Responsibilities",
       "s8Content": "Hosts agree to:",
@@ -911,7 +909,7 @@
     "noBookingsYet": "No bookings yet",
     "bookingsTitle": "My Excursion Bookings",
     "noBookingsYouHave": "You don't have any bookings yet.",
-    "markCompletedConfirm": "Mark this booking as completed? This will include it in your monthly commission.",
+    "markCompletedConfirm": "Mark this booking as completed? This will create your 10% debt for this event.",
     "markCompletedBtn": "Mark completed",
     "audienceLocal": "local",
     "audienceTourist": "tourist",
@@ -1567,8 +1565,24 @@
       "debt_suspended": "You cannot accept requests while you have an overdue 10% payment.",
       "request_expired": "This request has already expired.",
       "dates_taken": "You already accepted another booking for those dates.",
-      "dates_blocked": "Those dates are blocked in the calendar."
+      "dates_blocked": "Those dates are blocked in the calendar.",
+      "no_spots": "There are not enough spots left for this request.",
+      "experience_unavailable": "This event is not published or has already started."
     }
+  },
+  "eventRequest": {
+    "organizerIntro": "You accept each request yourself. A request does not take up spots until you accept it, and it expires if you do not answer in time.",
+    "adminIntro": "Each organizer accepts their own requests. Use these buttons only when an organizer needs help.",
+    "acceptConfirm": "Accept this request? Its spots will be taken and the guest will get your contact details.",
+    "autoRejected": "Requests that no longer fit, declined automatically: {n}.",
+    "deadlineTourist": "The organizer has until {date} to answer ({left} left).",
+    "reasonFull": "The event no longer has enough spots.",
+    "organizerContact": "Organizer contact",
+    "sentNote": "Booking is free: you have not paid anything. The organizer accepts or declines your request; until they accept it, your spots are not reserved. If they do not answer in time, the request expires.",
+    "claimNotice": "Your waitlist spot opened up ({n}). Confirm it within {left} min or it will go to the next person.",
+    "cancelHint": "If you are no longer going, cancel for free to release your spot. Less than 24 h before the event, it counts as half a mark on your account.",
+    "cancelLateHint": "If you are no longer going, you can cancel for free. As the event is less than 24 h away, it will count as half a mark on your account.",
+    "cancelLateConfirm": "The event is less than 24 h away. Cancelling is free, but it will count as half a mark on your account. Cancel the booking?"
   },
   "account": {
     "title": "Your account",
@@ -1584,7 +1598,7 @@
     "noteLimited": "Because of your marks, you can now have one request and one booking at a time. If you think this is a mistake, write to us.",
     "rulesTitle": "How to keep your account in good standing",
     "ruleCancel": "Cancelling is always free. If you are no longer going, let us know as soon as you can.",
-    "ruleLateCancel": "Cancelling an accepted booking less than 24 h before arrival counts as half a mark.",
+    "ruleLateCancel": "Cancelling an accepted booking less than 24 h before it starts (arrival or event) counts as half a mark.",
     "ruleNoShow": "Not showing up without cancelling counts as one mark.",
     "ruleTwoMarks": "With 2 marks, you can only have one request and one booking at a time.",
     "ruleExpire": "Marks are cleared after a year with no new ones.",
@@ -1597,15 +1611,15 @@
     "debt": "10% pending",
     "debtDue": "{total} (due {date})",
     "noDebt": "Nothing pending",
-    "ruleDeadline": "Answer every request on time: you have 24 h, 6 h if arrival is within 7 days, and 1 h if it is less than 24 h away.",
+    "ruleDeadline": "Answer every request on time: you have 24 h, 6 h if the arrival or event is within 7 days, and 1 h if it is less than 24 h away.",
     "ruleExpired": "An expired request does not give you marks, but it lowers your response rate. If 3 in a row expire, the Elysio team is notified.",
     "ruleTenPercent": "Pay the 10% of each finished service within 7 days. We remind you on days 3 and 6.",
     "ruleHidden": "With an overdue 10%, your listings are hidden until the payment is recorded. Your confirmed bookings stay as they are.",
-    "requestReminder": "You have {used} of {limit} pending requests. Cancelling is free, but doing it less than 24 h before arrival counts as half a mark.",
+    "requestReminder": "You have {used} of {limit} pending requests (stays and events). Cancelling is free, but doing it less than 24 h before the start counts as half a mark.",
     "register": {
       "tourist": "Booking and cancelling are free. We only ask you to tell us in time if you are no longer going: late cancellations and no-shows leave marks on your account.",
       "host": "Listing is free. You answer each request within 24 h at most and pay the 10% of each finished stay within 7 days; if it is overdue, your listings are hidden until you pay.",
-      "organizer": "Listing is free. You pay the 10% of each finished event within 7 days; if it is overdue, your listings are hidden until you pay."
+      "organizer": "Listing is free. You answer each request within 24 h at most and pay the 10% of each finished event within 7 days; if it is overdue, your listings are hidden until you pay."
     }
   }
 }

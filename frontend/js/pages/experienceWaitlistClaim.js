@@ -3,10 +3,12 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { validateInternationalPhone } from '../utils/validators.js';
 import { escapeHtml } from '../utils/escape.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 
 const ExperienceWaitlistClaimPage = {
   experience: null,
   waitlistId: null,
+  spots: 1,
 
   async render() {
     const t = (key) => i18n.t(key);
@@ -21,6 +23,9 @@ const ExperienceWaitlistClaimPage = {
     try {
       const response = await api.get(`/experiences/${id}`);
       this.experience = response.data?.experience;
+      // Las plazas que pidio en la lista: el backend exige la misma cantidad.
+      const claims = (await api.get('/experience-bookings').catch(() => null))?.data?.claims || [];
+      this.spots = claims.find((c) => c._id === this.waitlistId)?.num_spots_requested || 1;
     } catch (error) {
       return `<div class="container"><p class="error">${t('experience.notFound')}</p></div>`;
     }
@@ -52,7 +57,7 @@ const ExperienceWaitlistClaimPage = {
             </div>
             <div class="form-group">
               <label>${t('experience.claimNumSpotsLabel')}</label>
-              <input type="number" id="claim-num-spots" min="1" value="1" required>
+              <input type="number" id="claim-num-spots" min="1" value="${Number(this.spots) || 1}" required>
               <small class="field-hint">${t('experience.claimNumSpotsHint')}</small>
             </div>
 
@@ -110,7 +115,7 @@ const ExperienceWaitlistClaimPage = {
         window.location.href = `/experience-bookings/${response.data.booking_id}/confirmation`;
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('experience.claimFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('experience.claimFailed');
       errorEl.style.display = 'block';
     }
   },
