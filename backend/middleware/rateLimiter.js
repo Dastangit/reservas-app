@@ -112,7 +112,18 @@ const registerIpLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Reenvio del enlace para confirmar el correo: por cuenta (va detras de protect).
+const emailVerificationLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 3,
+  keyGenerator: (req) => `user:${req.user._id}`,
+  message: { success: false, error: 'Too many emails requested, please try again in an hour', code: 'email_limit' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
+  emailVerificationLimiter,
   loginLimiter,
   loginIpLimiter,
   passwordResetLimiter,

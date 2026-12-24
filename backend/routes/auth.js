@@ -4,12 +4,14 @@ const {
   register, login, refreshToken, logout,
   verifyTwoFactor, setupTwoFactor, enableTwoFactor, disableTwoFactor,
   updateOnboarding, forgotPassword, resetPassword,
+  verifyEmail, resendVerification,
 } = require('../controllers/authController');
 const { protect, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { normalizePhone, INTL_PHONE, PHONE_FORMAT_ERROR } = require('../utils/phone');
 const {
   loginLimiter, loginIpLimiter, passwordResetLimiter, twoFactorLimiter, registerLimiter, registerIpLimiter,
+  emailVerificationLimiter,
 } = require('../middleware/rateLimiter');
 
 const MIN_PASSWORD = 8;
@@ -24,6 +26,7 @@ router.post('/register', registerIpLimiter, registerLimiter, [
   body('phone_whatsapp').optional().isBoolean().toBoolean(),
   body('whatsapp_phone').optional({ values: 'falsy' }).customSanitizer(normalizePhone).matches(INTL_PHONE).withMessage(PHONE_FORMAT_ERROR),
   body('role').optional().isIn(['tourist', 'host', 'organizer']).withMessage('Role must be tourist, host or organizer'),
+  body('lang').optional().isIn(['en', 'es', 'fr']).withMessage('Invalid language'),
 ], validate, register);
 
 router.post('/login', loginIpLimiter, loginLimiter, [
@@ -36,6 +39,15 @@ router.post('/refresh', [
 ], validate, refreshToken);
 
 router.post('/logout', protect, logout);
+
+// Sin sesion: el enlace se puede abrir en otro dispositivo, y los duenos lo
+// reciben antes de que el admin apruebe su cuenta.
+router.post('/verify-email', [
+  body('token').isString().notEmpty().withMessage('token is required'),
+], validate, verifyEmail);
+router.post('/verify-email/resend', protect, emailVerificationLimiter, [
+  body('lang').optional().isIn(['en', 'es', 'fr']).withMessage('Invalid language'),
+], validate, resendVerification);
 
 router.post('/onboarding', protect, [
   body('field').isIn(['welcome_seen', 'terms_viewed']).withMessage('Invalid field'),

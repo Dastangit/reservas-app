@@ -22,6 +22,27 @@ export async function fetchStanding() {
   }
 }
 
+// Aviso de correo sin confirmar, con el boton para pedir otro enlace. Solo sale
+// cuando el backend lo exige (hay proveedor de correo).
+const emailNotice = () => `
+  <div class="account-panel-email">
+    <p id="email-notice" role="status">${escapeHtml(t('emailUnverified'))}</p>
+    <button type="button" class="btn btn-secondary btn-sm" data-action="resendEmailVerification">${escapeHtml(t('emailResend'))}</button>
+  </div>`;
+
+window.resendEmailVerification = async function resendEmailVerification() {
+  const notice = document.getElementById('email-notice');
+  this.disabled = true;
+  try {
+    const { data } = await api.post('/auth/verify-email/resend', { lang: i18n.currentLang });
+    // sent false: ya se confirmo (p. ej. desde el telefono).
+    notice.textContent = t(data.sent ? 'emailSent' : 'emailVerified');
+  } catch (error) {
+    notice.textContent = t(error.code === 'email_limit' ? 'emailLimit' : 'emailFailed');
+    this.disabled = false;
+  }
+};
+
 const panelHtml = ({ badge, badgeClass, rows, note, rules }) => `
   <div class="account-panel-head">
     <h2 id="account-panel-title">${t('title')}</h2>
@@ -95,7 +116,8 @@ export async function loadAccountPanel(commissionsPromise = null) {
   const [standing, commissions] = await Promise.all([fetchStanding(), commissionsPromise]);
   const slot = document.getElementById('account-panel');
   if (!slot || !standing || standing.role === 'admin') return;
-  slot.innerHTML = standing.role === 'tourist' ? touristPanel(standing) : ownerPanel(standing, commissions);
+  slot.innerHTML = (standing.role === 'tourist' ? touristPanel(standing) : ownerPanel(standing, commissions))
+    + (standing.email_unverified ? emailNotice() : '');
   slot.hidden = false;
 }
 
@@ -104,6 +126,10 @@ export async function loadRequestReminder() {
   const standing = await fetchStanding();
   const el = document.getElementById('request-reminder');
   if (!el || standing?.role !== 'tourist') return;
+  if (standing.email_unverified) {
+    el.textContent = i18n.t('bookingRequest.error.email_unverified');
+    return;
+  }
   el.textContent = t('requestReminder', { used: num(standing.used.pending), limit: num(standing.limits.pending) });
 }
 

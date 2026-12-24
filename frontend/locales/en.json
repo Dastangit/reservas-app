@@ -304,7 +304,13 @@
     "whatsappRoleNote": "We don’t call hosts or organizers: we talk on WhatsApp.",
     "whatsappNumber": "WhatsApp number",
     "whatsappNumberHint": "If your phone has no WhatsApp, enter the number that does, with the country code.",
-    "whatsappRequired": "Enter a WhatsApp number, or mark that your phone has WhatsApp."
+    "whatsappRequired": "Enter a WhatsApp number, or mark that your phone has WhatsApp.",
+    "verifyEmailTitle": "Confirm email",
+    "verifyEmailChecking": "Checking the link…",
+    "verifyEmailDone": "Email confirmed. You can now send requests or publish.",
+    "verifyEmailInvalid": "The link is not valid or has expired. Log in and request a new one from your profile.",
+    "verifyEmailError": "The link could not be checked. Check your connection and open it again.",
+    "verifyEmailAccount": "Go to my account"
   },
   "dashboard": {
     "myBookings": "My Bookings",
@@ -1586,7 +1592,8 @@
       "case_not_allowed": "This booking no longer allows that action.",
       "case_changed": "The booking changed in the meantime. Check how it is now.",
       "case_reviewed": "You already reviewed this booking, so you cannot report a no-show.",
-      "appeal_closed": "The time to appeal is over."
+      "appeal_closed": "The time to appeal is over.",
+      "email_unverified": "Confirm your email to continue. Open the link we sent you or request a new one from your profile."
     }
   },
   "eventRequest": {
@@ -1646,7 +1653,13 @@
     "ownerRuleLateCancel": "Cancelling an accepted booking less than 24 h before it starts counts as half a mark.",
     "ownerRuleNoShow": "Not showing up or not providing the service counts as one mark.",
     "ownerRuleAnswer": "If a guest says you did not show up, you have 72 h to reply. With no reply their version stands, and you can appeal for 14 more days.",
-    "ownerRuleTwoMarks": "With 2 marks, your listings are hidden until the admin reviews your account."
+    "ownerRuleTwoMarks": "With 2 marks, your listings are hidden until the admin reviews your account.",
+    "emailUnverified": "Your email is not confirmed. Open the link we sent you to be able to send requests or publish.",
+    "emailResend": "Send another link",
+    "emailSent": "Link sent. It works for 24 hours; check your spam folder too.",
+    "emailVerified": "Your email is already confirmed.",
+    "emailLimit": "You have requested several links. Try again in an hour.",
+    "emailFailed": "The email could not be sent. Try again later."
   },
   "noShow": {
     "adminOpen": "Open no-show case",

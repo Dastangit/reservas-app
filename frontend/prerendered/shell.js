@@ -6,6 +6,7 @@ export const ROUTES = [
   "/register",
   "/forgot-password",
   "/reset-password",
+  "/verify-email",
   "/search",
   "/property/:id",
   "/booking/:propertyId",

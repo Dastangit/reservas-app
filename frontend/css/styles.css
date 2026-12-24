@@ -3153,6 +3153,15 @@ img[src="/assets/placeholder.svg"] {
   font-size: var(--fs-sm);
 }
 
+.account-panel-email {
+  margin-top: var(--space-md);
+  font-size: var(--fs-sm);
+}
+
+.account-panel-email p {
+  margin: 0 0 var(--space-sm);
+}
+
 .account-panel details {
   margin-top: var(--space-md);
   font-size: var(--fs-sm);

@@ -29,6 +29,7 @@ const env = require('../config/env');
 const { logAdminAction } = require('../utils/auditLog');
 const { notifyAdmins } = require('../utils/pushNotifications');
 const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
+const { needsEmailVerification, readVerificationToken, sendVerificationEmail } = require('../utils/emailVerification');
 
 const bcrypt = require('bcryptjs');
 
@@ -53,9 +54,15 @@ const generatePendingTwoFactorToken = (id) => {
   return jwt.sign({ id, purpose: '2fa_pending' }, env.jwtSecret, { expiresIn: '5m' });
 };
 
+// El registro no espera al correo ni falla con el: se puede pedir otro.
+const sendVerificationInBackground = (user, lang) => {
+  if (!needsEmailVerification(user)) return;
+  sendVerificationEmail(user, lang).catch((err) => console.error('[Correo] No se envio la verificacion:', err.message));
+};
+
 exports.register = async (req, res, next) => {
   try {
-    const { email, password, name, phone, phone_whatsapp: phoneWhatsapp, whatsapp_phone: whatsappPhone, role } = req.body;
+    const { email, password, name, phone, phone_whatsapp: phoneWhatsapp, whatsapp_phone: whatsappPhone, role, lang } = req.body;
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -86,6 +93,7 @@ exports.register = async (req, res, next) => {
         tenant_id: tenant._id,
       });
 
+      sendVerificationInBackground(user, lang);
       notifyAdmins(tenant._id, {
         title: userRole === 'host' ? 'Nuevo anfitrion por aprobar' : 'Nuevo organizador por aprobar',
         body: `${user.name} (${user.email}) se registro y espera aprobacion.`,
@@ -113,6 +121,7 @@ exports.register = async (req, res, next) => {
       refresh_token: refreshToken,
     });
 
+    sendVerificationInBackground(user, lang);
     const token = generateToken(user._id);
 
     res.status(201).json({
@@ -502,6 +511,41 @@ exports.resetPassword = async (req, res, next) => {
     await user.save();
 
     res.json({ success: true, data: { message: 'Password updated successfully. You can now log in.' } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Confirma el correo con el token del enlace. Repetirlo tambien responde bien
+// (doble clic, o un antivirus que abre los enlaces antes que la persona).
+exports.verifyEmail = async (req, res, next) => {
+  try {
+    const link = readVerificationToken(req.body.token);
+    const user = link && await User.findOne({ _id: link.id, email: link.email }).select('email_verified_at');
+    if (!user) {
+      return res.status(400).json({ success: false, error: 'Invalid or expired link. Please request a new one.', code: 'link_invalid' });
+    }
+    if (!user.email_verified_at) {
+      await User.updateOne({ _id: user._id }, { email_verified_at: new Date() });
+    }
+    res.json({ success: true, data: { verified: true } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.resendVerification = async (req, res, next) => {
+  try {
+    if (!needsEmailVerification(req.user)) {
+      return res.json({ success: true, data: { sent: false } });
+    }
+    try {
+      await sendVerificationEmail(req.user, req.body.lang);
+    } catch (err) {
+      console.error('[Correo] No se envio la verificacion:', err.message);
+      return res.status(502).json({ success: false, error: 'The email could not be sent. Try again later.', code: 'email_failed' });
+    }
+    res.json({ success: true, data: { sent: true } });
   } catch (error) {
     next(error);
   }

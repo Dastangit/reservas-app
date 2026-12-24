@@ -9,7 +9,7 @@ const {
   cancelByOwner, reportNoShow, respondNoShow, appealNoShow,
 } = require('../controllers/noShowController');
 const { noShowNote, noShowAnswer } = require('../middleware/noShowValidators');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorize, requireVerifiedEmail } = require('../middleware/auth');
 const { setTenant } = require('../middleware/tenant');
 const validate = require('../middleware/validate');
 
@@ -26,7 +26,7 @@ const router = express.Router();
 router.use(protect);
 router.use(setTenant);
 
-router.post('/', authorize('tourist'), [
+router.post('/', authorize('tourist'), requireVerifiedEmail, [
   body('property_id').notEmpty().withMessage('Property ID is required'),
   body('check_in').isISO8601().withMessage('Check-in date is required')
     .custom((value) => {

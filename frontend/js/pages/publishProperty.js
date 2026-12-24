@@ -1,6 +1,7 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { uploadedImageAttrs } from '../utils/validators.js';
 import { countryOptions } from '../utils/places.js';
 import { propertyTypeOptions } from '../utils/propertyTypes.js';
@@ -288,7 +289,7 @@ const PublishPropertyPage = {
         window.location.href = '/host/properties';
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('propertyForm.submitFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('propertyForm.submitFailed');
       errorEl.style.display = 'block';
     }
   }

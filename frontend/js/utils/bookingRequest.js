@@ -13,6 +13,7 @@ const ERROR_CODES = [
   'request_limit', 'accepted_limit', 'tourist_limit', 'debt_suspended',
   'request_expired', 'dates_taken', 'dates_blocked', 'no_spots', 'experience_unavailable',
   'marks_suspended', 'case_window', 'case_not_allowed', 'case_changed', 'case_reviewed', 'appeal_closed',
+  'email_unverified',
 ];
 export const bookingErrorText = (error) => (
   ERROR_CODES.includes(error?.code) ? t(`bookingRequest.error.${error.code}`) : error?.message || ''

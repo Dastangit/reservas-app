@@ -106,6 +106,7 @@ const RegisterPage = {
         password,
         ...contact.data,
         role,
+        lang: i18n.currentLang,
       });
 
       // Hosts y organizadores quedan pendientes de aprobacion: sin sesion todavia.

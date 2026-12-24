@@ -56,6 +56,7 @@ import AdminOrganizersPage from './pages/adminOrganizers.js';
 import AdminExperienceBookingsPage from './pages/adminExperienceBookings.js';
 import ForgotPasswordPage from './pages/forgotPassword.js';
 import ResetPasswordPage from './pages/resetPassword.js';
+import VerifyEmailPage from './pages/verifyEmail.js';
 import EditPropertyPage from './pages/editProperty.js';
 import HowItWorksPage from './pages/howItWorks.js';
 import TermsPage from './pages/terms.js';
@@ -118,6 +119,7 @@ router
   .addRoute('/register', routeHandler(RegisterPage))
   .addRoute('/forgot-password', routeHandler(ForgotPasswordPage))
   .addRoute('/reset-password', routeHandler(ResetPasswordPage))
+  .addRoute('/verify-email', routeHandler(VerifyEmailPage))
   .addRoute('/search', routeHandler(SearchPage))
   .addRoute('/property/:id', routeHandler(PropertyDetailPage))
   .addRoute('/booking/:propertyId', async (params) => {

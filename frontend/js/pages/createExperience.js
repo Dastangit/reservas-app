@@ -1,6 +1,7 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
 import { fetchProfile, needsContact, contactRequiredNotice } from '../utils/contactPhone.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
@@ -323,7 +324,7 @@ const CreateExperiencePage = {
         window.location.href = '/organizer/experiences';
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('createExperience.saveFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('createExperience.saveFailed');
       errorEl.style.display = 'block';
     }
   },

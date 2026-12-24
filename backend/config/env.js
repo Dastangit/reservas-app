@@ -21,6 +21,9 @@ module.exports = {
     subject: process.env.VAPID_SUBJECT || 'mailto:admin@example.com',
   },
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+  // Proveedor de correo (utils/mailer.js). Vacio = apagado: no se envia nada ni
+  // se exige confirmar el correo.
+  emailProvider: process.env.EMAIL_PROVIDER || '',
   // Buscador de direcciones (OpenStreetMap). Su politica pide un User-Agent
   // propio y como maximo 1 peticion por segundo (utils/nominatim.js).
   nominatimUrl: process.env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org',

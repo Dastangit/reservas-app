@@ -304,7 +304,13 @@
     "whatsappRoleNote": "Con anfitriones y organizadores no hacemos llamadas: hablamos por WhatsApp.",
     "whatsappNumber": "Número con WhatsApp",
     "whatsappNumberHint": "Si tu teléfono no tiene WhatsApp, escribe aquí el número que sí lo tiene, con el código de país.",
-    "whatsappRequired": "Escribe un número con WhatsApp, o marca que tu teléfono lo tiene."
+    "whatsappRequired": "Escribe un número con WhatsApp, o marca que tu teléfono lo tiene.",
+    "verifyEmailTitle": "Confirmar correo",
+    "verifyEmailChecking": "Comprobando el enlace…",
+    "verifyEmailDone": "Correo confirmado. Ya puedes enviar solicitudes o publicar.",
+    "verifyEmailInvalid": "El enlace no es válido o caducó. Entra en tu cuenta y pide otro desde tu perfil.",
+    "verifyEmailError": "No se pudo comprobar el enlace. Revisa tu conexión y vuelve a abrirlo.",
+    "verifyEmailAccount": "Ir a mi cuenta"
   },
   "dashboard": {
     "myBookings": "Mis reservas",
@@ -1586,7 +1592,8 @@
       "case_not_allowed": "Esta reserva ya no admite esa acción.",
       "case_changed": "La reserva cambió mientras tanto. Revisa cómo está ahora.",
       "case_reviewed": "Ya dejaste una reseña de esta reserva, así que no puedes avisar de una ausencia.",
-      "appeal_closed": "El plazo para reclamar terminó."
+      "appeal_closed": "El plazo para reclamar terminó.",
+      "email_unverified": "Confirma tu correo para continuar. Abre el enlace que te enviamos o pide otro desde tu perfil."
     }
   },
   "eventRequest": {
@@ -1646,7 +1653,13 @@
     "ownerRuleLateCancel": "Cancelar una reserva aceptada menos de 24 h antes de que empiece cuenta como media marca.",
     "ownerRuleNoShow": "No presentarte o no dar el servicio cuenta como una marca.",
     "ownerRuleAnswer": "Si un cliente dice que no te presentaste, tienes 72 h para responder. Si no respondes, vale su versión, y puedes reclamar durante 14 días más.",
-    "ownerRuleTwoMarks": "Con 2 marcas, tus anuncios se ocultan hasta que el administrador revise tu cuenta."
+    "ownerRuleTwoMarks": "Con 2 marcas, tus anuncios se ocultan hasta que el administrador revise tu cuenta.",
+    "emailUnverified": "Tu correo no está confirmado. Abre el enlace que te enviamos para poder enviar solicitudes o publicar.",
+    "emailResend": "Enviar otro enlace",
+    "emailSent": "Enlace enviado. Vale 24 horas; mira también en la carpeta de spam.",
+    "emailVerified": "Tu correo ya está confirmado.",
+    "emailLimit": "Ya pediste varios enlaces. Prueba de nuevo dentro de una hora.",
+    "emailFailed": "No se pudo enviar el correo. Prueba más tarde."
   },
   "noShow": {
     "adminOpen": "Caso de ausencia abierto",

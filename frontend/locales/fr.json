@@ -304,7 +304,13 @@
     "whatsappRoleNote": "Nous n’appelons pas les hôtes ni les organisateurs : nous échangeons sur WhatsApp.",
     "whatsappNumber": "Numéro WhatsApp",
     "whatsappNumberHint": "Si votre téléphone n’a pas WhatsApp, indiquez ici le numéro qui l’a, avec l’indicatif du pays.",
-    "whatsappRequired": "Indiquez un numéro WhatsApp, ou cochez que votre téléphone l’a."
+    "whatsappRequired": "Indiquez un numéro WhatsApp, ou cochez que votre téléphone l’a.",
+    "verifyEmailTitle": "Confirmer l'e-mail",
+    "verifyEmailChecking": "Vérification du lien…",
+    "verifyEmailDone": "E-mail confirmé. Vous pouvez maintenant envoyer des demandes ou publier.",
+    "verifyEmailInvalid": "Le lien n'est pas valide ou a expiré. Connectez-vous et demandez-en un autre depuis votre profil.",
+    "verifyEmailError": "Le lien n'a pas pu être vérifié. Vérifiez votre connexion et ouvrez-le à nouveau.",
+    "verifyEmailAccount": "Aller à mon compte"
   },
   "dashboard": {
     "myBookings": "Mes réservations",
@@ -1586,7 +1592,8 @@
       "case_not_allowed": "Cette réservation ne permet plus cette action.",
       "case_changed": "La réservation a changé entre-temps. Vérifiez son état actuel.",
       "case_reviewed": "Vous avez déjà laissé un avis sur cette réservation : vous ne pouvez plus signaler une absence.",
-      "appeal_closed": "Le délai pour contester est terminé."
+      "appeal_closed": "Le délai pour contester est terminé.",
+      "email_unverified": "Confirmez votre e-mail pour continuer. Ouvrez le lien que nous vous avons envoyé ou demandez-en un autre depuis votre profil."
     }
   },
   "eventRequest": {
@@ -1646,7 +1653,13 @@
     "ownerRuleLateCancel": "Annuler une réservation acceptée moins de 24 h avant le début compte pour une demi-marque.",
     "ownerRuleNoShow": "Ne pas vous présenter ou ne pas assurer le service compte pour une marque.",
     "ownerRuleAnswer": "Si un client indique que vous n’étiez pas là, vous avez 72 h pour répondre. Sans réponse, sa version est retenue et vous pouvez contester pendant 14 jours de plus.",
-    "ownerRuleTwoMarks": "Avec 2 marques, vos annonces sont masquées jusqu’à ce que l’administrateur examine votre compte."
+    "ownerRuleTwoMarks": "Avec 2 marques, vos annonces sont masquées jusqu’à ce que l’administrateur examine votre compte.",
+    "emailUnverified": "Votre e-mail n'est pas confirmé. Ouvrez le lien que nous vous avons envoyé pour pouvoir envoyer des demandes ou publier.",
+    "emailResend": "Envoyer un autre lien",
+    "emailSent": "Lien envoyé. Il est valable 24 heures ; regardez aussi dans les spams.",
+    "emailVerified": "Votre e-mail est déjà confirmé.",
+    "emailLimit": "Vous avez déjà demandé plusieurs liens. Réessayez dans une heure.",
+    "emailFailed": "L'e-mail n'a pas pu être envoyé. Réessayez plus tard."
   },
   "noShow": {
     "adminOpen": "Cas d’absence ouvert",

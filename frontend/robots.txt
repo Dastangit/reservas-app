@@ -10,6 +10,7 @@ Disallow: /booking/
 Disallow: /review/
 Disallow: /experience-bookings
 Disallow: /reset-password
+Disallow: /verify-email
 
 User-agent: GPTBot
 Allow: /

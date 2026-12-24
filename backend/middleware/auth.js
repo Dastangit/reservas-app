@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const User = require('../models/User');
 const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
+const { needsEmailVerification } = require('../utils/emailVerification');
 
 const getBearerToken = (req) => {
   const header = req.headers.authorization;
@@ -104,4 +105,15 @@ const requireWhatsapp = (req, res, next) => {
   next();
 };
 
-module.exports = { protect, optionalAuth, authorize, requireApproved, requirePhone, requireWhatsapp };
+// Para enviar una solicitud o publicar hay que haber confirmado el correo. No
+// se exige mientras no haya proveedor de correo (utils/mailer.js).
+const requireVerifiedEmail = (req, res, next) => {
+  if (needsEmailVerification(req.user)) {
+    return res.status(403).json({ success: false, error: 'Confirm your email first', code: 'email_unverified' });
+  }
+  next();
+};
+
+module.exports = {
+  protect, optionalAuth, authorize, requireApproved, requirePhone, requireWhatsapp, requireVerifiedEmail,
+};

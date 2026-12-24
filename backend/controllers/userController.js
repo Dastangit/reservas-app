@@ -2,6 +2,7 @@ const User = require('../models/User');
 const { touristStanding, touristUsage } = require('../utils/touristReputation');
 const { ownerResponseStats } = require('../utils/ownerReputation');
 const { activeMarks, marksExpireAt } = require('../utils/bookingRules');
+const { needsEmailVerification } = require('../utils/emailVerification');
 const { parsePagination } = require('../utils/helpers');
 const { normalizePhone, isValidPhone, PHONE_FORMAT_ERROR } = require('../utils/phone');
 const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
@@ -131,7 +132,8 @@ exports.getUsers = async (req, res, next) => {
 exports.getMyStanding = async (req, res, next) => {
   try {
     const { _id: id, role } = req.user;
-    const data = { role };
+    // Falta confirmar el correo (siempre false con el correo apagado).
+    const data = { role, email_unverified: needsEmailVerification(req.user) };
     if (role === 'tourist') {
       const [standing, used] = await Promise.all([
         touristStanding(id, req.tenantId), touristUsage(id, req.tenantId),
