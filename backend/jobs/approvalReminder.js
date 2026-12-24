@@ -47,7 +47,7 @@ const expirePendingRequests = async (now = new Date()) => {
     );
     if (result.modifiedCount !== 1) continue;
     expired += 1;
-    notifyUser(b.tourist_id, { messages: EXPIRED_TOURIST, url: `/bookings/${b._id}` });
+    notifyUser(b.tourist_id, { messages: EXPIRED_TOURIST, url: `/booking/summary/${b._id}` });
     notifyUser(b.host_id, { messages: EXPIRED_HOST, url: '/host/bookings' });
   }
   return expired;
@@ -69,7 +69,7 @@ const remindUpcomingStays = async (now = new Date()) => {
       { $set: { reminder_sent_at: now } },
     );
     if (result.modifiedCount === 1) {
-      notifyUser(b.tourist_id, { messages: UPCOMING_TOURIST, url: `/bookings/${b._id}` });
+      notifyUser(b.tourist_id, { messages: UPCOMING_TOURIST, url: `/booking/summary/${b._id}` });
     }
   }
   return upcoming.length;

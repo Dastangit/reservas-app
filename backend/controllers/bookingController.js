@@ -421,7 +421,7 @@ async function rejectOverlappingRequests({ tenantId, propertyId, start, end, exc
       { status: 'rejected', rejection_reason: reason },
       'system',
     );
-    if (done) pushTo(other.tourist_id, 'dates_taken', `/bookings/${other._id}`);
+    if (done) pushTo(other.tourist_id, 'dates_taken', `/booking/summary/${other._id}`);
   }
   return overlapping.length;
 }
@@ -507,7 +507,7 @@ exports.approveBooking = async (req, res, next) => {
       data: { booking_id: booking._id, status: 'approved', auto_rejected: autoRejected, notifications_sent: true },
     });
 
-    pushTo(touristId, 'approved', `/bookings/${booking._id}`);
+    pushTo(touristId, 'approved', `/booking/summary/${booking._id}`);
     if (booking.tourist_id?.email) {
       sendBookingApproved(booking.tourist_id.email, booking, booking.property_id).catch(() => {});
     }
@@ -544,7 +544,7 @@ exports.rejectBooking = async (req, res, next) => {
 
     res.json({ success: true, data: { booking_id: booking._id, status: 'rejected' } });
 
-    pushTo(booking.tourist_id._id, 'rejected', `/bookings/${booking._id}`);
+    pushTo(booking.tourist_id._id, 'rejected', `/booking/summary/${booking._id}`);
     if (booking.tourist_id?.email) {
       sendBookingRejected(booking.tourist_id.email, booking, req.body.reason).catch(() => {});
     }

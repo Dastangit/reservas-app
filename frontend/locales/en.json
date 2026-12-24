@@ -71,7 +71,7 @@
     },
     "step3": {
       "title": "Confirm",
-      "description": "Admin approves your booking within 24 hours"
+      "description": "The host accepts your request within 24 hours at most"
     },
     "step4": {
       "title": "Enjoy",
@@ -144,16 +144,12 @@
     "bookingId": "Booking ID:",
     "statusLabel": "Status:",
     "viewMyBookings": "View My Bookings",
-    "statusPendingApproval": "Pending Approval",
-    "statusApproved": "Approved",
     "statusRejected": "Rejected",
-    "statusCompleted": "Completed",
-    "statusCancelled": "Cancelled",
     "payAtStayLabel": "You pay the host on arrival",
     "bookFreeLabel": "Booking on Elysio",
     "bookFreeHint": "No fee, nothing to pay online",
     "free": "Free",
-    "requestNotice": "* We review your request, usually within 24 hours, and let you know by WhatsApp or email. You pay for the stay directly to the host.",
+    "requestNotice": "* The host answers within 24 hours at most; follow the status in My bookings. You pay for the stay directly to the host.",
     "payHostNote": "You pay for the stay directly to the host. Booking through Elysio is free."
   },
   "experience": {
@@ -330,12 +326,12 @@
       "pending_approval": {
         "title": "Request sent!",
         "subtitle": "Booking is free: you have nothing to pay now",
-        "message": "Your booking is pending approval. We usually review it within 24 hours and will let you know by WhatsApp or email. You can also check its status in My bookings."
+        "message": "The host answers within 24 hours at most. We will let you know in the app if you turn on notifications, and you can always check the status in My bookings."
       },
       "approved": {
         "title": "Booking approved!",
         "subtitle": "Your stay is confirmed",
-        "message": "The admin will contact you with check-in details."
+        "message": "You can now see the exact address and directions in My bookings. The host has your contact details to arrange your arrival."
       },
       "completed": {
         "title": "Stay completed",
@@ -344,13 +340,18 @@
       },
       "rejected": {
         "title": "Booking rejected",
-        "subtitle": "Your booking was not approved",
-        "message": "If you have questions, contact the admin."
+        "subtitle": "The host did not accept your request",
+        "message": "You can request other dates or another stay."
       },
       "cancelled": {
         "title": "Booking cancelled",
         "subtitle": "This booking is no longer active",
         "message": "You can make a new booking whenever you like."
+      },
+      "expired": {
+        "title": "Request expired",
+        "subtitle": "The host did not answer in time",
+        "message": "The host did not answer in time. You paid nothing: you can request other dates or another stay."
       }
     }
   },
@@ -563,10 +564,10 @@
       "touristStep1Desc": "Browse our catalog of verified accommodations around the world. Use filters to find the perfect place by location, price, number of guests, and amenities. You can search without logging in.",
       "touristStep2Title": "Send Your Request",
       "touristStep2Desc": "When you find the perfect property, select your dates and number of guests, accept what the stay offers and send your request. <strong>Booking is free</strong>: there is no fee and nothing to pay online. You pay for your stay directly to the host at the accommodation.",
-      "touristStep3Title": "Admin Approval",
-      "touristStep3Desc": "After you book, our admin team reviews your reservation. This typically takes less than 24 hours. We'll let you know by WhatsApp or email once your booking is approved or if there are any issues, and you can check its status in My bookings.",
+      "touristStep3Title": "The host answers",
+      "touristStep3Desc": "The host accepts or declines your request within 24 hours at most (sooner if your arrival is close). If they do not answer in time, the request expires and you can request another stay. The dates are not held until the host accepts. You can check the status in My bookings.",
       "touristStep4Title": "Enjoy Your Stay",
-      "touristStep4Desc": "Once approved, you'll receive check-in details. Pay the remainder of your stay directly at the accommodation. After your stay, leave a review to help other travelers!",
+      "touristStep4Desc": "Once the host accepts, you see the exact address and their contact details. Pay for your stay directly at the accommodation. Afterwards, leave a review to help other travelers.",
       "hostStep1Title": "Register as Host",
       "hostStep1Desc": "Create an account and select \"List my property\" as your role. Our team will review your application and approve your host account.",
       "hostStep2Title": "Publish Your Property",
@@ -574,13 +575,13 @@
       "hostStep3Title": "Get Approved",
       "hostStep3Desc": "Our admin team reviews your property listing to ensure it meets our quality standards. Once approved, your property becomes visible to tourists.",
       "hostStep4Title": "Receive Bookings",
-      "hostStep4Desc": "When tourists book your property, you'll be notified. After admin approval, you'll receive the guest's contact information to coordinate check-in details. The guest pays you directly at the accommodation, and once the stay is over you pay Elysio 10% of its price.",
+      "hostStep4Desc": "When a tourist requests your property, you decide: you see whether the guest is new or reliable, and accept or decline within 24 hours at most (6 hours if arrival is within 7 days, 1 hour if it is less than 24 hours away). A request does not hold your dates until you accept it. Once you accept, you receive the guest's contact details. The guest pays you directly at the accommodation, and once the stay is over you pay Elysio 10% of its price.",
       "remainderTitle": "Paying for Your Stay",
       "remainderDesc": "The stay is paid <strong>directly to the host at the accommodation</strong>, in cash. You have two options:",
       "remainderFull": "<strong>Full payment on arrival:</strong> Pay the entire amount when you check in",
       "remainderDaily": "<strong>Daily payment:</strong> Pay day by day during your stay (flexible option)",
       "cancellationImportant": "Important",
-      "cancellationDesc": "You can cancel your booking <strong>at no cost</strong> before it is approved: there is no fee to lose.",
+      "cancellationDesc": "You can cancel <strong>at no cost</strong>, even after the host accepts. Cancelling an accepted booking less than 24 hours before arrival counts as half a mark on your account; with 2 marks, you can only have one request and one booking at a time. Marks are cleared after a year without faults.",
       "cancellationRejected": "If your booking is rejected by the admin, we will let you know by WhatsApp or email. You have paid nothing, so there is nothing to refund.",
       "dastanName": "Support Team",
       "dastanEmail": "Email: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a><br>WhatsApp: <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>",
@@ -588,7 +589,7 @@
       "freeBookingDesc": "Sending a booking request costs you nothing:",
       "freeBookingNoFee": "The platform charges the tourist <strong>no fee</strong>",
       "freeBookingNothingOnline": "You pay nothing online: no card or account needed",
-      "freeBookingCancel": "You can cancel at no cost before your booking is approved",
+      "freeBookingCancel": "You can cancel at no cost, even after the host accepts",
       "commissionTitle": "For Hosts and Organizers: 10%",
       "commissionDesc": "Listing is free. For each service that ends thanks to Elysio (a stay or an event), you pay the platform 10%:",
       "commissionBase": "10% of the price set when booking, in the same currency",
@@ -617,8 +618,8 @@
       "s5Title": "5. Booking Process",
       "s5Content": "When you make a booking:",
       "s5Offer": "You are making an offer to rent the property for the selected dates",
-      "s5Approval": "The booking is subject to admin approval within 24 hours",
-      "s5Approved": "When the booking is approved, our team will contact you by WhatsApp or email to confirm it.",
+      "s5Approval": "The host accepts or declines the request within 24 hours at most; if they do not answer in time, it expires. A pending request does not hold the dates",
+      "s5Approved": "When the host accepts, the booking is confirmed and you see the exact address and their contact details in My bookings.",
       "s5Rejected": "If it is rejected, our team will notify you by WhatsApp or email",
       "s6Title": "6. Payments and Fees",
       "s6Intro": "Tourists pay nothing to the platform. The stay is paid directly to the host. Hosts and organizers pay the platform a commission on each completed service.",
@@ -626,8 +627,8 @@
       "s6RemainderDesc": "The stay is paid directly to the host at the accommodation, in cash",
       "s6RemainderMethods": "Payment methods and timing are arranged between you and the host",
       "s7Title": "7. Cancellation Policy",
-      "s7Cancel": "You may cancel your booking at no cost before admin approval",
-      "s7AfterApproval": "Once approved, cancellation terms are between you and the host",
+      "s7Cancel": "You may cancel your request or your accepted booking at no cost",
+      "s7AfterApproval": "Cancelling an accepted booking less than 24 hours before arrival counts as half a mark on your account. With 2 marks, the account is limited to one request and one booking at a time. Marks are cleared after a year without faults",
       "s7Rejected": "If the admin rejects your booking, nothing is charged, since booking is free",
       "s8Title": "8. Host Responsibilities",
       "s8Content": "Hosts agree to:",
@@ -738,14 +739,14 @@
       "q1Answer": "The booking process is simple:",
       "q1Step1": "<strong>Search:</strong> Browse properties without logging in. Use filters for location, price, guests, and amenities.",
       "q1Step2": "<strong>Book:</strong> Select your dates and send your booking request. <strong>Booking is free</strong>: there is no fee and nothing to pay online.",
-      "q1Step3": "<strong>Approval:</strong> Our admin team reviews your booking within 24 hours. We'll let you know by WhatsApp or email, and you can check its status in My bookings.",
+      "q1Step3": "<strong>Answer:</strong> The host accepts or declines your request within 24 hours at most. If they do not answer in time, it expires and you can request another stay. You can check the status in My bookings.",
       "q1Step4": "<strong>Stay:</strong> Once approved, you receive the host's contact info and check-in details. Pay for your stay directly at the accommodation.",
       "q2Question": "What happens if my booking is rejected?",
       "q2Answer": "If the admin rejects your booking, we'll let you know by WhatsApp or email with the reason (if provided), and you'll also see it in My bookings. Booking is free, so you have paid nothing and there is nothing to refund.",
       "q2Contact": "You can contact our admin team if you have questions about the rejection.",
       "q3Question": "Can I cancel my booking?",
-      "q3Answer": "You can cancel your booking <strong>at no cost</strong> before it is approved by the admin.",
-      "q3Approved": "Once your booking is approved, cancellation terms are between you and the host. We recommend communicating directly with the host to discuss any changes.",
+      "q3Answer": "Yes. You can cancel <strong>at no cost</strong>, both a request and a booking the host has already accepted.",
+      "q3Approved": "Cancelling an accepted booking less than 24 hours before arrival counts as half a mark on your account. If you are no longer going, cancel as soon as you can so the host gets the dates back.",
       "q4Question": "How do I pay for my booking?",
       "q4Answer": "Booking is <strong>free</strong>: you pay nothing to the platform. You pay for your stay directly to the host at the accommodation:",
       "q4Refund": "That money goes to the host and never passes through the platform, so the platform does not collect or refund it.",
@@ -1089,7 +1090,9 @@
       "personal": "Personal use",
       "external_booking": "Booked outside the platform",
       "other": "Other"
-    }
+    },
+    "requested": "Pending request",
+    "blockRejectsRequests": "There are pending requests for these dates: if you block them, they will be declined and the guests notified."
   },
   "auditLog": {
     "title": "Admin action log",
@@ -1529,5 +1532,42 @@
     "pushOn": "Notifications on.",
     "pushFailed": "Could not turn on notifications. Check the browser permissions.",
     "hiddenBadge": "Hidden: overdue 10%"
+  },
+  "bookingRequest": {
+    "accept": "Accept",
+    "decline": "Decline",
+    "hostIntro": "You accept each request yourself. A request does not hold your dates until you accept it, and it expires if you do not answer in time.",
+    "adminIntro": "Each host accepts their own requests. Use these buttons only when a host needs help.",
+    "tabClosed": "Closed",
+    "acceptConfirm": "Accept this request? The dates will be taken and the guest will get your contact details and the address.",
+    "accepted": "Request accepted. You can now see the guest's contact details.",
+    "autoRejected": "Requests for the same dates declined automatically: {n}.",
+    "declineReason": "Reason (optional; the guest will see it):",
+    "declined": "Request declined.",
+    "deadlineHost": "Answer before {date} ({left} left).",
+    "deadlineTourist": "The host has until {date} to answer ({left} left).",
+    "overdue": "The time to answer is over: this request is about to expire.",
+    "level": {
+      "new": "New guest",
+      "reliable": "Reliable guest",
+      "limited": "Limited account"
+    },
+    "completedServices": "Completed services",
+    "marks": "Marks for faults",
+    "emailVerified": "Email verified",
+    "cancelHint": "If you are no longer going, cancel for free to release the dates. Less than 24 h before arrival, it counts as half a mark on your account.",
+    "cancelLateHint": "If you are no longer going, you can cancel for free. As arrival is less than 24 h away, it will count as half a mark on your account.",
+    "cancelLateConfirm": "Arrival is less than 24 h away. Cancelling is free, but it will count as half a mark on your account. Cancel the booking?",
+    "reasonDatesTaken": "The stay accepted another booking for those dates.",
+    "reasonDatesBlocked": "The host blocked those dates.",
+    "error": {
+      "request_limit": "You have reached the maximum number of pending requests. Wait for an answer or cancel one before sending another.",
+      "accepted_limit": "You have reached the maximum number of upcoming bookings for your account. Complete or cancel one first.",
+      "tourist_limit": "This guest already has the maximum number of upcoming bookings for their account.",
+      "debt_suspended": "You cannot accept requests while you have an overdue 10% payment.",
+      "request_expired": "This request has already expired.",
+      "dates_taken": "You already accepted another booking for those dates.",
+      "dates_blocked": "Those dates are blocked in the calendar."
+    }
   }
 }

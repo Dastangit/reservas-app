@@ -2410,6 +2410,31 @@ img[src="/assets/placeholder.svg"] {
   color: var(--error-text);
 }
 
+/* Solicitud de reserva: nivel del cliente y plazo para responder */
+.status-badge.standing-reliable {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.status-badge.standing-limited {
+  background: var(--error-soft);
+  color: var(--error-text);
+}
+
+.tourist-standing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.booking-deadline {
+  margin-top: var(--space-sm);
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
 /* Status inline */
 .pending {
   display: inline-block;
@@ -3732,6 +3757,7 @@ img[src="/assets/placeholder.svg"] {
 .avail-swatch-blocked-host { background: var(--warning-fill); }
 .avail-swatch-blocked-admin { background: var(--secondary-fill); }
 .avail-swatch-reserved { background: var(--error-fill); }
+.avail-swatch-requested { background: var(--warning-soft); border: 1px dashed var(--warning-text); }
 
 .avail-hint {
   color: var(--text-light);
@@ -3797,6 +3823,8 @@ img[src="/assets/placeholder.svg"] {
 .avail-day-blocked-host { background: var(--warning-fill); color: var(--on-color); border-color: var(--warning-fill); }
 .avail-day-blocked-admin { background: var(--secondary-fill); color: var(--on-color); border-color: var(--secondary-fill); }
 .avail-day-reserved { background: var(--error-fill); color: var(--on-color); border-color: var(--error-fill); }
+.avail-day-requested { cursor: pointer; background: var(--warning-soft); color: var(--warning-text); border: 1.5px dashed var(--warning-text); }
+.avail-modal-warning { color: var(--warning-text); }
 .avail-day-selected { background: var(--accent-fill); color: var(--on-color); border-color: var(--accent-fill); }
 .avail-day-in-range-candidate { border-color: var(--accent); }
 

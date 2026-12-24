@@ -19,7 +19,7 @@ const DashboardTouristPage = {
 
           <div class="dashboard-tabs">
             <button class="tab-btn active" data-tab="all">${t('dashboard.all')}</button>
-            <button class="tab-btn" data-tab="pending">${t('dashboard.pending')}</button>
+            <button class="tab-btn" data-tab="pending_approval">${t('dashboard.pending')}</button>
             <button class="tab-btn" data-tab="approved">${t('dashboard.approved')}</button>
             <button class="tab-btn" data-tab="completed">${t('dashboard.completed')}</button>
           </div>

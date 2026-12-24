@@ -4,6 +4,7 @@ import auth from '../auth.js';
 import { validateInternationalPhone, sanitizePhone } from '../utils/validators.js';
 import { renderBookingReminderIfNeeded } from '../utils/onboarding.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatPlace } from '../utils/places.js';
 import { servicesDetailHtml } from '../utils/propertyServices.js';
@@ -201,7 +202,7 @@ const BookingFormPage = {
         window.location.href = `/booking/confirmation/${bookingId}`;
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('booking.failed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('booking.failed');
       errorEl.style.display = 'block';
     }
   }

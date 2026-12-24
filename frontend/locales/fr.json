@@ -71,7 +71,7 @@
     },
     "step3": {
       "title": "Confirmez",
-      "description": "L'admin approuve votre réservation dans les 24 heures"
+      "description": "L'hôte accepte votre demande en 24 heures au maximum"
     },
     "step4": {
       "title": "Profitez",
@@ -144,16 +144,12 @@
     "bookingId": "ID de réservation :",
     "statusLabel": "Statut :",
     "viewMyBookings": "Voir mes réservations",
-    "statusPendingApproval": "Approbation en attente",
-    "statusApproved": "Approuvée",
     "statusRejected": "Rejetée",
-    "statusCompleted": "Terminée",
-    "statusCancelled": "Annulée",
     "payAtStayLabel": "Vous payez l’hôte à l’arrivée",
     "bookFreeLabel": "Réserver sur Elysio",
     "bookFreeHint": "Sans frais, rien à payer en ligne",
     "free": "Gratuit",
-    "requestNotice": "* Nous examinons votre demande, généralement en moins de 24 heures, et vous prévenons par WhatsApp ou email. Vous réglez le séjour directement à l'hôte.",
+    "requestNotice": "* L'hôte répond en 24 heures au maximum ; suivez le statut dans Mes réservations. Vous réglez le séjour directement à l'hôte.",
     "payHostNote": "Vous réglez le séjour directement à l'hôte. Réserver sur Elysio est gratuit."
   },
   "experience": {
@@ -330,12 +326,12 @@
       "pending_approval": {
         "title": "Demande envoyée !",
         "subtitle": "Réserver est gratuit : vous n'avez rien à payer maintenant",
-        "message": "Votre réservation est en attente d'approbation. Nous l'examinons généralement en moins de 24 heures et vous prévenons par WhatsApp ou email. Vous pouvez aussi suivre son statut dans Mes réservations."
+        "message": "L'hôte répond en 24 heures au maximum. Nous vous préviendrons dans l'application si vous activez les notifications, et vous pouvez toujours suivre le statut dans Mes réservations."
       },
       "approved": {
         "title": "Réservation approuvée !",
         "subtitle": "Votre séjour est confirmé",
-        "message": "L'administrateur vous contactera avec les détails d'enregistrement."
+        "message": "Vous pouvez maintenant voir l'adresse exacte et l'itinéraire dans Mes réservations. L'hôte a vos coordonnées pour organiser votre arrivée."
       },
       "completed": {
         "title": "Séjour terminé",
@@ -344,13 +340,18 @@
       },
       "rejected": {
         "title": "Réservation refusée",
-        "subtitle": "Votre réservation n'a pas été approuvée",
-        "message": "Pour toute question, contactez l'administrateur."
+        "subtitle": "L'hôte n'a pas accepté votre demande",
+        "message": "Vous pouvez demander d'autres dates ou un autre logement."
       },
       "cancelled": {
         "title": "Réservation annulée",
         "subtitle": "Cette réservation n'est plus active",
         "message": "Vous pouvez faire une nouvelle réservation quand vous le souhaitez."
+      },
+      "expired": {
+        "title": "Demande expirée",
+        "subtitle": "L'hôte n'a pas répondu à temps",
+        "message": "L'hôte n'a pas répondu à temps. Vous n'avez rien payé : vous pouvez demander d'autres dates ou un autre logement."
       }
     }
   },
@@ -563,10 +564,10 @@
       "touristStep1Desc": "Parcourez notre catalogue d'hébergements vérifiés dans le monde entier. Utilisez les filtres pour trouver l'endroit parfait par localisation, prix, nombre d'hôtes et équipements. Vous pouvez rechercher sans vous connecter.",
       "touristStep2Title": "Envoyez votre demande",
       "touristStep2Desc": "Quand vous trouvez le logement idéal, choisissez vos dates et le nombre de voyageurs, acceptez ce que propose le logement et envoyez votre demande. <strong>Réserver est gratuit</strong> : aucuns frais et rien à payer en ligne. Vous réglez votre séjour directement à l'hôte sur place.",
-      "touristStep3Title": "Approbation de l'admin",
-      "touristStep3Desc": "Après votre réservation, notre équipe examine votre réservation. Cela prend généralement moins de 24 heures. Nous vous préviendrons par WhatsApp ou email une fois votre réservation approuvée ou en cas de problème, et vous pouvez suivre son statut dans Mes réservations.",
+      "touristStep3Title": "L'hôte répond",
+      "touristStep3Desc": "L'hôte accepte ou refuse votre demande en 24 heures au maximum (plus vite si votre arrivée est proche). S'il ne répond pas à temps, la demande expire et vous pouvez demander un autre logement. Les dates ne sont pas réservées tant que l'hôte n'a pas accepté. Vous pouvez suivre le statut dans Mes réservations.",
       "touristStep4Title": "Profitez de votre séjour",
-      "touristStep4Desc": "Une fois approuvée, vous recevrez les détails d'enregistrement. Payez le reste de votre séjour directement à l'hébergement. Après votre séjour, laissez un avis pour aider d'autres voyageurs!",
+      "touristStep4Desc": "Quand l'hôte accepte, vous voyez l'adresse exacte et ses coordonnées. Payez votre séjour directement à l'hébergement. Ensuite, laissez un avis pour aider d'autres voyageurs.",
       "hostStep1Title": "S'inscrire en tant qu'hôte",
       "hostStep1Desc": "Créez un compte et sélectionnez \"Publier ma propriété\" comme votre rôle. Notre équipe examinera votre demande et approuvera votre compte hôte.",
       "hostStep2Title": "Publier votre propriété",
@@ -574,13 +575,13 @@
       "hostStep3Title": "Obtenir l'approbation",
       "hostStep3Desc": "Notre équipe examine votre annonce pour s'assurer qu'elle respecte nos normes de qualité. Une fois approuvée, votre propriété devient visible pour les touristes.",
       "hostStep4Title": "Recevoir des réservations",
-      "hostStep4Desc": "Quand un voyageur réserve votre logement, vous êtes prévenu. Après l'approbation de l'administrateur, vous recevez les coordonnées du voyageur pour organiser l'arrivée. Le voyageur vous paie directement sur place et, une fois le séjour terminé, vous versez à Elysio 10 % de son prix.",
+      "hostStep4Desc": "Quand un voyageur demande votre logement, c'est vous qui décidez : vous voyez si le client est nouveau ou fiable, et vous acceptez ou refusez en 24 heures au maximum (6 heures si l'arrivée est dans 7 jours ou moins, 1 heure si elle est dans moins de 24 heures). Une demande n'occupe pas vos dates tant que vous ne l'avez pas acceptée. Dès que vous acceptez, vous recevez les coordonnées du voyageur. Le voyageur vous paie directement sur place et, une fois le séjour terminé, vous versez à Elysio 10 % de son prix.",
       "remainderTitle": "Paiement du séjour",
       "remainderDesc": "Le séjour se règle <strong>directement à l'hôte sur place</strong>, en espèces. Deux options :",
       "remainderFull": "<strong>Paiement complet à l'arrivée :</strong> réglez la totalité du montant à l'arrivée",
       "remainderDaily": "<strong>Paiement journalier:</strong> Payez jour par jour pendant votre séjour (option flexible)",
       "cancellationImportant": "Important",
-      "cancellationDesc": "Vous pouvez annuler votre réservation <strong>sans frais</strong> avant son approbation : il n'y a aucuns frais à perdre.",
+      "cancellationDesc": "Vous pouvez annuler <strong>sans frais</strong>, même après l'acceptation de l'hôte. Annuler une réservation acceptée à moins de 24 heures de l'arrivée compte comme une demi-marque sur votre compte ; avec 2 marques, vous ne pouvez avoir qu'une demande et une réservation à la fois. Les marques sont effacées après un an sans manquement.",
       "cancellationRejected": "Si l'administrateur rejette votre réservation, nous vous prévenons par WhatsApp ou email. Vous n'avez rien payé, il n'y a donc rien à rembourser.",
       "dastanName": "Équipe de support",
       "dastanEmail": "Email: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a><br>WhatsApp: <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>",
@@ -588,7 +589,7 @@
       "freeBookingDesc": "Envoyer une demande de réservation ne vous coûte rien :",
       "freeBookingNoFee": "La plateforme ne facture <strong>aucuns frais</strong> au voyageur",
       "freeBookingNothingOnline": "Vous ne payez rien en ligne : ni carte ni compte nécessaires",
-      "freeBookingCancel": "Vous pouvez annuler sans frais avant l'approbation de votre réservation",
+      "freeBookingCancel": "Vous pouvez annuler sans frais, même après l'acceptation de l'hôte",
       "commissionTitle": "Pour les hôtes et organisateurs : 10 %",
       "commissionDesc": "La publication est gratuite. Pour chaque service terminé grâce à Elysio (un séjour ou un événement), vous versez 10 % à la plateforme :",
       "commissionBase": "10 % du prix fixé à la réservation, dans la même devise",
@@ -617,8 +618,8 @@
       "s5Title": "5. Processus de réservation",
       "s5Content": "Lorsque vous faites une réservation:",
       "s5Offer": "Vous faites une offre pour louer la propriété pour les dates sélectionnées",
-      "s5Approval": "La réservation est soumise à l'approbation de l'admin dans les 24 heures",
-      "s5Approved": "Lorsque la réservation est approuvée, notre équipe vous contacte par WhatsApp ou e-mail pour la confirmer.",
+      "s5Approval": "L'hôte accepte ou refuse la demande en 24 heures au maximum ; s'il ne répond pas à temps, elle expire. Une demande en attente ne réserve pas les dates",
+      "s5Approved": "Quand l'hôte accepte, la réservation est confirmée et vous voyez l'adresse exacte et ses coordonnées dans Mes réservations.",
       "s5Rejected": "En cas de rejet, notre équipe vous prévient par WhatsApp ou email",
       "s6Title": "6. Paiements et frais",
       "s6Intro": "Le voyageur ne paie rien à la plateforme. Le séjour se règle directement à l'hôte. Les hôtes et organisateurs versent à la plateforme une commission sur chaque service terminé.",
@@ -626,8 +627,8 @@
       "s6RemainderDesc": "Le séjour se règle directement à l'hôte sur place, en espèces",
       "s6RemainderMethods": "Les méthodes et délais de paiement sont convenus entre vous et l'hôte",
       "s7Title": "7. Politique d'annulation",
-      "s7Cancel": "Vous pouvez annuler votre réservation sans frais avant l'approbation de l'administrateur",
-      "s7AfterApproval": "Une fois approuvée, les conditions d'annulation sont entre vous et l'hôte",
+      "s7Cancel": "Vous pouvez annuler votre demande ou votre réservation acceptée sans frais",
+      "s7AfterApproval": "Annuler une réservation acceptée à moins de 24 heures de l'arrivée compte comme une demi-marque sur votre compte. Avec 2 marques, le compte est limité à une demande et une réservation à la fois. Les marques sont effacées après un an sans manquement",
       "s7Rejected": "Si l'administrateur rejette votre réservation, rien n'est facturé, puisque la réservation est gratuite",
       "s8Title": "8. Responsabilités de l'hôte",
       "s8Content": "Les hôtes s'engagent à:",
@@ -738,14 +739,14 @@
       "q1Answer": "Le processus de réservation est simple:",
       "q1Step1": "<strong>Recherchez:</strong> Parcourez les propriétés sans vous connecter. Utilisez les filtres pour la localisation, le prix, les hôtes et les équipements.",
       "q1Step2": "<strong>Réserver :</strong> choisissez vos dates et envoyez votre demande de réservation. <strong>Réserver est gratuit</strong> : aucuns frais et rien à payer en ligne.",
-      "q1Step3": "<strong>Approbation:</strong> Notre équipe examine votre réservation dans les 24 heures. Nous vous préviendrons par WhatsApp ou email, et vous pouvez suivre son statut dans Mes réservations.",
+      "q1Step3": "<strong>Réponse :</strong> l'hôte accepte ou refuse votre demande en 24 heures au maximum. S'il ne répond pas à temps, elle expire et vous pouvez demander un autre logement. Vous pouvez suivre le statut dans Mes réservations.",
       "q1Step4": "<strong>Séjour :</strong> une fois la réservation approuvée, vous recevez les coordonnées de l'hôte et les détails d'arrivée. Vous réglez votre séjour directement sur place.",
       "q2Question": "Que se passe-t-il si ma réservation est rejetée?",
       "q2Answer": "Si l'administrateur rejette votre réservation, nous vous prévenons par WhatsApp ou email avec le motif (s'il est indiqué), et vous le voyez aussi dans Mes réservations. La réservation est gratuite : vous n'avez rien payé et il n'y a rien à rembourser.",
       "q2Contact": "Vous pouvez contacter notre équipe d'administration si vous avez des questions sur le rejet.",
       "q3Question": "Puis-je annuler ma réservation ?",
-      "q3Answer": "Vous pouvez annuler votre réservation <strong>sans frais</strong> avant son approbation par l'administrateur.",
-      "q3Approved": "Une fois votre réservation approuvée, les conditions d'annulation sont entre vous et l'hôte. Nous recommandons de communiquer directement avec l'hôte pour discuter de tout changement.",
+      "q3Answer": "Oui. Vous pouvez annuler <strong>sans frais</strong>, qu'il s'agisse d'une demande ou d'une réservation déjà acceptée par l'hôte.",
+      "q3Approved": "Annuler une réservation acceptée à moins de 24 heures de l'arrivée compte comme une demi-marque sur votre compte. Si vous ne venez plus, annulez dès que possible pour que l'hôte récupère ses dates.",
       "q4Question": "Comment puis-je payer ma réservation?",
       "q4Answer": "Réserver est <strong>gratuit</strong> : vous ne payez rien à la plateforme. Vous réglez votre séjour directement à l'hôte sur place :",
       "q4Refund": "Cet argent revient à l'hôte et ne passe jamais par la plateforme : elle ne l'encaisse ni ne le rembourse.",
@@ -1089,7 +1090,9 @@
       "personal": "Usage personnel",
       "external_booking": "Réservé hors plateforme",
       "other": "Autre"
-    }
+    },
+    "requested": "Demande en attente",
+    "blockRejectsRequests": "Il y a des demandes en attente pour ces dates : si vous les bloquez, elles seront refusées et les clients prévenus."
   },
   "auditLog": {
     "title": "Journal des actions admin",
@@ -1529,5 +1532,42 @@
     "pushOn": "Notifications activées.",
     "pushFailed": "Impossible d’activer les notifications. Vérifiez les autorisations du navigateur.",
     "hiddenBadge": "Masquée : 10 % en retard"
+  },
+  "bookingRequest": {
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "hostIntro": "Vous acceptez vous-même chaque demande. Une demande n'occupe pas vos dates tant que vous ne l'avez pas acceptée, et elle expire si vous ne répondez pas à temps.",
+    "adminIntro": "Chaque hôte accepte ses propres demandes. N'utilisez ces boutons que si un hôte a besoin d'aide.",
+    "tabClosed": "Closes",
+    "acceptConfirm": "Accepter cette demande ? Les dates seront occupées et le voyageur recevra vos coordonnées et l'adresse.",
+    "accepted": "Demande acceptée. Vous pouvez maintenant voir les coordonnées du voyageur.",
+    "autoRejected": "Demandes pour les mêmes dates refusées automatiquement : {n}.",
+    "declineReason": "Motif (facultatif ; le voyageur le verra) :",
+    "declined": "Demande refusée.",
+    "deadlineHost": "Répondez avant le {date} (il reste {left}).",
+    "deadlineTourist": "L'hôte a jusqu'au {date} pour répondre (il reste {left}).",
+    "overdue": "Le délai de réponse est terminé : cette demande va expirer.",
+    "level": {
+      "new": "Nouveau client",
+      "reliable": "Client fiable",
+      "limited": "Compte limité"
+    },
+    "completedServices": "Services honorés",
+    "marks": "Marques pour manquements",
+    "emailVerified": "E-mail vérifié",
+    "cancelHint": "Si vous ne venez plus, annulez gratuitement pour libérer les dates. À moins de 24 h de l'arrivée, cela compte comme une demi-marque sur votre compte.",
+    "cancelLateHint": "Si vous ne venez plus, vous pouvez annuler gratuitement. L'arrivée étant dans moins de 24 h, cela comptera comme une demi-marque sur votre compte.",
+    "cancelLateConfirm": "L'arrivée est dans moins de 24 h. Annuler est gratuit, mais cela comptera comme une demi-marque sur votre compte. Annuler la réservation ?",
+    "reasonDatesTaken": "Le logement a accepté une autre réservation pour ces dates.",
+    "reasonDatesBlocked": "L'hôte a bloqué ces dates.",
+    "error": {
+      "request_limit": "Vous avez atteint le maximum de demandes en attente. Attendez une réponse ou annulez-en une avant d'en envoyer une autre.",
+      "accepted_limit": "Vous avez atteint le maximum de réservations à venir pour votre compte. Terminez ou annulez-en une d'abord.",
+      "tourist_limit": "Ce client a déjà le maximum de réservations à venir pour son compte.",
+      "debt_suspended": "Vous ne pouvez pas accepter de demandes tant que vous avez 10 % en retard de paiement.",
+      "request_expired": "Cette demande a déjà expiré.",
+      "dates_taken": "Vous avez déjà accepté une autre réservation pour ces dates.",
+      "dates_blocked": "Ces dates sont bloquées dans le calendrier."
+    }
   }
 }

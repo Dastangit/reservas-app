@@ -99,8 +99,10 @@ const AvailabilityCalendar = {
   dayStatus(date) {
     const { blockedDates, bookings } = this._state;
 
+    // Solo lo aceptado ocupa el dia. Una solicitud pendiente no lo ocupa: se
+    // puede bloquear, y el backend rechaza entonces las que choquen.
     for (const b of bookings) {
-      if (date >= dateOnly(b.check_in) && date < dateOnly(b.check_out)) {
+      if (b.status !== 'pending_approval' && date >= dateOnly(b.check_in) && date < dateOnly(b.check_out)) {
         return { status: 'reserved' };
       }
     }
@@ -108,6 +110,10 @@ const AvailabilityCalendar = {
       if (date >= dateOnly(bd.start_date) && date < dateOnly(bd.end_date)) {
         return { status: bd.blocked_by === 'admin' ? 'blocked-admin' : 'blocked-host', block: bd };
       }
+    }
+    if (bookings.some((b) => b.status === 'pending_approval'
+      && date >= dateOnly(b.check_in) && date < dateOnly(b.check_out))) {
+      return { status: 'requested' };
     }
     return { status: 'free' };
   },
@@ -139,16 +145,15 @@ const AvailabilityCalendar = {
       const { status } = outOfRange ? { status: 'out' } : this.dayStatus(date);
 
       let extraClass = '';
-      if (selectionStart && !outOfRange && status === 'free') {
+      const selectable = !outOfRange && (status === 'free' || status === 'requested');
+      if (selectionStart && selectable) {
         if (isSameDay(date, selectionStart)) extraClass = ' avail-day-selected';
         else if (date > selectionStart) extraClass = ' avail-day-in-range-candidate';
       }
 
-      const clickable = !outOfRange && status === 'free';
-
       cells += `
         <div class="avail-day avail-day-${status}${extraClass}"
-             ${clickable ? `data-date="${iso}" data-clickable="1"` : ''}>
+             ${selectable ? `data-date="${iso}" data-clickable="1"` : ''}>
           <span>${d}</span>
         </div>`;
     }
@@ -188,6 +193,7 @@ const AvailabilityCalendar = {
           <span class="avail-legend-item"><i class="avail-swatch avail-swatch-blocked-host"></i> ${t('calendar.blockedByHost')}</span>
           <span class="avail-legend-item"><i class="avail-swatch avail-swatch-blocked-admin"></i> ${t('calendar.blockedByAdmin')}</span>
           <span class="avail-legend-item"><i class="avail-swatch avail-swatch-reserved"></i> ${t('calendar.reserved')}</span>
+          <span class="avail-legend-item"><i class="avail-swatch avail-swatch-requested"></i> ${t('calendar.requested')}</span>
         </div>
         <p class="avail-hint">${this._state.selectionStart ? t('calendar.pickEnd') : t('calendar.pickStart')}</p>
         <div class="avail-months">${monthsHtml}</div>
@@ -249,6 +255,9 @@ const AvailabilityCalendar = {
     const endExclusive = new Date(end);
     endExclusive.setDate(endExclusive.getDate() + 1);
 
+    const hitsRequests = this._state.bookings.some((b) => b.status === 'pending_approval'
+      && dateOnly(b.check_in) < endExclusive && dateOnly(b.check_out) > start);
+
     const modal = document.createElement('div');
     modal.id = 'avail-confirm-modal';
     modal.className = 'avail-modal-overlay';
@@ -256,6 +265,7 @@ const AvailabilityCalendar = {
       <div class="avail-modal">
         <h3>${t('calendar.confirmTitle')}</h3>
         <p>${t('calendar.confirmText').replace('{start}', `<strong>${formatDay(start)}</strong>`).replace('{end}', `<strong>${formatDay(end)}</strong>`)}</p>
+        ${hitsRequests ? `<p class="avail-modal-warning">${t('calendar.blockRejectsRequests')}</p>` : ''}
         <div class="form-group">
           <label for="avail-block-reason">${t('calendar.reasonLabel')}</label>
           <select id="avail-block-reason">

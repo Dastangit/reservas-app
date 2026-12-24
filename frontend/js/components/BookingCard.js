@@ -3,6 +3,7 @@ import { escapeHtml } from '../utils/escape.js';
 import i18n from '../i18n.js';
 import { offerChangedNoticeHtml, canComplain, complaintUrl } from '../utils/propertyServices.js';
 import { directionsUrl, isPoint } from '../utils/map.js';
+import { deadlineHtml, isRequestOverdue, standingHtml } from '../utils/bookingRequest.js';
 
 // La direccion exacta llega del backend solo con la reserva aprobada; antes,
 // el turista sabe cuando la recibira (evita dudas y reclamos).
@@ -63,6 +64,8 @@ const BookingCard = {
               ` : `<p class="field-hint">${t('bookingCard.contactAfterApproval')}</p>`}
             </div>
           ` : ''}
+          ${isHost ? standingHtml(booking.tourist_standing) : ''}
+          ${deadlineHtml(booking, mode)}
         </div>
         ${isAdmin ? `
           <div class="booking-card-actions">
@@ -96,6 +99,12 @@ const BookingCard = {
             ${canComplain(booking) && !booking.offer_changed_at ? `
               <a href="${complaintUrl(booking)}" data-link class="btn btn-outline btn-sm">${t('services.complainBtn')}</a>
             ` : ''}
+          </div>
+        ` : ''}
+        ${isHost && booking.status === 'pending_approval' && !isRequestOverdue(booking) ? `
+          <div class="booking-card-actions">
+            <button data-action="approveBooking" data-arg="${booking._id}" class="btn btn-success btn-sm">${t('bookingRequest.accept')}</button>
+            <button data-action="rejectBooking" data-arg="${booking._id}" class="btn btn-danger btn-sm">${t('bookingRequest.decline')}</button>
           </div>
         ` : ''}
         ${isHost && booking.status === 'approved' ? `

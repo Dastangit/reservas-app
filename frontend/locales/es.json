@@ -71,7 +71,7 @@
     },
     "step3": {
       "title": "Confirma",
-      "description": "El admin aprueba tu reserva en 24 horas"
+      "description": "El anfitrión acepta tu solicitud en 24 horas como máximo"
     },
     "step4": {
       "title": "Disfruta",
@@ -144,16 +144,12 @@
     "bookingId": "ID de reserva:",
     "statusLabel": "Estado:",
     "viewMyBookings": "Ver mis reservas",
-    "statusPendingApproval": "Aprobación pendiente",
-    "statusApproved": "Aprobada",
     "statusRejected": "Rechazada",
-    "statusCompleted": "Completada",
-    "statusCancelled": "Cancelada",
     "payAtStayLabel": "Pagas al anfitrión al llegar",
     "bookFreeLabel": "Reservar en Elysio",
     "bookFreeHint": "Sin tarifa, nada que pagar en línea",
     "free": "Gratis",
-    "requestNotice": "* Revisamos tu solicitud, normalmente en menos de 24 horas, y te avisamos por WhatsApp o correo. La estadía se la pagas directamente al anfitrión.",
+    "requestNotice": "* El anfitrión responde en 24 horas como máximo; sigue el estado en Mis reservas. La estadía se la pagas directamente al anfitrión.",
     "payHostNote": "La estadía se la pagas directamente al anfitrión. Reservar en Elysio es gratis."
   },
   "experience": {
@@ -330,12 +326,12 @@
       "pending_approval": {
         "title": "¡Solicitud enviada!",
         "subtitle": "Reservar es gratis: no tienes nada que pagar ahora",
-        "message": "Tu reserva está pendiente de aprobación. Normalmente la revisamos en menos de 24 horas y te avisaremos por WhatsApp o correo. También puedes ver su estado en Mis reservas."
+        "message": "El anfitrión responde en 24 horas como máximo. Te avisaremos en la app si activas los avisos, y siempre puedes ver el estado en Mis reservas."
       },
       "approved": {
         "title": "¡Reserva aprobada!",
         "subtitle": "Tu estancia está confirmada",
-        "message": "El administrador te contactará con los detalles del check-in."
+        "message": "Ya puedes ver la dirección exacta y cómo llegar en Mis reservas. El anfitrión tiene tu contacto para coordinar la llegada."
       },
       "completed": {
         "title": "Estancia completada",
@@ -344,13 +340,18 @@
       },
       "rejected": {
         "title": "Reserva rechazada",
-        "subtitle": "Tu reserva no fue aprobada",
-        "message": "Si tienes dudas, contacta al administrador."
+        "subtitle": "El anfitrión no aceptó tu solicitud",
+        "message": "Puedes pedir otras fechas u otro alojamiento."
       },
       "cancelled": {
         "title": "Reserva cancelada",
         "subtitle": "Esta reserva ya no está activa",
         "message": "Si quieres, puedes hacer una nueva reserva."
+      },
+      "expired": {
+        "title": "Solicitud caducada",
+        "subtitle": "El anfitrión no respondió a tiempo",
+        "message": "El anfitrión no respondió a tiempo. No pagaste nada: puedes pedir otras fechas u otro alojamiento."
       }
     }
   },
@@ -563,10 +564,10 @@
       "touristStep1Desc": "Explora nuestro catálogo de alojamientos verificados en todo el mundo. Usa filtros para encontrar el lugar perfecto por ubicación, precio, número de huéspedes y comodidades. Puedes buscar sin iniciar sesión.",
       "touristStep2Title": "Envía tu solicitud",
       "touristStep2Desc": "Cuando encuentres el alojamiento perfecto, elige las fechas y el número de huéspedes, acepta lo que ofrece el alojamiento y envía tu solicitud. <strong>Reservar es gratis</strong>: no hay tarifa ni nada que pagar en línea. La estadía se la pagas directamente al anfitrión en el alojamiento.",
-      "touristStep3Title": "Aprobación del admin",
-      "touristStep3Desc": "Después de reservar, nuestro equipo revisa tu reserva. Esto generalmente toma menos de 24 horas. Te avisaremos por WhatsApp o correo cuando tu reserva sea aprobada o si hay algún problema, y puedes ver su estado en Mis reservas.",
+      "touristStep3Title": "El anfitrión responde",
+      "touristStep3Desc": "El anfitrión acepta o rechaza tu solicitud en 24 horas como máximo (antes, si tu llegada está cerca). Si no responde a tiempo, la solicitud caduca y puedes pedir otro alojamiento. Hasta que la acepte, las fechas no quedan reservadas. Puedes ver el estado en Mis reservas.",
       "touristStep4Title": "Disfruta tu estadía",
-      "touristStep4Desc": "Una vez aprobada, recibirás los detalles de check-in. Paga el resto de tu estadía directamente en el alojamiento. Después de tu estadía, deja una reseña para ayudar a otros viajeros.",
+      "touristStep4Desc": "Cuando el anfitrión acepta, ves la dirección exacta y su contacto. Paga tu estadía directamente en el alojamiento. Después, deja una reseña para ayudar a otros viajeros.",
       "hostStep1Title": "Regístrate como anfitrión",
       "hostStep1Desc": "Crea una cuenta y selecciona \"Publicar mi alojamiento\" como tu rol. Nuestro equipo revisará tu solicitud y aprobará tu cuenta de anfitrión.",
       "hostStep2Title": "Publica tu alojamiento",
@@ -574,13 +575,13 @@
       "hostStep3Title": "Obtén aprobación",
       "hostStep3Desc": "Nuestro equipo revisa tu listing para asegurar que cumpla con nuestros estándares de calidad. Una vez aprobado, tu alojamiento se hace visible para los turistas.",
       "hostStep4Title": "Recibe reservas",
-      "hostStep4Desc": "Cuando un turista reserve tu alojamiento, te avisaremos. Tras la aprobación del admin, recibirás el contacto del huésped para coordinar la llegada. El huésped te paga directamente en el alojamiento y, cuando termina la estadía, le pagas a Elysio el 10 % de su precio.",
+      "hostStep4Desc": "Cuando un turista pide tu alojamiento, tú decides: ves si es un cliente nuevo o cumplidor, y aceptas o rechazas en 24 horas como máximo (6 horas si la llegada es en 7 días o menos, 1 hora si es en menos de 24 horas). Una solicitud no ocupa tus fechas hasta que la aceptas. Al aceptar, recibes el contacto del huésped. El huésped te paga directamente en el alojamiento y, cuando termina la estadía, le pagas a Elysio el 10 % de su precio.",
       "remainderTitle": "Pago de la estadía",
       "remainderDesc": "La estadía se paga <strong>directamente al anfitrión en el alojamiento</strong>, en efectivo. Tienes dos opciones:",
       "remainderFull": "<strong>Pago completo al llegar:</strong> paga el importe completo al hacer el check-in",
       "remainderDaily": "<strong>Pago diario:</strong> Paga día por día durante tu estadía (opción flexible)",
       "cancellationImportant": "Importante",
-      "cancellationDesc": "Puedes cancelar tu reserva <strong>sin costo</strong> antes de que se apruebe: no hay ninguna tarifa que perder.",
+      "cancellationDesc": "Puedes cancelar <strong>sin costo</strong>, también después de que el anfitrión acepte. Si cancelas una reserva aceptada con menos de 24 horas para la llegada, cuenta como media marca en tu cuenta; con 2 marcas, solo puedes tener una solicitud y una reserva a la vez. Las marcas se borran tras un año sin faltas.",
       "cancellationRejected": "Si el admin rechaza tu reserva, te avisaremos por WhatsApp o correo. No has pagado nada, así que no hay nada que devolver.",
       "dastanName": "Equipo de soporte",
       "dastanEmail": "Correo: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a><br>WhatsApp: <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>",
@@ -588,7 +589,7 @@
       "freeBookingDesc": "Enviar una solicitud de reserva no te cuesta nada:",
       "freeBookingNoFee": "La plataforma no le cobra <strong>ninguna tarifa</strong> al turista",
       "freeBookingNothingOnline": "No pagas nada en línea: no necesitas tarjeta ni cuenta",
-      "freeBookingCancel": "Puedes cancelar sin costo antes de que se apruebe tu reserva",
+      "freeBookingCancel": "Puedes cancelar sin costo, también después de que el anfitrión acepte",
       "commissionTitle": "Para anfitriones y organizadores: el 10 %",
       "commissionDesc": "Publicar es gratis. Por cada servicio que termina gracias a Elysio (una estadía o un evento), le pagas a la plataforma el 10 %:",
       "commissionBase": "El 10 % del precio fijado al reservar, en la misma moneda",
@@ -617,8 +618,8 @@
       "s5Title": "5. Proceso de reserva",
       "s5Content": "Cuando haces una reserva:",
       "s5Offer": "Estás haciendo una oferta para alquilar la propiedad en las fechas seleccionadas",
-      "s5Approval": "La reserva está sujeta a aprobación del admin dentro de 24 horas",
-      "s5Approved": "Cuando se apruebe la reserva, nuestro equipo te contactará por WhatsApp o correo para confirmártela.",
+      "s5Approval": "El anfitrión acepta o rechaza la solicitud en 24 horas como máximo; si no responde a tiempo, caduca. Una solicitud pendiente no reserva las fechas",
+      "s5Approved": "Cuando el anfitrión acepta, la reserva queda confirmada y ves la dirección exacta y su contacto en Mis reservas.",
       "s5Rejected": "Si se rechaza, nuestro equipo te avisará por WhatsApp o correo",
       "s6Title": "6. Pagos y tarifas",
       "s6Intro": "El turista no le paga nada a la plataforma. La estadía se le paga directamente al anfitrión. Los anfitriones y organizadores le pagan a la plataforma una comisión por cada servicio terminado.",
@@ -626,8 +627,8 @@
       "s6RemainderDesc": "La estadía se le paga directamente al anfitrión en el alojamiento, en efectivo",
       "s6RemainderMethods": "Los métodos y horarios de pago se acuerdan entre tú y el anfitrión",
       "s7Title": "7. Política de cancelación",
-      "s7Cancel": "Puedes cancelar tu reserva sin costo antes de la aprobación del admin",
-      "s7AfterApproval": "Una vez aprobada, los términos de cancelación son entre tú y el anfitrión",
+      "s7Cancel": "Puedes cancelar tu solicitud o tu reserva aceptada sin costo",
+      "s7AfterApproval": "Cancelar una reserva aceptada con menos de 24 horas para la llegada cuenta como media marca en tu cuenta. Con 2 marcas, la cuenta queda limitada a una solicitud y una reserva a la vez. Las marcas se borran tras un año sin faltas",
       "s7Rejected": "Si el admin rechaza tu reserva, no se cobra nada, porque reservar es gratis",
       "s8Title": "8. Responsabilidades del anfitrión",
       "s8Content": "Los anfitriones acuerdan:",
@@ -738,14 +739,14 @@
       "q1Answer": "El proceso de reserva es simple:",
       "q1Step1": "<strong>Busca:</strong> Explora alojamientos sin iniciar sesión. Usa filtros por ubicación, precio, huéspedes y comodidades.",
       "q1Step2": "<strong>Reserva:</strong> elige tus fechas y envía tu solicitud de reserva. <strong>Reservar es gratis</strong>: no hay tarifa ni nada que pagar en línea.",
-      "q1Step3": "<strong>Aprobación:</strong> Nuestro equipo revisa tu reserva dentro de 24 horas. Te avisaremos por WhatsApp o correo, y puedes ver el estado en Mis reservas.",
+      "q1Step3": "<strong>Respuesta:</strong> el anfitrión acepta o rechaza tu solicitud en 24 horas como máximo. Si no responde a tiempo, caduca y puedes pedir otro alojamiento. Puedes ver el estado en Mis reservas.",
       "q1Step4": "<strong>Estadía:</strong> una vez aprobada, recibes el contacto del anfitrión y los detalles de llegada. La estadía la pagas directamente en el alojamiento.",
       "q2Question": "¿Qué pasa si mi reserva es rechazada?",
       "q2Answer": "Si el admin rechaza tu reserva, te avisaremos por WhatsApp o correo con el motivo (si se indica), y también lo verás en Mis reservas. Reservar es gratis, así que no has pagado nada y no hay nada que devolver.",
       "q2Contact": "Puedes contactar a nuestro equipo de administración si tienes preguntas sobre el rechazo.",
       "q3Question": "¿Puedo cancelar mi reserva?",
-      "q3Answer": "Puedes cancelar tu reserva <strong>sin costo</strong> antes de que el admin la apruebe.",
-      "q3Approved": "Una vez que tu reserva sea aprobada, los términos de cancelación son entre tú y el anfitrión. Recomendamos comunicarte directamente con el anfitrión para discutir cualquier cambio.",
+      "q3Answer": "Sí. Puedes cancelar <strong>sin costo</strong>, tanto una solicitud como una reserva que el anfitrión ya aceptó.",
+      "q3Approved": "Si cancelas una reserva aceptada con menos de 24 horas para la llegada, cuenta como media marca en tu cuenta. Si ya no vas, cancela cuanto antes para que el anfitrión recupere las fechas.",
       "q4Question": "¿Cómo pago mi reserva?",
       "q4Answer": "Reservar es <strong>gratis</strong>: no le pagas nada a la plataforma. La estadía se la pagas directamente al anfitrión en el alojamiento:",
       "q4Refund": "Ese dinero es para el anfitrión y nunca pasa por la plataforma, así que la plataforma no lo cobra ni lo devuelve.",
@@ -1089,7 +1090,9 @@
       "personal": "Uso personal",
       "external_booking": "Reserva fuera de la plataforma",
       "other": "Otro"
-    }
+    },
+    "requested": "Solicitud pendiente",
+    "blockRejectsRequests": "Hay solicitudes pendientes para estas fechas: si las bloqueas, se rechazarán y se avisará a los clientes."
   },
   "auditLog": {
     "title": "Registro de acciones admin",
@@ -1529,5 +1532,42 @@
     "pushOn": "Avisos activados.",
     "pushFailed": "No se pudieron activar los avisos. Revisa los permisos del navegador.",
     "hiddenBadge": "Oculto: 10 % vencido"
+  },
+  "bookingRequest": {
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "hostIntro": "Aceptas tú cada solicitud. Una solicitud no ocupa tus fechas hasta que la aceptas, y caduca si no respondes a tiempo.",
+    "adminIntro": "Cada anfitrión acepta sus solicitudes. Usa estos botones solo si necesita ayuda.",
+    "tabClosed": "Cerradas",
+    "acceptConfirm": "¿Aceptar esta solicitud? Las fechas quedarán ocupadas y el huésped recibirá tu contacto y la dirección.",
+    "accepted": "Solicitud aceptada. Ya puedes ver el contacto del huésped.",
+    "autoRejected": "Solicitudes para las mismas fechas rechazadas automáticamente: {n}.",
+    "declineReason": "Motivo (opcional; lo verá el huésped):",
+    "declined": "Solicitud rechazada.",
+    "deadlineHost": "Responde antes del {date} (quedan {left}).",
+    "deadlineTourist": "El anfitrión tiene hasta el {date} para responder (quedan {left}).",
+    "overdue": "El plazo para responder terminó: esta solicitud va a caducar.",
+    "level": {
+      "new": "Cliente nuevo",
+      "reliable": "Cliente cumplidor",
+      "limited": "Cuenta limitada"
+    },
+    "completedServices": "Servicios cumplidos",
+    "marks": "Marcas por faltas",
+    "emailVerified": "Correo verificado",
+    "cancelHint": "Si ya no vas, cancela gratis para liberar las fechas. Con menos de 24 h para la llegada, cuenta como media marca en tu cuenta.",
+    "cancelLateHint": "Si ya no vas, puedes cancelar gratis. Como faltan menos de 24 h para la llegada, contará como media marca en tu cuenta.",
+    "cancelLateConfirm": "Faltan menos de 24 h para la llegada. Cancelar es gratis, pero contará como media marca en tu cuenta. ¿Cancelar la reserva?",
+    "reasonDatesTaken": "El alojamiento aceptó otra reserva para esas fechas.",
+    "reasonDatesBlocked": "El anfitrión bloqueó esas fechas.",
+    "error": {
+      "request_limit": "Ya tienes el máximo de solicitudes pendientes. Espera una respuesta o cancela una antes de enviar otra.",
+      "accepted_limit": "Ya tienes el máximo de reservas próximas que permite tu cuenta. Completa o cancela una primero.",
+      "tourist_limit": "Este cliente ya tiene el máximo de reservas próximas que permite su cuenta.",
+      "debt_suspended": "No puedes aceptar solicitudes mientras tengas un 10 % vencido.",
+      "request_expired": "Esta solicitud ya caducó.",
+      "dates_taken": "Ya aceptaste otra reserva para esas fechas.",
+      "dates_blocked": "Esas fechas están bloqueadas en el calendario."
+    }
   }
 }

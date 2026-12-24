@@ -2,6 +2,7 @@ import api from '../api.js';
 import { formatDate } from '../utils/formatters.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { deadlineHtml, rejectionReasonText } from '../utils/bookingRequest.js';
 
 // Icono y textos segun el estado real de la reserva: la pagina se puede abrir
 // en cualquier momento (enlace), no solo justo despues de reservar.
@@ -11,6 +12,7 @@ const STATUS_VIEW = {
   approved: { icon: '&#10003;', tone: 'approved' },
   completed: { icon: '&#10003;', tone: 'completed' },
   rejected: { icon: '&#10007;', tone: 'cancelled' },
+  expired: { icon: '&#8505;', tone: 'pending' },
   cancelled: { icon: '&#10007;', tone: 'cancelled' },
 };
 
@@ -67,7 +69,8 @@ const BookingConfirmationPage = {
               <div class="confirmation-message">
                 <p><strong>${t('confirmation.whatNext')}</strong></p>
                 <p>${text('message')}</p>
-                ${booking.status === 'rejected' && booking.rejection_reason ? `<p><strong>${t('confirmation.reason')}</strong> ${escapeHtml(booking.rejection_reason)}</p>` : ''}
+                ${deadlineHtml(booking, 'tourist')}
+                ${booking.status === 'rejected' && booking.rejection_reason ? `<p><strong>${t('confirmation.reason')}</strong> ${escapeHtml(rejectionReasonText(booking.rejection_reason))}</p>` : ''}
               </div>
               
               <div class="confirmation-contact">

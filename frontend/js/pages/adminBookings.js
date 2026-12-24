@@ -2,6 +2,7 @@ import api from '../api.js';
 import BookingCard from '../components/BookingCard.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 
 const AdminBookingsPage = {
   async render() {
@@ -15,6 +16,7 @@ const AdminBookingsPage = {
       <div class="admin-bookings-page">
         <div class="container">
           <h1>${t('admin.manageBookings')}</h1>
+          <p class="subtitle">${t('bookingRequest.adminIntro')}</p>
           
           <div class="dashboard-tabs">
             <button class="tab-btn active" data-tab="all">${t('dashboard.all')}</button>
@@ -22,6 +24,7 @@ const AdminBookingsPage = {
             <button class="tab-btn" data-tab="approved">${t('dashboard.approved')}</button>
             <button class="tab-btn" data-tab="completed">${t('dashboard.completed')}</button>
             <button class="tab-btn" data-tab="rejected">${t('booking.statusRejected')}</button>
+            <button class="tab-btn" data-tab="expired">${t('bookingCard.status.expired')}</button>
           </div>
           
           <div id="bookings-list">
@@ -51,7 +54,7 @@ const AdminBookingsPage = {
         alert(i18n.t('admin.bookingApproved'));
         this.loadBookings('all');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
@@ -63,7 +66,7 @@ const AdminBookingsPage = {
           alert(i18n.t('admin.bookingRejected'));
           this.loadBookings('all');
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
         }
       }
     };
@@ -74,7 +77,7 @@ const AdminBookingsPage = {
         alert(i18n.t('host.bookingCompleted'));
         this.loadBookings('all');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
@@ -88,7 +91,7 @@ const AdminBookingsPage = {
           alert(i18n.t('admin.hostNoPhoneRegistered'));
         }
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
@@ -103,7 +106,7 @@ const AdminBookingsPage = {
           alert(i18n.t('admin.touristNoPhoneRegistered'));
         }
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
@@ -118,7 +121,7 @@ const AdminBookingsPage = {
           alert(i18n.t('admin.touristNoEmailRegistered'));
         }
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 

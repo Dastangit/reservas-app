@@ -3,6 +3,10 @@ import { formatCurrency, formatDate } from '../utils/formatters.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { statusLabel } from '../utils/statusLabel.js';
+import {
+  bookingErrorText, canCancelBooking, deadlineHtml, isLateCancel, rejectionReasonText,
+} from '../utils/bookingRequest.js';
 import {
   servicesDetailHtml, offerChangedNoticeHtml, canComplain, complaintUrl,
 } from '../utils/propertyServices.js';
@@ -34,10 +38,13 @@ const BookingSummaryPage = {
               <div class="booking-header">
                 <h2>${escapeHtml(booking.property_id?.name || t('booking.propertyFallback'))}</h2>
                 <span class="status-badge ${escapeHtml(booking.status)}">
-                  ${escapeHtml(this.statusLabel(booking.status))}
+                  ${escapeHtml(statusLabel('bookingCard.status', booking.status))}
                 </span>
               </div>
               
+              ${deadlineHtml(booking, 'tourist')}
+              ${booking.status === 'expired' ? `<p>${t('confirmation.status.expired.message')}</p>` : ''}
+              ${booking.status === 'rejected' && booking.rejection_reason ? `<p><strong>${t('confirmation.reason')}</strong> ${escapeHtml(rejectionReasonText(booking.rejection_reason))}</p>` : ''}
               ${offerChangedNoticeHtml(booking)}
 
               <div class="booking-body">
@@ -67,9 +74,10 @@ const BookingSummaryPage = {
                   <p><strong>${escapeHtml(t('booking.phoneLabel').replace(' (WhatsApp) *', ''))}:</strong> ${escapeHtml(booking.tourist_data?.phone || 'N/A')}</p>
                 </div>
                 
-                ${booking.status === 'pending_approval' ? `
+                ${canCancelBooking(booking) && auth.getRole() === 'tourist' ? `
                   <div class="booking-actions">
-                    <button data-action="cancelBooking" data-arg="${booking._id}" class="btn btn-danger">${t('booking.cancelBookingBtn')}</button>
+                    ${booking.status === 'approved' ? `<p class="field-hint">${t(isLateCancel(booking) ? 'bookingRequest.cancelLateHint' : 'bookingRequest.cancelHint')}</p>` : ''}
+                    <button data-action="cancelBooking" data-arg="${booking._id}" data-arg2="${isLateCancel(booking) ? 'late' : ''}" class="btn btn-danger">${t('booking.cancelBookingBtn')}</button>
                   </div>
                 ` : ''}
                 
@@ -108,28 +116,17 @@ const BookingSummaryPage = {
   },
 
   init() {
-    window.cancelBooking = async (bookingId) => {
-      if (confirm(i18n.t('booking.confirmCancel'))) {
+    window.cancelBooking = async (bookingId, late) => {
+      if (confirm(i18n.t(late === 'late' ? 'bookingRequest.cancelLateConfirm' : 'booking.confirmCancel'))) {
         try {
           await api.post(`/bookings/${bookingId}/cancel`);
           alert(i18n.t('booking.cancelled'));
           window.location.href = '/dashboard';
         } catch (error) {
-          alert(i18n.t('booking.cancelFailed') + error.message);
+          alert(i18n.t('booking.cancelFailed') + bookingErrorText(error));
         }
       }
     };
-  },
-
-  statusLabel(status) {
-    const key = {
-      pending_approval: 'statusPendingApproval',
-      approved: 'statusApproved',
-      rejected: 'statusRejected',
-      completed: 'statusCompleted',
-      cancelled: 'statusCancelled',
-    }[status];
-    return key ? i18n.t(`booking.${key}`) : status.replace(/_/g, ' ').toUpperCase();
   }
 };
 
