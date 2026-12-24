@@ -62,7 +62,7 @@ import HowItWorksPage from './pages/howItWorks.js';
 import TermsPage from './pages/terms.js';
 import PrivacyPage from './pages/privacy.js';
 import FAQPage from './pages/faq.js';
-import { initPwaInstall } from './utils/pwaInstall.js';
+import { initPwaInstall, updateInstallBanner } from './utils/pwaInstall.js';
 import seo from './utils/seo.js';
 
 async function renderPage(page) {
@@ -70,6 +70,7 @@ async function renderPage(page) {
   if (!app) return;
 
   window.scrollTo(0, 0);
+  updateInstallBanner();
 
   const html = typeof page.render === 'function'
     ? await page.render()

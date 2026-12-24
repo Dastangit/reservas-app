@@ -5,6 +5,9 @@ import { escapeHtml } from '../utils/escape.js';
 import seo from '../utils/seo.js';
 import { countryOptions, countryName, syncDestinationFilters, showResultsCount } from '../utils/places.js';
 import { propertyTypeOptions } from '../utils/propertyTypes.js';
+import { filtersToggleHtml, initFiltersPanel, closeFiltersPanel, showFiltersCount } from '../utils/filtersPanel.js';
+
+const FILTER_GROUPS = [['country'], ['city'], ['check_in', 'check_out'], ['min_price', 'max_price'], ['type']];
 
 const SearchPage = {
   meta() {
@@ -37,6 +40,7 @@ const SearchPage = {
           
           <div class="search-layout">
             <aside class="search-filters">
+              ${filtersToggleHtml()}
               <h3>${t('search.filters')}</h3>
               <form id="filter-form">
                 <div class="filter-group">
@@ -102,6 +106,7 @@ const SearchPage = {
   },
 
   async init() {
+    initFiltersPanel();
     const form = document.getElementById('filter-form');
     if (form) {
       form.addEventListener('submit', (e) => {
@@ -140,6 +145,7 @@ const SearchPage = {
     });
 
     window.history.pushState({}, '', url);
+    closeFiltersPanel();
     await this.loadProperties();
   },
 
@@ -158,6 +164,7 @@ const SearchPage = {
 
       const applied = response.data?.filters_applied || {};
       syncDestinationFilters('/search', applied);
+      showFiltersCount(FILTER_GROUPS);
       showResultsCount(countEl, `${total} ${i18n.t('search.resultsFound')}`, applied);
       seo.setListIndexable(total);
       grid.innerHTML = PropertyCard.renderGrid(properties);

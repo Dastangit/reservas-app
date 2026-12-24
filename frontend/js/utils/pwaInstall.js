@@ -52,7 +52,7 @@ function createInstallBanner({ onInstallClick, iosMode }) {
   } else {
     banner.innerHTML = `
       <span>${i18n.t('pwa.install')}</span>
-      <button type="button" id="pwa-install-btn" class="btn btn-primary btn-sm">${i18n.t('pwa.installBtn')}</button>
+      <button type="button" id="pwa-install-btn" class="btn btn-outline btn-sm">${i18n.t('pwa.installBtn')}</button>
       <button type="button" id="pwa-install-dismiss" class="pwa-install-dismiss" aria-label="${i18n.t('common.close')}">\u2715</button>
     `;
   }
@@ -69,21 +69,56 @@ function createInstallBanner({ onInstallClick, iosMode }) {
     document.getElementById('pwa-install-btn').addEventListener('click', async () => {
       if (!onInstallClick) return;
       const outcome = await onInstallClick();
-      if (outcome === 'accepted') {
-        removeBanner(banner);
-      }
+      if (outcome) removeBanner(banner);
     });
   }
 }
 
+// Donde el turista reserva no se muestra: taparia el boton de reservar.
+const BOOKING_PATHS = /^(\/(en|es|fr))?\/(property\/|booking\/(?!confirmation)|experiences\/)/;
+const CONFIRMATION_PATHS = /\/(booking\/confirmation\/|experience-bookings\/.+\/confirmation)/;
+
+// Cada sesion del navegador cuenta como una visita.
+function countVisit() {
+  try {
+    if (sessionStorage.getItem('visit_counted')) return;
+    sessionStorage.setItem('visit_counted', '1');
+    localStorage.setItem('visits', String((Number(localStorage.getItem('visits')) || 0) + 1));
+  } catch { /* sin almacenamiento no se cuenta */ }
+}
+
+// Solo a quien vuelve, o justo despues de enviar una reserva.
+function isWelcome() {
+  const path = window.location.pathname;
+  if (BOOKING_PATHS.test(path) || sessionStorage.getItem('pwa_install_dismissed')) return false;
+  return CONFIRMATION_PATHS.test(path) || Number(localStorage.getItem('visits')) >= 2;
+}
+
+// Funcion que muestra el banner cuando el navegador permite instalar.
+let showBanner = null;
+
+// Se llama en cada cambio de pagina.
+export function updateInstallBanner() {
+  if (!showBanner) return;
+  if (isWelcome()) {
+    showBanner();
+    return;
+  }
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) removeBanner(banner);
+}
+
 export function initPwaInstall(ready = Promise.resolve()) {
+  countVisit();
   if (isStandalone()) return; // ya está instalada, no molestar
-  if (sessionStorage.getItem('pwa_install_dismissed')) return;
   if (isDesktop()) return;
 
   if (isIos()) {
     // En iOS no hay evento que esperar -- mostramos las instrucciones directo.
-    ready.then(() => createInstallBanner({ iosMode: true }));
+    ready.then(() => {
+      showBanner = () => createInstallBanner({ iosMode: true });
+      updateInstallBanner();
+    });
     return;
   }
 
@@ -91,15 +126,19 @@ export function initPwaInstall(ready = Promise.resolve()) {
     event.preventDefault();
     deferredPrompt = event;
 
-    ready.then(() => createInstallBanner({
-      iosMode: false,
-      onInstallClick: async () => {
-        if (!deferredPrompt) return null;
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        return outcome;
-      },
-    }));
+    ready.then(() => {
+      showBanner = () => createInstallBanner({
+        iosMode: false,
+        onInstallClick: async () => {
+          if (!deferredPrompt) return null;
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          showBanner = null; // el aviso del navegador solo se puede usar una vez
+          return outcome;
+        },
+      });
+      updateInstallBanner();
+    });
   });
 }

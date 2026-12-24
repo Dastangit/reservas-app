@@ -10,6 +10,7 @@ import { isPoint, showAreaMap } from '../utils/map.js';
 import { nearPlacesButtonHtml, nearPlacesListHtml, bindNearPlaces } from '../utils/nearPlaces.js';
 import { paymentSplitHtml } from '../utils/paymentSplit.js';
 import { galleryImgAttrs, galleryAlt } from '../utils/images.js';
+import { bookBarHtml, initBookBar } from '../utils/bookBar.js';
 
 const PropertyDetailPage = {
   property: null,
@@ -188,11 +189,19 @@ const PropertyDetailPage = {
             </div>
           </div>
         </div>
+        ${bookBarHtml({
+    price: formatCurrency(p.price_per_night),
+    note: t('property.perNight'),
+    action: `<button type="button" class="btn btn-cta" id="book-bar-btn">${t('property.book')}</button>`,
+  })}
       </div>
     `;
   },
 
   init() {
+    if (!this.property) return;
+    initBookBar();
+
     // El mapa solo se descarga si el turista lo pide (ahorra datos en el movil).
     let mapPromise = null;
     const openMap = () => {

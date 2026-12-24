@@ -5,6 +5,9 @@ import { escapeHtml } from '../utils/escape.js';
 import seo from '../utils/seo.js';
 import { formatPlace, countryOptions, syncDestinationFilters, showResultsCount } from '../utils/places.js';
 import { cardImgAttrs } from '../utils/images.js';
+import { filtersToggleHtml, initFiltersPanel, closeFiltersPanel, showFiltersCount } from '../utils/filtersPanel.js';
+
+const FILTER_GROUPS = [['country'], ['city'], ['category'], ['audience']];
 
 const ExperiencesPage = {
   meta() {
@@ -33,6 +36,7 @@ const ExperiencesPage = {
 
           <div class="search-layout">
             <aside class="search-filters">
+              ${filtersToggleHtml()}
               <h3>${t('experience.filters')}</h3>
               <form id="filter-form">
                 <div class="filter-group">
@@ -75,6 +79,7 @@ const ExperiencesPage = {
   },
 
   async init() {
+    initFiltersPanel();
     const form = document.getElementById('filter-form');
     if (form) {
       form.addEventListener('submit', (e) => {
@@ -100,6 +105,7 @@ const ExperiencesPage = {
     });
 
     window.history.pushState({}, '', url);
+    closeFiltersPanel();
     this.loadExperiences();
   },
 
@@ -116,6 +122,7 @@ const ExperiencesPage = {
       const experiences = response.data?.experiences || [];
       const total = response.data?.total_count ?? experiences.length;
       syncDestinationFilters('/experiences', response.data?.filters_applied);
+      showFiltersCount(FILTER_GROUPS);
 
       showResultsCount(countEl, `${total} ${i18n.t('experience.resultsFound')}`, response.data?.filters_applied);
       seo.setListIndexable(total);
