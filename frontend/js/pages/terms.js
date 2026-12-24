@@ -51,7 +51,7 @@ const TermsPage = {
             <p>${i18n.t('pages.terms.s5Content')}</p>
             <ul>
               <li>${i18n.t('pages.terms.s5Offer')}</li>
-              <li>${i18n.t('pages.terms.s5Fee')}</li>
+              <li>${i18n.t('pages.terms.s5Free')}</li>
               <li>${i18n.t('pages.terms.s5Approval')}</li>
               <li>${i18n.t('pages.terms.s5Approved')}</li>
               <li>${i18n.t('pages.terms.s5Rejected')}</li>
@@ -61,26 +61,31 @@ const TermsPage = {
           <section class="legal-section">
             <h2>${i18n.t('pages.terms.s6Title')}</h2>
             <p>${i18n.t('pages.terms.s6Intro')}</p>
-            <p><strong>${i18n.t('pages.terms.s6BookingFee')}:</strong></p>
+            <p><strong>${i18n.t('pages.terms.s6Tourists')}:</strong></p>
             <ul>
-              <li>${i18n.t('pages.terms.s6Flat')}</li>
-              <li>${i18n.t('pages.terms.s6NonRefundable')}</li>
-              <li>${i18n.t('pages.terms.s6Processed')}</li>
-              <li>${i18n.t('pages.terms.s6Accepted')}</li>
+              <li>${i18n.t('pages.terms.s6NoFee')}</li>
             </ul>
             <p><strong>${i18n.t('pages.terms.s6Remainder')}:</strong></p>
             <ul>
               <li>${i18n.t('pages.terms.s6RemainderDesc')}</li>
               <li>${i18n.t('pages.terms.s6RemainderMethods')}</li>
             </ul>
+            <p><strong>${i18n.t('pages.terms.s6Commission')}:</strong></p>
+            <ul>
+              <li>${i18n.t('pages.terms.s6CommissionRate')}</li>
+              <li>${i18n.t('pages.terms.s6CommissionDue')}</li>
+              <li>${i18n.t('pages.terms.s6CommissionPay')}</li>
+              <li>${i18n.t('pages.terms.s6CommissionOverdue')}</li>
+            </ul>
           </section>
 
           <section class="legal-section">
             <h2>${i18n.t('pages.terms.s7Title')}</h2>
             <ul>
-              <li>${i18n.t('pages.terms.s7Fee')}</li>
               <li>${i18n.t('pages.terms.s7Cancel')}</li>
               <li>${i18n.t('pages.terms.s7AfterApproval')}</li>
+              <li>${i18n.t('pages.terms.s7NoShow')}</li>
+              <li>${i18n.t('pages.terms.s7Owner')}</li>
               <li>${i18n.t('pages.terms.s7Rejected')}</li>
               <li>${i18n.t('pages.terms.s7Complaint')}</li>
             </ul>

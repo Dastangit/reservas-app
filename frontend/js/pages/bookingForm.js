@@ -4,11 +4,14 @@ import auth from '../auth.js';
 import { validateInternationalPhone, sanitizePhone } from '../utils/validators.js';
 import { renderBookingReminderIfNeeded } from '../utils/onboarding.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
+import { loadRequestReminder } from '../components/AccountPanel.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatPlace } from '../utils/places.js';
 import { servicesDetailHtml } from '../utils/propertyServices.js';
 import { paymentSplitHtml } from '../utils/paymentSplit.js';
 import { cardImgAttrs } from '../utils/images.js';
+import { emailFieldHtml, initEmailField } from '../utils/contactPhone.js';
 
 const BookingFormPage = {
   property: null,
@@ -84,7 +87,6 @@ const BookingFormPage = {
                 </div>
               </div>
               ${paymentSplitHtml({ stayAmount: formatCurrency(total), stayDetail: `${nights} × ${formatCurrency(p.price_per_night)}` })}
-              <p class="fee-note">${t('booking.feeRefundNote')}</p>
               
               <div id="payment-options-section" class="payment-options">
                 <h3>${t('booking.paymentOptions')}</h3>
@@ -113,10 +115,7 @@ const BookingFormPage = {
                   <input type="text" id="tourist-name" value="${escapeHtml(auth.getUser()?.name || '')}" required>
                 </div>
                 
-                <div class="form-group">
-                  <label for="tourist-email">${t('auth.email')}</label>
-                  <input type="email" id="tourist-email" required>
-                </div>
+                ${emailFieldHtml({ id: 'tourist-email' })}
                 
                 <div class="form-group">
                   <label for="tourist-phone">${t('booking.phoneLabel')}</label>
@@ -127,8 +126,8 @@ const BookingFormPage = {
                 <div class="form-group">
                   <label for="contact-method">${t('booking.preferredContact')}</label>
                   <select id="contact-method">
-                    <option value="email">${t('auth.email')}</option>
                     <option value="whatsapp">WhatsApp</option>
+                    <option value="email">${t('auth.email')}</option>
                   </select>
                 </div>
                 
@@ -138,6 +137,8 @@ const BookingFormPage = {
                 </label>
                 <p class="field-hint">${t('services.refundRule')}</p>
 
+                <p class="field-hint" id="request-reminder"></p>
+
                 <div id="error-message" class="error-message" style="display:none;"></div>
                 
                 <button type="submit" class="btn btn-cta btn-block">
@@ -145,7 +146,7 @@ const BookingFormPage = {
                 </button>
                 
                 <p class="fee-notice" id="fee-notice">
-                   ${t('booking.feeNotice')}
+                   ${t('booking.requestNotice')}
                 </p>
               </form>
             </div>
@@ -156,8 +157,10 @@ const BookingFormPage = {
   },
 
   init() {
+    initEmailField({ id: 'tourist-email', phoneId: 'tourist-phone' });
     const form = document.getElementById('booking-confirm-form');
     if (form) {
+      loadRequestReminder();
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         await this.handleBooking();
@@ -188,7 +191,8 @@ const BookingFormPage = {
         name: document.getElementById('tourist-name')?.value,
         email: document.getElementById('tourist-email')?.value,
         phone,
-        contact_method: document.getElementById('contact-method')?.value,
+        // Sin correo solo se le puede escribir por WhatsApp.
+        contact_method: document.getElementById('tourist-email')?.value ? document.getElementById('contact-method')?.value : 'whatsapp',
         language: window.i18n?.currentLang || 'es',
       },
       offer_accepted: document.getElementById('offer-accepted')?.checked === true,
@@ -199,10 +203,10 @@ const BookingFormPage = {
 
       if (response.success) {
         const bookingId = response.data.booking_id;
-        window.location.href = `/payment/checkout?booking_id=${bookingId}`;
+        window.location.href = `/booking/confirmation/${bookingId}`;
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('booking.failed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('booking.failed');
       errorEl.style.display = 'block';
     }
   }

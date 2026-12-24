@@ -69,6 +69,38 @@ async function notifyAdmins(tenantId, { title, body, url, telegramBody }) {
   return summary;
 }
 
+// Push a todos los dispositivos de UN usuario (p. ej. un dueno con una deuda).
+// `messages` trae { es, en, fr } con { title, body }: cada dispositivo recibe
+// el de su idioma (PushSubscription.lang). Igual que notifyAdmins, nunca
+// lanza: los call sites no usan await. Devuelve { push_sent, push_failed }.
+async function notifyUser(userId, { messages, url }) {
+  const summary = { push_sent: 0, push_failed: 0 };
+  try {
+    if (!isPushConfigured() || !userId) return summary;
+    const subscriptions = await PushSubscription.find({ user_id: userId });
+    await Promise.all(subscriptions.map(async (sub) => {
+      const msg = messages[sub.lang] || messages.es;
+      try {
+        await webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: sub.keys },
+          JSON.stringify({ title: msg.title, body: msg.body, url: url || '/' }),
+        );
+        summary.push_sent += 1;
+      } catch (error) {
+        summary.push_failed += 1;
+        if (error.statusCode === 404 || error.statusCode === 410) {
+          await PushSubscription.deleteOne({ _id: sub._id }).catch(() => {});
+        } else {
+          console.error('[Push] Error enviando notificacion:', error.message);
+        }
+      }
+    }));
+  } catch (error) {
+    console.error('[Push] Error general en notifyUser:', error.message);
+  }
+  return summary;
+}
+
 // Estado de los canales, para el panel del admin.
 async function getNotificationStatus(tenantId) {
   const adminFilter = { role: 'admin' };
@@ -82,4 +114,4 @@ async function getNotificationStatus(tenantId) {
   };
 }
 
-module.exports = { notifyAdmins, getNotificationStatus };
+module.exports = { notifyAdmins, notifyUser, getNotificationStatus };

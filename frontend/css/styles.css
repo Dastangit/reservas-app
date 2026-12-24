@@ -1822,12 +1822,6 @@ img[src="/assets/placeholder.svg"] {
   white-space: nowrap;
 }
 
-.fee-note {
-  font-size: var(--fs-sm);
-  color: var(--text-light);
-  margin-top: var(--space-sm);
-}
-
 .booking-help {
   display: flex;
   align-items: center;
@@ -2411,9 +2405,146 @@ img[src="/assets/placeholder.svg"] {
 
 .status-badge.rejected,
 .status-badge.suspended,
+.status-badge.no_show,
+.booking-status.no_show,
 .booking-status.rejected {
   background: var(--error-soft);
   color: var(--error-text);
+}
+
+/* Solicitud de reserva: nivel del cliente y plazo para responder */
+.status-badge.standing-reliable {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.status-badge.standing-limited {
+  background: var(--error-soft);
+  color: var(--error-text);
+}
+
+.tourist-standing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.booking-deadline {
+  margin-top: var(--space-sm);
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+/* Ausencias («no vino»): caso en la tarjeta de la reserva y pagina del admin */
+.case-box {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+
+.case-box.is-open {
+  padding: var(--space-md);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.case-box.is-open .case-note {
+  color: inherit;
+}
+
+.case-fold summary {
+  display: inline-block;
+  padding: var(--space-sm) 0;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.case-text {
+  display: block;
+  width: 100%;
+  margin: var(--space-xs) 0 var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.case-note,
+.case-contact {
+  margin: var(--space-xs) 0;
+  color: var(--text-light);
+  overflow-wrap: anywhere;
+}
+
+#cases-list .booking-card {
+  margin-bottom: var(--space-md);
+}
+
+.case-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-md) 0;
+}
+
+.case-people p {
+  margin: var(--space-xs) 0;
+}
+
+.case-versions {
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+
+.case-versions li {
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--border);
+}
+
+.case-versions small {
+  color: var(--text-light);
+}
+
+.case-decision fieldset {
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  border: 0;
+}
+
+.case-decision fieldset label {
+  display: block;
+  padding: var(--space-sm) 0;
+}
+
+.admin-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: var(--space-md) 0;
+}
+
+#reputation-filters {
+  margin-bottom: var(--space-lg);
+}
+
+.reputation-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.commission-inline-form .reputation-check input {
+  flex: none;
 }
 
 /* Status inline */
@@ -2592,7 +2723,8 @@ img[src="/assets/placeholder.svg"] {
 .admin-reports-page,
 .admin-availability-page,
 .admin-orphaned-payments-page,
-.admin-host-commissions-page,
+.admin-commissions-page,
+.owner-commissions-page,
 .admin-password-resets-page,
 .admin-audit-log-page {
   padding: var(--space-2xl) 0;
@@ -2617,7 +2749,8 @@ img[src="/assets/placeholder.svg"] {
 .admin-reports-page h1,
 .admin-availability-page h1,
 .admin-orphaned-payments-page h1,
-.admin-host-commissions-page h1,
+.admin-commissions-page h1,
+.owner-commissions-page h1,
 .admin-password-resets-page h1,
 .admin-audit-log-page h1,
 .manage-properties-page h1,
@@ -2878,6 +3011,195 @@ img[src="/assets/placeholder.svg"] {
   border-radius: var(--radius-sm);
 }
 
+/* El 10 % por servicio: deudas agrupadas por dueno (admin) y lista del dueno. */
+.commission-debts {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-sm);
+}
+
+.commission-debt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--border-light);
+  font-size: var(--fs-sm);
+}
+
+.commission-debt-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 1 1 260px;
+}
+
+.commission-debt-meta {
+  flex-basis: 100%;
+  color: var(--text-light);
+}
+
+.commission-debt-tools {
+  flex-basis: 100%;
+}
+
+.commission-debt-tools summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+}
+
+.commission-inline-form,
+.commission-pay-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.commission-inline-form input,
+.commission-pay-form input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.commission-inline-form input:not([type="checkbox"]),
+.commission-inline-form select,
+.commission-pay-form input {
+  min-height: 44px;
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.commission-pay-hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-light);
+  font-size: var(--fs-xs);
+}
+
+.commission-notice {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  font-size: var(--fs-sm);
+}
+
+.commission-notice.is-suspended {
+  background: var(--error-soft);
+  border-color: var(--error-border);
+  color: var(--error-text);
+}
+
+.commission-notice p {
+  margin: var(--space-xs) 0;
+}
+
+.commission-notice a {
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.account-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  margin: var(--space-md) 0 var(--space-lg);
+}
+
+.account-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.account-panel-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.account-panel-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--space-md);
+  margin: 0;
+}
+
+.account-panel-facts dt {
+  font-size: var(--fs-sm);
+  color: var(--text-light);
+}
+
+.account-panel-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.account-panel-note {
+  margin: var(--space-md) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.account-panel-email {
+  margin-top: var(--space-md);
+  font-size: var(--fs-sm);
+}
+
+.account-panel-email p {
+  margin: 0 0 var(--space-sm);
+}
+
+#contact-search {
+  margin-bottom: var(--space-md);
+}
+
+.profile-card + .profile-card {
+  margin-top: var(--space-lg);
+}
+
+.contact-fix-form {
+  max-width: 420px;
+  margin-top: var(--space-sm);
+}
+
+.contact-fix-form .reputation-check {
+  margin-bottom: var(--space-md);
+}
+
+.account-panel details {
+  margin-top: var(--space-md);
+  font-size: var(--fs-sm);
+}
+
+.account-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.account-panel details ul {
+  margin: var(--space-sm) 0 0;
+  padding-left: var(--space-lg);
+}
+
+.commission-push {
+  font-size: var(--fs-sm);
+  color: var(--text-light);
+  margin-bottom: var(--space-md);
+}
+
 /* Comisiones de host y pagos huérfanos -- comparten el mismo lenguaje visual
    que .property-list-item para consistencia con el resto del panel admin. */
 .commission-item,
@@ -2946,9 +3268,7 @@ img[src="/assets/placeholder.svg"] {
   color: var(--error-text);
 }
 
-.commission-status-pending .badge-status,
-.commission-status-reminded_day3 .badge-status,
-.commission-status-warned_day6 .badge-status {
+.commission-status-open .badge-status {
   background: var(--warning-soft);
   color: var(--warning-text);
 }
@@ -3167,105 +3487,6 @@ img[src="/assets/placeholder.svg"] {
 /* ===== CALENDAR PAGE ===== */
 .calendar-page {
   padding: var(--space-2xl) 0;
-}
-
-/* ===== CHECKOUT ===== */
-.checkout-page {
-  padding: var(--space-2xl) 0;
-  min-height: calc(100vh - var(--header-height));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.checkout-info {
-  text-align: center;
-  padding: var(--space-2xl);
-  background: var(--background);
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  max-width: 480px;
-  margin: 0 auto;
-}
-
-/* .checkout-page es flex: sin ancho, el contenedor crecia hasta el texto
-   sin cortar de los botones y la tarjeta se salia de la pantalla en movil. */
-.checkout-page > .container {
-  width: 100%;
-  min-width: 0;
-}
-
-.checkout-methods .btn,
-.checkout-info .btn {
-  white-space: normal;
-}
-
-@media (max-width: 480px) {
-  .checkout-info {
-    padding: var(--space-lg) var(--space-md);
-  }
-}
-
-.checkout-summary {
-  text-align: left;
-  margin: var(--space-lg) 0;
-}
-
-.checkout-summary-name {
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-
-.checkout-summary-dates {
-  font-size: var(--fs-sm);
-  color: var(--text-light);
-  margin-bottom: var(--space-md);
-}
-
-.checkout-methods {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin: var(--space-lg) 0;
-  padding: 0;
-  border: 0;
-  text-align: left;
-}
-
-.checkout-methods legend {
-  font-weight: 600;
-  margin-bottom: var(--space-sm);
-  padding: 0;
-}
-
-/* Los dos metodos con el mismo peso; el elegido se marca con el coral. */
-.checkout-method {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 12px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-btn);
-  cursor: pointer;
-}
-
-.checkout-method input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--cta-fill);
-}
-
-.checkout-method:has(input:checked) {
-  border-color: var(--cta-fill);
-}
-
-.checkout-method small {
-  display: block;
-  font-size: var(--fs-sm);
-  color: var(--text-light);
 }
 
 .loading-spinner {
@@ -3744,6 +3965,7 @@ img[src="/assets/placeholder.svg"] {
 .avail-swatch-blocked-host { background: var(--warning-fill); }
 .avail-swatch-blocked-admin { background: var(--secondary-fill); }
 .avail-swatch-reserved { background: var(--error-fill); }
+.avail-swatch-requested { background: var(--warning-soft); border: 1px dashed var(--warning-text); }
 
 .avail-hint {
   color: var(--text-light);
@@ -3809,6 +4031,8 @@ img[src="/assets/placeholder.svg"] {
 .avail-day-blocked-host { background: var(--warning-fill); color: var(--on-color); border-color: var(--warning-fill); }
 .avail-day-blocked-admin { background: var(--secondary-fill); color: var(--on-color); border-color: var(--secondary-fill); }
 .avail-day-reserved { background: var(--error-fill); color: var(--on-color); border-color: var(--error-fill); }
+.avail-day-requested { cursor: pointer; background: var(--warning-soft); color: var(--warning-text); border: 1.5px dashed var(--warning-text); }
+.avail-modal-warning { color: var(--warning-text); }
 .avail-day-selected { background: var(--accent-fill); color: var(--on-color); border-color: var(--accent-fill); }
 .avail-day-in-range-candidate { border-color: var(--accent); }
 
@@ -4533,7 +4757,8 @@ p.offer-no {
   .admin-reports-page h1,
   .admin-availability-page h1,
   .admin-orphaned-payments-page h1,
-  .admin-host-commissions-page h1,
+  .admin-commissions-page h1,
+.owner-commissions-page h1,
   .admin-password-resets-page h1,
   .admin-audit-log-page h1,
   .manage-properties-page h1,

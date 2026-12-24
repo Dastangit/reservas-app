@@ -266,7 +266,7 @@ export const offerChangeLabel = (change) => {
 
 // Reservas sobre las que el turista puede presentar un reclamo (igual que
 // COMPLAINT_STATUSES en backend/controllers/feedbackController.js).
-const COMPLAINT_STATUSES = ['pending_approval', 'approved', 'completed', 'cancelled', 'rejected'];
+const COMPLAINT_STATUSES = ['pending_approval', 'approved', 'completed', 'cancelled', 'rejected', 'no_show'];
 export const canComplain = (booking) => COMPLAINT_STATUSES.includes(booking?.status);
 export const complaintUrl = (booking) => `/feedback?category=complaint&booking_id=${encodeURIComponent(booking._id)}`;
 
@@ -274,8 +274,8 @@ export const complaintUrl = (booking) => `/feedback?category=complaint&booking_i
 export const offerChangedNoticeHtml = (booking) => {
   if (!booking?.offer_changed_at) return '';
   const changes = (booking.offer_changes || []).map(offerChangeLabel).join(', ');
-  // Sin pagar todavia no hay nada que reclamar: puede cancelar sin costo.
-  const body = booking.status === 'pending_payment' ? 'services.changedBodyUnpaid' : 'services.changedBody';
+  // Antes de la aprobacion no hay nada que reclamar: puede cancelar sin costo.
+  const body = booking.status === 'pending_approval' ? 'services.changedBodyUnpaid' : 'services.changedBody';
   return `
     <div class="offer-changed-notice" role="status">
       <strong>${t('services.changedTitle')}</strong>

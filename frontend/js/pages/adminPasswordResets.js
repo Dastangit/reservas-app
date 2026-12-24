@@ -5,6 +5,22 @@ import { escapeHtml } from '../utils/escape.js';
 
 const t = (key) => i18n.t(key);
 
+const CHANNEL_NAMES = { whatsapp: () => 'WhatsApp', sms: () => 'SMS', email: () => t('passwordResets.email') };
+
+// El SMS se envia desde el movil del admin: enlace para abrirlo alli y texto
+// para copiarlo si esta en un ordenador.
+const showSms = (userId, sms) => {
+  const box = document.getElementById(`reset-sms-${userId}`);
+  if (!box) return;
+  box.innerHTML = `
+    <label for="reset-sms-text-${escapeHtml(userId)}">${escapeHtml(t('passwordResets.smsHelp').replace('{phone}', sms.phone))}</label>
+    <textarea id="reset-sms-text-${escapeHtml(userId)}" rows="4" readonly>${escapeHtml(sms.text)}</textarea>
+    <a href="${escapeHtml(sms.url)}" class="btn btn-outline btn-sm">${t('passwordResets.smsOpen')}</a>
+  `;
+  box.hidden = false;
+  box.querySelector('textarea').select();
+};
+
 const AdminPasswordResetsPage = {
   async render() {
     if (!auth.isLoggedIn() || !auth.isAdmin()) {
@@ -33,6 +49,11 @@ const AdminPasswordResetsPage = {
     window.deliverPasswordReset = async (userId, method) => {
       try {
         const response = await api.get(`/admin/password-resets/${userId}/delivery-links`);
+        if (method === 'sms') {
+          if (response.data?.sms) showSms(userId, response.data.sms);
+          else alert(t('passwordResets.smsUnavailable'));
+          return;
+        }
         const url = method === 'whatsapp' ? response.data?.whatsapp_url : response.data?.mailto_url;
         if (url) {
           if (method === 'whatsapp') window.open(url, '_blank', 'noopener');
@@ -63,13 +84,16 @@ const AdminPasswordResetsPage = {
         <div class="property-list-item">
           <div class="property-info">
             <h3>${escapeHtml(r.name)} <span class="status-badge pending">${escapeHtml(r.role)}</span></h3>
-            <p>${escapeHtml(r.email)} ${escapeHtml(r.phone ? '· ' + r.phone : '')}</p>
+            <p>${escapeHtml([r.email, r.phone].filter(Boolean).join(' · '))}</p>
+            ${CHANNEL_NAMES[r.channel] ? `<p>${t('passwordResets.wanted')} <strong>${CHANNEL_NAMES[r.channel]()}</strong></p>` : ''}
             <p style="font-size:var(--fs-xs);color:var(--text-light);">${t('passwordResets.expires')} ${new Date(r.expires_at).toLocaleString(i18n.currentLang)}</p>
           </div>
           <div class="property-actions">
             <button data-action="deliverPasswordReset" data-arg="${escapeHtml(r.user_id)}" data-arg2="whatsapp" class="btn btn-outline btn-sm">WhatsApp</button>
             <button data-action="deliverPasswordReset" data-arg="${escapeHtml(r.user_id)}" data-arg2="mailto" class="btn btn-outline btn-sm">${t('passwordResets.email')}</button>
+            ${r.sms_available ? `<button data-action="deliverPasswordReset" data-arg="${escapeHtml(r.user_id)}" data-arg2="sms" class="btn btn-outline btn-sm">SMS</button>` : ''}
           </div>
+          <div class="form-group" id="reset-sms-${escapeHtml(r.user_id)}" hidden></div>
         </div>
       `).join('');
     } catch (error) {

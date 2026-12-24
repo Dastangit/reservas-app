@@ -7,9 +7,10 @@ const userSchema = new mongoose.Schema({
     ref: 'Tenant',
     required: true,
   },
+  // Opcional: muchos duenos (sobre todo en Cuba) no usan correo. Se entra con el
+  // telefono o con el correo (utils/accountContact.js).
   email: {
     type: String,
-    required: [true, 'Email is required'],
     lowercase: true,
     trim: true,
     // Cualquier dominio con TLD de 2+ letras (.travel, .tours, .info...).
@@ -28,6 +29,24 @@ const userSchema = new mongoose.Schema({
     default: false,
   },
   whatsapp_phone: String,
+  // Suspendido por un 10 % vencido (utils/commissions.js): sus anuncios estan
+  // ocultos y no recibe reservas nuevas. No toca `status`: sigue entrando,
+  // ve sus reservas y sus deudas. null = al dia.
+  debt_suspended_at: { type: Date, default: null },
+  // Anuncios ocultos por 2 marcas (utils/faults.js) hasta que el admin lo
+  // revise. Independiente de la deuda. null = visibles.
+  marks_suspended_at: { type: Date, default: null },
+  // Reputacion como cliente o como dueno (utils/bookingRules.js): medias marcas
+  // por cancelar tarde y marcas enteras por no presentarse. Caducan al ano sin
+  // faltas nuevas. limits_lifted: el admin le quito el limite de 2 marcas.
+  // Correo confirmado con el enlace (paso 3d). Mientras no haya proveedor de
+  // correo, la verificacion esta apagada y no se exige.
+  email_verified_at: Date,
+  reliability: {
+    marks: { type: Number, default: 0 },
+    last_fault_at: Date,
+    limits_lifted: { type: Boolean, default: false },
+  },
   name: {
     type: String,
     required: [true, 'Name is required'],
@@ -103,6 +122,10 @@ const userSchema = new mongoose.Schema({
     type: Date,
     select: false,
   },
+  // Por donde pidio el enlace, y si ya salio solo por correo (entonces el admin
+  // no lo ve en su lista: generar otro anularia el enviado).
+  password_reset_channel: { type: String, enum: ['email', 'whatsapp', 'sms'], select: false },
+  password_reset_auto: { type: Boolean, select: false },
   // Los tokens emitidos antes de esta fecha dejan de valer (cambio de
   // contrasena, rechazo de la cuenta). Va redondeada al segundo, como el
   // `iat` del JWT, para no invalidar el token del login que viene justo despues.
@@ -137,6 +160,8 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password_hash);
 };
 
-userSchema.index({ tenant_id: 1, email: 1 }, { unique: true });
+// Unicos solo si existen: hay cuentas sin correo y cuentas antiguas sin telefono.
+userSchema.index({ tenant_id: 1, email: 1 }, { unique: true, partialFilterExpression: { email: { $gt: '' } } });
+userSchema.index({ tenant_id: 1, phone: 1 }, { unique: true, partialFilterExpression: { phone: { $gt: '' } } });
 
 module.exports = mongoose.model('User', userSchema);

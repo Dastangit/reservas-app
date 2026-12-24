@@ -3,7 +3,7 @@ const { notifyAdmins } = require('./pushNotifications');
 const { normalizeServices, offerChanges, removedAmenities } = require('./propertyServices');
 
 // Reservas que todavia no terminaron y pueden verse afectadas por un cambio.
-const AFFECTED_STATUSES = ['pending_payment', 'pending_approval', 'approved'];
+const AFFECTED_STATUSES = ['pending_approval', 'approved'];
 
 // Si el anfitrion (o el admin) cambia lo que ofrece una propiedad y no es una
 // mejora clara, se marca cada reserva futura (el turista lo ve en su reserva y

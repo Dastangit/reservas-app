@@ -3,13 +3,17 @@ import { escapeHtml } from '../utils/escape.js';
 import i18n from '../i18n.js';
 import { offerChangedNoticeHtml, canComplain, complaintUrl } from '../utils/propertyServices.js';
 import { directionsUrl, isPoint } from '../utils/map.js';
+import {
+  deadlineHtml, hasOpenCase, isLateCancel, isRequestOverdue, standingHtml,
+} from '../utils/bookingRequest.js';
+import { cancelledByOwnerHtml, caseHtml } from './NoShowCase.js';
 
 // La direccion exacta llega del backend solo con la reserva aprobada; antes,
 // el turista sabe cuando la recibira (evita dudas y reclamos).
 const exactLocationHtml = (booking) => {
   const t = (key) => i18n.t(key);
   const location = booking.property_id?.location;
-  if (['pending_payment', 'pending_approval'].includes(booking.status)) {
+  if (booking.status === 'pending_approval') {
     return `<p class="booking-location-pending field-hint">${t('bookingCard.addressAfterApproval')}</p>`;
   }
   if (booking.status !== 'approved' || !(location?.address || isPoint(location?.geo))) return '';
@@ -54,7 +58,6 @@ const BookingCard = {
             <p><strong>${t('bookingCard.nights')}:</strong> ${booking.num_nights}</p>
             <p><strong>${t('bookingCard.guests')}:</strong> ${booking.num_guests}</p>
             <p><strong>${t('bookingCard.total')}:</strong> ${formatCurrency(booking.total_amount)}</p>
-            <p><strong>${t('bookingCard.fee')}:</strong> ${formatCurrency(booking.fee_amount)} ${booking.fee_paid ? '&#10003;' : `(${t('bookingCard.feePending')})`}</p>
           </div>
           ${booking.tourist_data ? `
             <div class="booking-tourist">
@@ -64,32 +67,26 @@ const BookingCard = {
               ` : `<p class="field-hint">${t('bookingCard.contactAfterApproval')}</p>`}
             </div>
           ` : ''}
+          ${isHost ? standingHtml(booking.tourist_standing) : ''}
+          ${deadlineHtml(booking, mode)}
+          ${isAdmin && hasOpenCase(booking) ? `<p class="booking-deadline"><a href="/admin/cases" data-link>${t('noShow.adminOpen')}</a></p>` : ''}
+          ${isAdmin ? '' : cancelledByOwnerHtml(booking, isHost ? 'owner' : 'client')}
         </div>
-        ${isAdmin && booking.payment_method === 'paypal_manual' && (booking.payment_reference || booking.payer_email) ? `
-          <div class="booking-payment-reference">
-            <p><strong>${t('bookingCard.paypalRef')}:</strong> ${escapeHtml(booking.payment_reference || '-')}
-              &middot; <strong>${t('bookingCard.payer')}:</strong> ${escapeHtml(booking.payer_email || '-')}</p>
-          </div>
-        ` : ''}
         ${isAdmin ? `
           <div class="booking-card-actions">
-            ${booking.status === 'pending_payment' && (booking.payment_method === 'paypal_manual' || booking.payment_needs_review) ? `
-              <button data-action="confirmManualPayment" data-arg="${booking._id}" class="btn btn-success btn-sm">${t('bookingCard.confirmManualPayment')}</button>
-            ` : ''}
             ${booking.status === 'pending_approval' ? `
               <button data-action="approveBooking" data-arg="${booking._id}" class="btn btn-success btn-sm">${t('admin.approveBtn')}</button>
               <button data-action="rejectBooking" data-arg="${booking._id}" class="btn btn-danger btn-sm">${t('admin.rejectBtn')}</button>
             ` : ''}
             ${booking.status === 'approved' ? `
-              <button data-action="completeBooking" data-arg="${booking._id}" class="btn btn-primary btn-sm">${t('bookingCard.markComplete')}</button>
+              ${hasOpenCase(booking) ? '' : `<button data-action="completeBooking" data-arg="${booking._id}" class="btn btn-primary btn-sm">${t('bookingCard.markComplete')}</button>`}
               <button data-action="notifyHostWhatsApp" data-arg="${booking._id}" class="btn btn-outline btn-sm">${t('bookingCard.whatsappHost')}</button>
             ` : ''}
           </div>
           <div class="tourist-contact-actions">
             <span class="contact-actions-label">${t('bookingCard.notifyTourist')}:</span>
             <select id="tourist-msg-type-${booking._id}" class="tourist-msg-select">
-              <option value="payment_received">${t('bookingCard.msgPaymentReceived')}</option>
-              <option value="payment_reminder">${t('bookingCard.msgPaymentReminder')}</option>
+              <option value="booking_received">${t('bookingCard.msgBookingReceived')}</option>
               <option value="booking_complete">${t('bookingCard.msgBookingComplete')}</option>
             </select>
             <button data-action="notifyTouristWhatsApp" data-arg="${booking._id}" class="btn btn-outline btn-sm">${t('bookingCard.whatsappTourist')}</button>
@@ -101,10 +98,7 @@ const BookingCard = {
         ${!isAdmin && !isHost ? `
           <div class="booking-card-actions">
             <a href="/booking/summary/${booking._id}" data-link class="btn btn-outline btn-sm">${t('bookingCard.viewDetails')}</a>
-            ${booking.status === 'pending_payment' && !booking.payment_needs_review ? `
-              <a href="/payment/checkout?booking_id=${booking._id}" class="btn btn-primary btn-sm">${t('booking.payNow')}</a>
-            ` : ''}
-            ${booking.status === 'completed' ? `
+            ${booking.status === 'completed' && !hasOpenCase(booking) ? `
               <a href="/review/new?booking_id=${booking._id}" data-link class="btn btn-primary btn-sm">${t('booking.writeReview')}</a>
             ` : ''}
             ${canComplain(booking) && !booking.offer_changed_at ? `
@@ -112,11 +106,18 @@ const BookingCard = {
             ` : ''}
           </div>
         ` : ''}
-        ${isHost && booking.status === 'approved' ? `
+        ${isHost && booking.status === 'pending_approval' && !isRequestOverdue(booking) ? `
+          <div class="booking-card-actions">
+            <button data-action="approveBooking" data-arg="${booking._id}" class="btn btn-success btn-sm">${t('bookingRequest.accept')}</button>
+            <button data-action="rejectBooking" data-arg="${booking._id}" class="btn btn-danger btn-sm">${t('bookingRequest.decline')}</button>
+          </div>
+        ` : ''}
+        ${isHost && booking.status === 'approved' && !hasOpenCase(booking) ? `
           <div class="booking-card-actions">
             <button data-action="completeBooking" data-arg="${booking._id}" class="btn btn-primary btn-sm">${t('bookingCard.markComplete')}</button>
           </div>
         ` : ''}
+        ${isAdmin ? '' : caseHtml('stay', booking, isHost ? 'owner' : 'client', { late: isHost && isLateCancel(booking) })}
       </div>
     `;
   },

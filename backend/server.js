@@ -5,10 +5,12 @@ const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const env = require('./config/env');
 const { startAllJobs } = require('./jobs');
+const { assertMailerConfig } = require('./utils/mailer');
 const app = require('./app');
 
 const startServer = async () => {
   env.validateEnv();
+  assertMailerConfig();
   await connectDB();
 
   const PORT = env.port;

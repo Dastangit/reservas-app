@@ -4,6 +4,37 @@ import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import { statusLabel } from '../utils/statusLabel.js';
+import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/NoShowCase.js';
+import {
+  bookingErrorText, canCancelEvent, deadlineHtml, isLateEventCancel, rejectionReasonText,
+} from '../utils/bookingRequest.js';
+
+const eventWhen = (exp) => (exp?.date
+  ? `${formatExperienceDate(exp.date, exp.timezone)} ${formatExperienceTime(exp.date, exp.timezone)}` : '');
+
+// Plaza de la lista de espera apartada por poco tiempo.
+const claimHtml = (claim) => {
+  const exp = claim.experience_id;
+  if (!exp) return '';
+  const minutes = Math.max(1, Math.round((new Date(claim.claim_expires_at) - Date.now()) / 60000));
+  return `
+    <div class="booking-card">
+      <div class="booking-card-header"><h3>${escapeHtml(exp.title)}</h3></div>
+      <div class="booking-card-body">
+        <p>${eventWhen(exp)}</p>
+        <p class="booking-deadline">${escapeHtml(i18n.t('eventRequest.claimNotice').replace('{n}', claim.num_spots_requested).replace('{left}', minutes))}</p>
+      </div>
+      <div class="booking-card-actions">
+        <a class="btn btn-primary btn-sm" data-link href="/experiences/${exp._id}/waitlist/${claim._id}/claim">${i18n.t('experience.confirmSpotBtn')}</a>
+      </div>
+    </div>`;
+};
+
+const contactHtml = (organizer) => {
+  const lines = [organizer?.whatsapp && `WhatsApp ${organizer.whatsapp}`, organizer?.email].filter(Boolean);
+  return lines.length
+    ? `<p><strong>${i18n.t('eventRequest.organizerContact')}:</strong> ${escapeHtml([organizer.name, ...lines].join(' · '))}</p>` : '';
+};
 
 const ExperienceMyBookingsPage = {
   async render() {
@@ -28,16 +59,17 @@ const ExperienceMyBookingsPage = {
   async init() {
     if (!auth.isLoggedIn()) return;
 
-    window.cancelExperienceBooking = async (id) => {
-      if (!confirm(i18n.t('experience.cancelConfirm'))) return;
+    window.cancelExperienceBooking = async (id, late) => {
+      if (!confirm(i18n.t(late === '1' ? 'eventRequest.cancelLateConfirm' : 'experience.cancelConfirm'))) return;
       try {
         await api.post(`/experience-bookings/${id}/cancel`);
         await this.loadBookings();
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
+    initCaseActions(() => this.loadBookings());
     await this.loadBookings();
   },
 
@@ -51,18 +83,33 @@ const ExperienceMyBookingsPage = {
       const response = await api.get('/experience-bookings');
       const bookings = response.data?.bookings || [];
 
-      if (bookings.length === 0) {
+      const claims = (response.data?.claims || []).map(claimHtml).join('');
+
+      if (bookings.length === 0 && !claims) {
         list.innerHTML = `<p class="no-results">${i18n.t('experience.noBookingsYet')} <a href="/experiences" data-link>${i18n.t('experience.exploreExcursions')}</a></p>`;
         return;
       }
 
-      list.innerHTML = bookings.map((b) => `
-        <div class="booking-list-item">
-          <span>${escapeHtml(b.experience_id?.title || i18n.t('experience.fallbackTitle'))}</span>
-          <span>${b.experience_id?.date ? `${formatExperienceDate(b.experience_id.date, b.experience_id.timezone)} ${formatExperienceTime(b.experience_id.date, b.experience_id.timezone)}` : ''}</span>
-          <span>${b.num_spots} ${i18n.t('experience.spotsWord')}</span>
-          <span class="status-badge ${escapeHtml(b.status)}">${escapeHtml(statusLabel('bookingCard.status', b.status))}</span>
-          ${['pending_approval', 'approved'].includes(b.status) ? `<button class="btn btn-danger btn-sm" data-action="cancelExperienceBooking" data-arg="${b._id}">${i18n.t('common.cancel')}</button>` : ''}
+      list.innerHTML = claims + bookings.map((b) => `
+        <div class="booking-card">
+          <div class="booking-card-header">
+            <h3>${escapeHtml(b.experience_id?.title || i18n.t('experience.fallbackTitle'))}</h3>
+            <span class="booking-status ${escapeHtml(b.status)}">${escapeHtml(statusLabel('bookingCard.status', b.status))}</span>
+          </div>
+          <div class="booking-card-body">
+            <p>${eventWhen(b.experience_id)}</p>
+            <p>${b.num_spots} ${i18n.t('experience.spotsWord')}</p>
+            ${contactHtml(b.organizer_id)}
+            ${deadlineHtml(b, 'eventTourist')}
+            ${b.status === 'rejected' && b.rejection_reason ? `<p class="field-hint">${escapeHtml(rejectionReasonText(b.rejection_reason))}</p>` : ''}
+            ${cancelledByOwnerHtml(b, 'client')}
+            ${b.status === 'approved' && canCancelEvent(b) ? `<p class="field-hint">${i18n.t(isLateEventCancel(b) ? 'eventRequest.cancelLateHint' : 'eventRequest.cancelHint')}</p>` : ''}
+          </div>
+          ${canCancelEvent(b) ? `
+            <div class="booking-card-actions">
+              <button class="btn btn-danger btn-sm" data-action="cancelExperienceBooking" data-arg="${b._id}" data-arg2="${isLateEventCancel(b) ? '1' : '0'}">${i18n.t('common.cancel')}</button>
+            </div>` : ''}
+          ${caseHtml('event', b, 'client')}
         </div>
       `).join('');
     } catch (error) {

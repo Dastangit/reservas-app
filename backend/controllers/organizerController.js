@@ -6,6 +6,9 @@ const { generateOccurrences } = require('../utils/experienceRecurrence');
 const { sanitizeImages } = require('../utils/images');
 const { parseLocalDateTime, EXPERIENCE_TIMEZONE } = require('../utils/timezone');
 const { normalizeCountry } = require('../utils/countries');
+const { pendingStandings } = require('../utils/touristReputation');
+const { withoutTouristContact } = require('../utils/experienceBookings');
+const { noOpenCase, hasOpenCase, caseActions } = require('../utils/noShow');
 const { prepareLocation } = require('../utils/geo');
 
 // Lista blanca de lo que un organizador puede enviar (antes se copiaba todo el
@@ -102,7 +105,10 @@ exports.updateExperience = async (req, res, next) => {
       allowedUpdates[field] !== undefined
       && JSON.stringify(allowedUpdates[field]) !== JSON.stringify(current[field])
     ));
-    if (changedReviewable && experience.current_participants === 0) {
+    // Una solicitud pendiente no ocupa plaza, pero tambien cuenta como reserva.
+    const hasBookings = changedReviewable && (experience.current_participants > 0
+      || Boolean(await ExperienceBooking.exists({ experience_id: experience._id, status: 'pending_approval' })));
+    if (changedReviewable && !hasBookings) {
       allowedUpdates.status = 'pending_approval';
     }
 
@@ -116,7 +122,7 @@ exports.updateExperience = async (req, res, next) => {
     if (changedReviewable) {
       notifyAdmins(req.tenantId, {
         title: 'Excursion editada por revisar',
-        body: `"${updated.title}" cambio su contenido${experience.current_participants > 0 ? ' (ya tiene reservas)' : ''}.`,
+        body: `"${updated.title}" cambio su contenido${hasBookings ? ' (ya tiene reservas)' : ''}.`,
         url: '/admin/experiences',
       });
     }
@@ -146,17 +152,24 @@ exports.getOrganizerExperienceBookings = async (req, res, next) => {
       tenant_id: req.tenantId,
       organizer_id: req.user._id,
     })
-      .populate('experience_id', 'title date timezone')
+      .populate('experience_id', 'title date timezone duration_hours')
       .sort({ created_at: -1 });
 
-    res.json({ success: true, data: { bookings, count: bookings.length } });
+    // Antes de aceptar ve si el cliente es nuevo o cumplidor, pero no su contacto.
+    const standings = await pendingStandings(bookings, req.tenantId);
+    const data = bookings.map((b) => {
+      const item = { ...withoutTouristContact(b), actions: caseActions('event', b, 'owner') };
+      if (b.status === 'pending_approval') item.tourist_standing = standings.get(String(b.tourist_id));
+      return item;
+    });
+
+    res.json({ success: true, data: { bookings: data, count: data.length } });
   } catch (error) {
     next(error);
   }
 };
 
-// Marca la reserva como completada -- la hace elegible para la comisión
-// mensual del organizador (ver jobs/organizerCommissionCron.js).
+// Marca la reserva como completada: genera la deuda del 10 % (jobs/commissionCron.js).
 exports.completeExperienceBooking = async (req, res, next) => {
   try {
     const booking = await ExperienceBooking.findOne({
@@ -169,12 +182,12 @@ exports.completeExperienceBooking = async (req, res, next) => {
       return res.status(404).json({ success: false, error: 'Booking not found' });
     }
 
-    if (booking.status !== 'approved') {
+    if (booking.status !== 'approved' || hasOpenCase(booking)) {
       return res.status(400).json({ success: false, error: 'Booking is not approved' });
     }
 
     const result = await ExperienceBooking.updateOne(
-      { _id: booking._id, status: 'approved' },
+      { _id: booking._id, status: 'approved', ...noOpenCase },
       {
         $set: { status: 'completed' },
         $push: { status_history: { status: 'completed', changed_at: new Date(), changed_by: String(req.user._id) } },

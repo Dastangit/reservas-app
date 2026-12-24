@@ -18,6 +18,8 @@ const pushSubscriptionSchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
+  // Idioma de la web en ese dispositivo: los avisos a duenos van en el.
+  lang: { type: String, enum: ['es', 'en', 'fr'], default: 'es' },
   keys: {
     p256dh: { type: String, required: true },
     auth: { type: String, required: true },

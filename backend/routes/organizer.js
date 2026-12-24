@@ -6,7 +6,8 @@ const {
   getMyRecurrences, createRecurrence, updateRecurrence, pauseRecurrence, endRecurrence,
   getRecurrenceOccurrences,
 } = require('../controllers/organizerController');
-const { protect, authorize, requireApproved } = require('../middleware/auth');
+const { approveExperienceBooking, rejectExperienceBooking } = require('../controllers/experienceBookingController');
+const { protect, authorize, requireApproved, requireWhatsapp } = require('../middleware/auth');
 const { setTenant } = require('../middleware/tenant');
 const validate = require('../middleware/validate');
 const { isValidCountry } = require('../utils/countries');
@@ -41,18 +42,20 @@ const experienceValidators = [
 
 // Excursiones de fecha única
 router.get('/experiences', getMyExperiences);
-router.post('/experiences', [
+router.post('/experiences', requireWhatsapp, [
   ...experienceValidators,
   body('date').isISO8601().withMessage('Date is required'),
 ], validate, createExperience);
 router.put('/experiences/:id', updateValidators, validate, updateExperience);
 
 router.get('/experience-bookings', getOrganizerExperienceBookings);
+router.post('/experience-bookings/:id/approve', approveExperienceBooking);
+router.post('/experience-bookings/:id/reject', rejectExperienceBooking);
 router.post('/experience-bookings/:id/complete', completeExperienceBooking);
 
 // Excursiones recurrentes
 router.get('/recurrences', getMyRecurrences);
-router.post('/recurrences', [
+router.post('/recurrences', requireWhatsapp, [
   ...experienceValidators,
   body('recurrence.start_date').isISO8601().withMessage('recurrence.start_date is required'),
   body('recurrence.days_of_week').isArray({ min: 1 }).withMessage('recurrence.days_of_week is required'),

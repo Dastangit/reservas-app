@@ -8,13 +8,14 @@ exports.getVapidPublicKey = async (req, res) => {
 exports.subscribe = async (req, res, next) => {
   try {
     const { endpoint, keys } = req.body;
+    const lang = ['es', 'en', 'fr'].includes(req.body.lang) ? req.body.lang : 'es';
     if (!endpoint || !keys?.p256dh || !keys?.auth) {
       return res.status(400).json({ success: false, error: 'Invalid subscription object' });
     }
 
     await PushSubscription.findOneAndUpdate(
       { endpoint },
-      { endpoint, keys, user_id: req.user._id, tenant_id: req.tenantId },
+      { endpoint, keys, lang, user_id: req.user._id, tenant_id: req.tenantId },
       { upsert: true, returnDocument: 'after' },
     );
 

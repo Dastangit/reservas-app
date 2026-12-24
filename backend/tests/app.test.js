@@ -43,11 +43,12 @@ describe('Auth Controller', () => {
 });
 
 describe('Models', () => {
-  test('should have Booking model with fee_amount default 7', () => {
+  test('should have Booking model without a fee: bookings start pending approval', () => {
     const Booking = require('../models/Booking');
     const schema = Booking.schema;
-    const feeAmountField = schema.path('fee_amount');
-    expect(feeAmountField.options.default).toBe(7);
+    expect(schema.path('fee_amount')).toBeUndefined();
+    expect(schema.path('status').options.default).toBe('pending_approval');
+    expect(schema.path('status').enumValues).not.toContain('pending_payment');
   });
 
   test('should have User model with refresh_token field', () => {
@@ -178,9 +179,10 @@ describe('Experiences module', () => {
     expect(ExperienceWaitlist.schema.path('position')).toBeDefined();
   });
 
-  test('should have OrganizerMonthlyCommission model with per-currency totals', () => {
-    const OrganizerMonthlyCommission = require('../models/OrganizerMonthlyCommission');
-    expect(OrganizerMonthlyCommission.schema.path('totals')).toBeDefined();
+  test('should have Commission model (one debt per service and currency)', () => {
+    const Commission = require('../models/Commission');
+    expect(Commission.schema.path('currency')).toBeDefined();
+    expect(Commission.schema.path('due_at')).toBeDefined();
   });
 
   test('should have User model with organizer role and conditional phone requirement', () => {
@@ -210,8 +212,8 @@ describe('Experiences module', () => {
     const adminController = require('../controllers/adminController');
     expect(typeof adminController.approveOrganizer).toBe('function');
     expect(typeof adminController.approveExperience).toBe('function');
-    expect(typeof adminController.approveExperienceBooking).toBe('function');
-    expect(typeof adminController.getOrganizerCommissions).toBe('function');
+    expect(typeof require('../controllers/experienceBookingController').approveExperienceBooking).toBe('function');
+    expect(typeof require('../controllers/commissionController').getCommissions).toBe('function');
   });
 
   test('should export experiences, experienceBookings and organizer routes', () => {
@@ -237,9 +239,9 @@ describe('Experiences module', () => {
   });
 
   test('should export organizer and recurrence cron jobs', () => {
-    const { startOrganizerCommissionCron } = require('../jobs/organizerCommissionCron');
+    const { startCommissionCron } = require('../jobs/commissionCron');
     const { startExperienceRecurrenceCron } = require('../jobs/experienceRecurrenceCron');
-    expect(typeof startOrganizerCommissionCron).toBe('function');
+    expect(typeof startCommissionCron).toBe('function');
     expect(typeof startExperienceRecurrenceCron).toBe('function');
   });
 });

@@ -8,7 +8,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const mongoSanitize = require('express-mongo-sanitize');
 const env = require('./config/env');
-const { apiLimiter, webhookLimiter } = require('./middleware/rateLimiter');
+const { apiLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
 
@@ -78,15 +78,14 @@ app.use('/api/feedback', apiLimiter, require('./routes/feedback'));
 app.use('/api/users', apiLimiter, require('./routes/users'));
 app.use('/api/admin', apiLimiter, require('./routes/admin'));
 app.use('/api/search', apiLimiter, require('./routes/search'));
-app.use('/api/payments', apiLimiter, require('./routes/payments'));
 app.use('/api/uploads', apiLimiter, require('./routes/uploads'));
 app.use('/api/push', apiLimiter, require('./routes/push'));
+app.use('/api/commissions', apiLimiter, require('./routes/commissions'));
 app.use('/api/experiences', apiLimiter, require('./routes/experiences'));
 app.use('/api/experience-bookings', apiLimiter, require('./routes/experienceBookings'));
 app.use('/api/organizer', apiLimiter, require('./routes/organizer'));
 app.use('/api/geo', apiLimiter, require('./routes/geo'));
 app.use('/api/places', apiLimiter, require('./routes/places'));
-app.use('/api/webhooks', webhookLimiter, require('./routes/webhooks'));
 
 app.use('/api/*', (req, res) => {
   res.status(404).json({ success: false, error: 'API route not found' });

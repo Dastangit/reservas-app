@@ -43,7 +43,7 @@ async function findCenter(req) {
     }).select('location.approx location.city location.country').lean();
     return p && { point: p.location?.approx, city: p.location?.city, country: p.location?.country };
   }
-  const e = await Experience.findOne({ _id: experience, tenant_id: req.tenantId, status: 'active' })
+  const e = await Experience.findOne({ _id: experience, tenant_id: req.tenantId, status: 'active', suspended: { $ne: true } })
     .select('location.geo location.city location.country').lean();
   return e && { point: e.location?.geo, city: e.location?.city, country: e.location?.country };
 }

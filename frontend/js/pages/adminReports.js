@@ -1,5 +1,4 @@
 import api from '../api.js';
-import { formatCurrency } from '../utils/formatters.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 
@@ -20,13 +19,6 @@ const AdminReportsPage = {
             <div class="report-card">
               <h3>${t('admin.bookingStatisticsHeading')}</h3>
               <div id="booking-stats">
-                <p class="loading">${t('common.loading')}</p>
-              </div>
-            </div>
-            
-            <div class="report-card">
-              <h3>${t('admin.revenueSummaryHeading')}</h3>
-              <div id="revenue-stats">
                 <p class="loading">${t('common.loading')}</p>
               </div>
             </div>
@@ -63,13 +55,6 @@ const AdminReportsPage = {
           <div class="stat-row">
             <span>${t('admin.totalUsers')}:</span>
             <span>${stats.total_users}</span>
-          </div>
-        `;
-
-        document.getElementById('revenue-stats').innerHTML = `
-          <div class="stat-row">
-            <span>${t('admin.totalRevenueFeesLabel')}</span>
-            <span>${formatCurrency(stats.total_revenue)}</span>
           </div>
         `;
       }

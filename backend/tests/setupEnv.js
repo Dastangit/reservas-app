@@ -8,5 +8,7 @@ process.env.NOMINATIM_URL = 'http://127.0.0.1:9';
 // Ni al Overpass real (lugares de interes); sin esperar entre consultas.
 process.env.OVERPASS_URL = 'http://127.0.0.1:9';
 process.env.OVERPASS_MIN_INTERVAL_MS = '0';
+// Correo apagado; las pruebas que lo necesitan lo encienden (emailVerification.test.js).
+process.env.EMAIL_PROVIDER = '';
 // Ni a R2: el respaldo no sube nada desde las pruebas.
 process.env.R2_ENDPOINT = '';

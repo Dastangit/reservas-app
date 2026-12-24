@@ -2,6 +2,7 @@ import api from '../api.js';
 import BookingCard from '../components/BookingCard.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 
 const AdminBookingsPage = {
   async render() {
@@ -15,14 +16,16 @@ const AdminBookingsPage = {
       <div class="admin-bookings-page">
         <div class="container">
           <h1>${t('admin.manageBookings')}</h1>
+          <p class="subtitle">${t('bookingRequest.adminIntro')}</p>
           
           <div class="dashboard-tabs">
             <button class="tab-btn active" data-tab="all">${t('dashboard.all')}</button>
-            <button class="tab-btn" data-tab="pending_payment">${t('booking.statusPendingPayment')}</button>
             <button class="tab-btn" data-tab="pending_approval">${t('dashboard.pending')}</button>
             <button class="tab-btn" data-tab="approved">${t('dashboard.approved')}</button>
             <button class="tab-btn" data-tab="completed">${t('dashboard.completed')}</button>
             <button class="tab-btn" data-tab="rejected">${t('booking.statusRejected')}</button>
+            <button class="tab-btn" data-tab="expired">${t('bookingCard.status.expired')}</button>
+            <button class="tab-btn" data-tab="no_show">${t('bookingCard.status.no_show')}</button>
           </div>
           
           <div id="bookings-list">
@@ -52,7 +55,7 @@ const AdminBookingsPage = {
         alert(i18n.t('admin.bookingApproved'));
         this.loadBookings('all');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
@@ -64,7 +67,7 @@ const AdminBookingsPage = {
           alert(i18n.t('admin.bookingRejected'));
           this.loadBookings('all');
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
         }
       }
     };
@@ -75,7 +78,7 @@ const AdminBookingsPage = {
         alert(i18n.t('host.bookingCompleted'));
         this.loadBookings('all');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
@@ -89,12 +92,12 @@ const AdminBookingsPage = {
           alert(i18n.t('admin.hostNoPhoneRegistered'));
         }
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
     window.notifyTouristWhatsApp = async (id) => {
-      const type = document.getElementById(`tourist-msg-type-${id}`)?.value || 'payment_received';
+      const type = document.getElementById(`tourist-msg-type-${id}`)?.value || 'booking_received';
       try {
         const response = await api.get(`/admin/bookings/${id}/tourist-contact-links?type=${type}`);
         const url = response.data?.whatsapp_url;
@@ -104,12 +107,12 @@ const AdminBookingsPage = {
           alert(i18n.t('admin.touristNoPhoneRegistered'));
         }
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
     window.notifyTouristEmail = async (id) => {
-      const type = document.getElementById(`tourist-msg-type-${id}`)?.value || 'payment_received';
+      const type = document.getElementById(`tourist-msg-type-${id}`)?.value || 'booking_received';
       try {
         const response = await api.get(`/admin/bookings/${id}/tourist-contact-links?type=${type}`);
         const url = response.data?.mailto_url;
@@ -119,20 +122,10 @@ const AdminBookingsPage = {
           alert(i18n.t('admin.touristNoEmailRegistered'));
         }
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
-    window.confirmManualPayment = async (id) => {
-      const reference = prompt(i18n.t('admin.paymentReferencePrompt')) || undefined;
-      try {
-        await api.post(`/admin/bookings/${id}/confirm-manual-payment`, { reference });
-        alert(i18n.t('admin.paymentConfirmedMoved'));
-        this.loadBookings(document.querySelector('.tab-btn.active')?.dataset.tab || 'all');
-      } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
-      }
-    };
   },
 
   async loadBookings(filter = 'all') {

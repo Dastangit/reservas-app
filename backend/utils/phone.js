@@ -7,6 +7,10 @@ const normalizePhone = (value) => String(value ?? '').trim().replace(/[\s\-().]/
 
 const isValidPhone = (value) => INTL_PHONE.test(normalizePhone(value));
 
-const PHONE_FORMAT_ERROR = 'Phone must include country code, e.g. +5355512345';
+// En Cuba mucha gente no tiene correo: alli es opcional y hay SMS para recuperar
+// la contrasena. Recibe el telefono ya normalizado.
+const isCubanPhone = (phone) => String(phone ?? '').startsWith('+53');
 
-module.exports = { INTL_PHONE, normalizePhone, isValidPhone, PHONE_FORMAT_ERROR };
+const PHONE_FORMAT_ERROR = 'Phone must include country code, e.g. +34600000000';
+
+module.exports = { INTL_PHONE, normalizePhone, isValidPhone, isCubanPhone, PHONE_FORMAT_ERROR };

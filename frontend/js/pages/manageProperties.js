@@ -52,6 +52,8 @@ const ManagePropertiesPage = {
             <h3>${escapeHtml(p.name)}</h3>
             <p>${escapeHtml(formatPlace(p.location))}</p>
             <span class="status-badge ${escapeHtml(p.status)}">${escapeHtml(statusLabel('statusLabel.property', p.status))}</span>
+            ${p.suspension_reason === 'unpaid_commission' ? `<a href="/commissions" data-link class="status-badge rejected">${escapeHtml(i18n.t('commissions.hiddenBadge'))}</a>` : ''}
+            ${p.suspension_reason === 'owner_marks' ? `<a href="/host/dashboard" data-link class="status-badge rejected">${escapeHtml(i18n.t('account.hiddenMarks'))}</a>` : ''}
           </div>
           <div class="property-actions">
             <a href="/host/properties/${p._id}/edit" data-link class="btn btn-outline btn-sm">${t('common.edit')}</a>

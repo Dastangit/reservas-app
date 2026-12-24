@@ -1,30 +1,30 @@
 const Booking = require('../models/Booking');
+const { DATE_BLOCKING_STATUSES } = require('../utils/bookingRules');
+const { rejectOverlappingRequests } = require('./bookingController');
 const Property = require('../models/Property');
 const { withPropertyLock } = require('../utils/propertyLock');
 const Feedback = require('../models/Feedback');
 const User = require('../models/User');
-const Payment = require('../models/Payment');
-const OrphanedPayment = require('../models/OrphanedPayment');
-const HostMonthlyCommission = require('../models/HostMonthlyCommission');
+const Commission = require('../models/Commission');
 const Experience = require('../models/Experience');
 const ExperienceBooking = require('../models/ExperienceBooking');
-const OrganizerMonthlyCommission = require('../models/OrganizerMonthlyCommission');
-const Tenant = require('../models/Tenant');
-const { promoteNextWaitlistEntry } = require('../utils/experienceWaitlist');
 const { normalizeServices, hasCompleteServices } = require('../utils/propertyServices');
 const { flagOfferChanges } = require('../utils/offerChanges');
 const { isValidPoint, prepareLocation } = require('../utils/geo');
 const { ensurePlacesAround } = require('../utils/placeImport');
 const { sendEmail } = require('../utils/email');
-const { buildWhatsAppLink } = require('../utils/whatsapp');
+const { buildWhatsAppLink, whatsappNumber } = require('../utils/whatsapp');
 const { buildMailtoLink } = require('../utils/mailto');
-const { buildTouristMessage } = require('../utils/touristMessages');
+const { LINK_MS, setResetToken, resetLink: buildResetLink, buildResetSms } = require('../utils/passwordReset');
+const { isCubanPhone } = require('../utils/phone');
+const { buildTouristMessage, TOURIST_MESSAGE_TYPES } = require('../utils/touristMessages');
 const { logAdminAction } = require('../utils/auditLog');
-const env = require('../config/env');
 const { parsePagination } = require('../utils/helpers');
+const { OWNER_HIDDEN_FIELDS, hideIfOwnerHidden, syncOwnerListings } = require('../utils/ownerSuspension');
+const { countDisputed } = require('./noShowController');
 const { formatCalendarDate, formatExperienceDateTime } = require('../utils/timezone');
 
-const ACTIVE_BOOKING_STATUSES = ['pending_payment', 'pending_approval', 'approved'];
+const ACTIVE_BOOKING_STATUSES = ['pending_approval', 'approved'];
 
 // Campos que el admin puede editar en una propiedad (nunca tenant_id/host_id/_id).
 const ADMIN_PROPERTY_FIELDS = [
@@ -42,7 +42,6 @@ exports.getDashboard = async (req, res, next) => {
       pending_approvals_bookings,
       pending_approvals_properties,
       new_feedback,
-      total_revenue,
       total_properties,
       total_users,
     ] = await Promise.all([
@@ -53,12 +52,6 @@ exports.getDashboard = async (req, res, next) => {
       Booking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       Property.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       Feedback.countDocuments({ tenant_id: tenantId, status: 'new' }),
-      Booking.aggregate([
-        // Fees cobrados: incluye reservas completadas (antes solo 'approved',
-        // asi que el ingreso "desaparecia" al completarse la reserva).
-        { $match: { tenant_id: tenantId, fee_paid: true, status: { $in: ['pending_approval', 'approved', 'completed'] } } },
-        { $group: { _id: null, total: { $sum: '$fee_amount' } } },
-      ]),
       Property.countDocuments({ tenant_id: tenantId }),
       User.countDocuments({ tenant_id: tenantId }),
     ]);
@@ -71,7 +64,6 @@ exports.getDashboard = async (req, res, next) => {
           pending_approvals_bookings,
           pending_approvals_properties,
           new_feedback,
-          total_revenue: total_revenue[0]?.total || 0,
           total_properties,
           total_users,
         },
@@ -100,7 +92,7 @@ exports.approveProperty = async (req, res, next) => {
     const property = await Property.findOne({
       _id: req.params.id,
       tenant_id: req.tenantId,
-    }).populate('host_id', 'name email');
+    }).populate('host_id', `name email ${OWNER_HIDDEN_FIELDS}`);
 
     if (!property) {
       return res.status(404).json({ success: false, error: 'Property not found' });
@@ -129,6 +121,8 @@ exports.approveProperty = async (req, res, next) => {
     }
 
     property.status = 'active';
+    // Con un 10 % vencido o 2 marcas el anuncio se aprueba pero sigue oculto.
+    hideIfOwnerHidden(property, property.host_id);
     property.approval_date = new Date();
     property.changes_pending_review = false;
     await property.save();
@@ -243,74 +237,8 @@ exports.getAllBookings = async (req, res, next) => {
   }
 };
 
-// Confirma a mano un pago del metodo 'paypal_manual' (link a la cuenta de
-// un tercero fuera de Cuba -- no hay API ni webhook posible para este metodo,
-// ver decision del 31-ago-2026). El admin revisa el deposito por fuera del
-// sistema y despues llama esto; produce el mismo efecto que el webhook de
-// QvaPay cuando confirma un pago (pasa a pending_approval para revision normal).
-// Tambien confirma un pago de QvaPay que quedo por revisar (no era la factura
-// de la reserva o llego por menos del fee).
-exports.confirmManualPayment = async (req, res, next) => {
-  try {
-    const booking = await Booking.findOne({
-      _id: req.params.id,
-      tenant_id: req.tenantId,
-      $or: [
-        { payment_method: 'paypal_manual' },
-        { payment_method: 'qvapay', payment_needs_review: true },
-      ],
-    });
-
-    if (!booking) {
-      return res.status(404).json({ success: false, error: 'Booking not found or its payment is not awaiting manual review' });
-    }
-
-    if (booking.status !== 'pending_payment') {
-      return res.status(400).json({ success: false, error: 'Booking is not pending payment' });
-    }
-
-    const result = await Booking.updateOne(
-      { _id: booking._id, status: 'pending_payment' },
-      {
-        $set: {
-          status: 'pending_approval',
-          payment_stage: 'paid',
-          fee_paid: true,
-          fee_paid_at: new Date(),
-          fee_transaction_id: String(req.body.reference || booking.payment_reference || `manual-${booking.payment_method}`).slice(0, 200),
-          payment_needs_review: false,
-        },
-        $push: { status_history: { status: 'pending_approval', changed_at: new Date(), changed_by: String(req.user._id) } },
-      },
-    );
-    if (result.modifiedCount !== 1) {
-      return res.status(409).json({ success: false, error: 'Booking status changed, reload and try again' });
-    }
-
-    await Payment.findOneAndUpdate(
-      { booking_id: booking._id, method: booking.payment_method },
-      { payment_status: 'finished' },
-      { sort: { created_at: -1 } }
-    );
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: booking.payment_method === 'qvapay' ? 'confirm_reviewed_qvapay_payment' : 'confirm_manual_paypal_payment',
-      target_type: 'Booking',
-      target_id: booking._id,
-      metadata: { reference: req.body.reference },
-    });
-
-    res.json({ success: true, data: { booking_id: booking._id, status: 'pending_approval' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Solo se exponen/editan los ajustes que de verdad usa la app. Los antiguos
-// campos de pasarela (NOWPayments) y fee no tenian efecto: el fee esta fijo
-// en $7 (Booking.fee_amount) y las credenciales de QvaPay van por variables de entorno.
+// Solo se exponen/editan los ajustes que de verdad usa la app: el turista no
+// paga nada a la plataforma, asi que no hay ajustes de pago.
 const pickSettings = (tenant) => ({
   logo_url: tenant.settings?.branding?.logo_url || '',
   favicon_url: tenant.settings?.branding?.favicon_url || '',
@@ -497,6 +425,8 @@ exports.reactivateHost = async (req, res, next) => {
       { host_id: host._id, tenant_id: req.tenantId, suspended: true, suspension_reason: 'host_suspended' },
       { $set: { suspended: false }, $unset: { suspension_reason: '', suspended_at: '' } },
     );
+    // Siguen ocultos si ademas tiene un 10 % vencido o 2 marcas sin revisar.
+    await syncOwnerListings(req.tenantId, host._id);
 
     logAdminAction({
       tenant_id: req.tenantId,
@@ -522,7 +452,7 @@ exports.deleteHost = async (req, res, next) => {
     const activeBookings = await Booking.countDocuments({
       host_id: host._id,
       tenant_id: req.tenantId,
-      status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+      status: { $in: ['pending_approval', 'approved'] },
     });
 
     if (activeBookings > 0) {
@@ -658,10 +588,12 @@ exports.adminBlockDates = async (req, res, next) => {
     // Con la propiedad bloqueada: no puede entrar una reserva entre la
     // comprobacion de conflictos y el guardado del bloqueo.
     const result = await withPropertyLock(property._id, async () => {
+      // Solo choca con reservas aceptadas; las solicitudes pendientes que
+      // caigan en el bloqueo se rechazan despues (rejectOverlappingRequests).
       const conflictingBooking = await Booking.findOne({
         property_id: property._id,
         tenant_id: req.tenantId,
-        status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+        status: { $in: DATE_BLOCKING_STATUSES },
         check_in: { $lt: new Date(end_date) },
         check_out: { $gt: new Date(start_date) },
       });
@@ -693,9 +625,14 @@ exports.adminBlockDates = async (req, res, next) => {
       });
     }
 
+    const autoRejected = await rejectOverlappingRequests({
+      tenantId: req.tenantId, propertyId: property._id, start: start_date, end: end_date,
+      reason: 'The host blocked these dates',
+    });
+
     res.status(201).json({
       success: true,
-      data: { block: result.block },
+      data: { block: result.block, auto_rejected: autoRejected },
     });
   } catch (error) {
     next(error);
@@ -737,7 +674,7 @@ exports.adminGetAvailabilityCalendar = async (req, res, next) => {
     const bookings = await Booking.find({
       property_id: property._id,
       tenant_id: req.tenantId,
-      status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+      status: { $in: ['pending_approval', ...DATE_BLOCKING_STATUSES] },
       check_in: { $lt: rangeEnd },
       check_out: { $gt: rangeStart },
     }).select('check_in check_out status');
@@ -792,7 +729,7 @@ exports.getBookingWhatsAppLink = async (req, res, next) => {
 exports.getBookingTouristContactLinks = async (req, res, next) => {
   try {
     const { type } = req.query;
-    const validTypes = ['payment_received', 'payment_reminder', 'booking_complete'];
+    const validTypes = TOURIST_MESSAGE_TYPES;
 
     if (!validTypes.includes(type)) {
       return res.status(400).json({ success: false, error: 'Invalid or missing type. Use: ' + validTypes.join(', ') });
@@ -814,18 +751,6 @@ exports.getBookingTouristContactLinks = async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'Tourist has no phone or email on file' });
     }
 
-    // Para el recordatorio, si ya existe un intento de pago con red elegida,
-    // se la indicamos explícita en el mensaje (evita que envíen por la red equivocada).
-    let network;
-    if (type === 'payment_reminder') {
-      const payment = await Payment.findOne({ booking_id: booking._id }).sort({ created_at: -1 });
-      const payCurrency = payment?.pay_currency?.toLowerCase();
-      if (payCurrency) {
-        if (payCurrency.includes('trc')) network = 'TRC20';
-        else if (payCurrency.includes('bsc') || payCurrency.includes('bep')) network = 'BEP20';
-      }
-    }
-
     const location = booking.property_id?.location;
     const address = location
       ? [location.address, location.neighborhood, location.city].filter(Boolean).join(', ')
@@ -837,12 +762,8 @@ exports.getBookingTouristContactLinks = async (req, res, next) => {
       address,
       checkIn: formatCalendarDate(booking.check_in, lang),
       checkOut: formatCalendarDate(booking.check_out, lang),
-      bookingType: booking.booking_type,
-      totalAmount: booking.total_amount,
-      feeAmount: booking.fee_amount,
       hostName: booking.host_id?.name || '',
       hostPhone: booking.host_id?.phone || '',
-      network,
     };
 
     const message = buildTouristMessage(type, lang, data);
@@ -854,65 +775,6 @@ exports.getBookingTouristContactLinks = async (req, res, next) => {
     const mailto_url = email ? buildMailtoLink(email, message.subject, message.body) : null;
 
     res.json({ success: true, data: { whatsapp_url, mailto_url } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Los pagos huerfanos pueden no tener tenant_id (un pago sin reserva no dice
-// de que tenant es). Esos solo los ve el admin del tenant principal (el de
-// DEFAULT_TENANT_DOMAIN), no el de cualquier tenant.
-async function orphanTenantFilter(tenantId) {
-  const main = await Tenant.findOne({ domain: env.defaultTenantDomain }).select('_id').lean();
-  if (!main || String(main._id) !== String(tenantId)) return { tenant_id: tenantId };
-  return { $or: [{ tenant_id: tenantId }, { tenant_id: { $exists: false } }, { tenant_id: null }] };
-}
-
-// Lista los pagos que no se pudieron asociar a ninguna reserva, para revision
-// manual del admin (en vez de que se pierdan en el log).
-exports.getOrphanedPayments = async (req, res, next) => {
-  try {
-    const { reviewed } = req.query;
-    const filter = await orphanTenantFilter(req.tenantId);
-    if (reviewed === 'true') filter.reviewed = true;
-    if (reviewed === 'false') filter.reviewed = false;
-
-    const payments = await OrphanedPayment.find(filter).sort({ created_at: -1 }).limit(200);
-
-    res.json({ success: true, data: { payments } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Marca un pago huérfano como revisado, con notas de cómo se resolvió
-// (ej. "se aprobó manualmente la reserva X", "pago duplicado, ignorar", etc.)
-exports.reviewOrphanedPayment = async (req, res, next) => {
-  try {
-    const orphan = await OrphanedPayment.findOne({
-      _id: req.params.id,
-      ...(await orphanTenantFilter(req.tenantId)),
-    });
-    if (!orphan) {
-      return res.status(404).json({ success: false, error: 'Orphaned payment not found' });
-    }
-
-    orphan.reviewed = true;
-    orphan.reviewed_by = req.user._id;
-    orphan.reviewed_at = new Date();
-    orphan.resolution_notes = req.body.notes || '';
-    await orphan.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'review_orphaned_payment',
-      target_type: 'OrphanedPayment',
-      target_id: orphan._id,
-      metadata: { notes: req.body.notes },
-    });
-
-    res.json({ success: true, data: { orphan_id: orphan._id, reviewed: true } });
   } catch (error) {
     next(error);
   }
@@ -945,117 +807,17 @@ exports.getAuditLog = async (req, res, next) => {
   }
 };
 
-// Lista las comisiones mensuales de hosts (Opción B) -- filtra opcionalmente
-// por status para ver, por ejemplo, solo las vencidas ("overdue").
-exports.getHostCommissions = async (req, res, next) => {
-  try {
-    const { status } = req.query;
-    const filter = { tenant_id: req.tenantId };
-    if (status) filter.status = status;
-
-    const commissions = await HostMonthlyCommission.find(filter)
-      .populate('host_id', 'name email phone')
-      .sort({ year: -1, month: -1 });
-
-    res.json({ success: true, data: { commissions } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.markHostCommissionPaid = async (req, res, next) => {
-  try {
-    const commission = await HostMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-
-    commission.status = 'paid';
-    commission.paid_at = new Date();
-    commission.paid_method = req.body.method || 'manual';
-    commission.notes = req.body.notes;
-    await commission.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'mark_host_commission_paid',
-      target_type: 'HostMonthlyCommission',
-      target_id: commission._id,
-      metadata: { amount: commission.commission_amount, method: req.body.method },
-    });
-
-    res.json({ success: true, data: { commission_id: commission._id, status: 'paid' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.markHostCommissionWaived = async (req, res, next) => {
-  try {
-    const commission = await HostMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-
-    commission.status = 'waived';
-    commission.notes = req.body.reason || 'Waived by admin';
-    await commission.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'waive_host_commission',
-      target_type: 'HostMonthlyCommission',
-      target_id: commission._id,
-      metadata: { amount: commission.commission_amount, reason: req.body.reason },
-    });
-
-    res.json({ success: true, data: { commission_id: commission._id, status: 'waived' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Link wa.me pre-llenado para recordarle al host que debe su comisión
-// mensual. El admin lo abre manualmente -- mismo patrón que los demás wa.me.
-exports.getHostCommissionWhatsAppLink = async (req, res, next) => {
-  try {
-    const commission = await HostMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId })
-      .populate('host_id', 'name phone');
-
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-    if (!commission.host_id?.phone) {
-      return res.status(400).json({ success: false, error: 'Host has no phone number on file' });
-    }
-
-    const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    const monthLabel = `${monthNames[commission.month - 1]} ${commission.year}`;
-
-    const message = `Hola ${commission.host_id.name}, tienes una comisión pendiente de $${commission.commission_amount} USD `
-      + `correspondiente a las reservas de ${monthLabel} pagadas en efectivo (10% sobre $${commission.total_amount} USD). `
-      + `Por favor coordina el pago cuando puedas. ¡Gracias!`;
-
-    const url = buildWhatsAppLink(commission.host_id.phone, message);
-
-    res.json({ success: true, data: { url } });
-  } catch (error) {
-    next(error);
-  }
-};
-
 // Lista los usuarios con una solicitud de reset de contraseña pendiente
-// (token válido, no expirado, sin usar todavía). El admin entrega el link
-// manualmente -- no hay envío automático de email.
+// (token válido, no expirado, sin usar todavía) que el admin entrega a mano.
+// Los que ya salieron solos por correo no aparecen.
 exports.getPasswordResetRequests = async (req, res, next) => {
   try {
     const users = await User.find({
       tenant_id: req.tenantId,
       password_reset_token: { $exists: true, $ne: null },
       password_reset_expires: { $gt: new Date() },
-    }).select('+password_reset_token +password_reset_expires').sort({ password_reset_expires: -1 });
+      password_reset_auto: { $ne: true },
+    }).select('+password_reset_expires +password_reset_channel').sort({ password_reset_expires: -1 });
 
     res.json({
       success: true,
@@ -1066,6 +828,8 @@ exports.getPasswordResetRequests = async (req, res, next) => {
           email: u.email,
           phone: u.phone,
           role: u.role,
+          channel: u.password_reset_channel,
+          sms_available: isCubanPhone(u.phone),
           expires_at: u.password_reset_expires,
         })),
       },
@@ -1075,7 +839,7 @@ exports.getPasswordResetRequests = async (req, res, next) => {
   }
 };
 
-// Arma los links wa.me/mailto con el enlace de reset real, para que el
+// Arma los links wa.me/sms/mailto con el enlace de reset real, para que el
 // admin se lo mande al usuario con un clic. Regenera el token al momento de
 // la entrega (el guardado está hasheado y no se puede revertir).
 exports.getPasswordResetDeliveryLinks = async (req, res, next) => {
@@ -1084,15 +848,15 @@ exports.getPasswordResetDeliveryLinks = async (req, res, next) => {
       _id: req.params.id,
       tenant_id: req.tenantId,
       password_reset_expires: { $gt: new Date() },
+      password_reset_auto: { $ne: true },
     }).select('+password_reset_token +password_reset_expires');
 
     if (!user) {
       return res.status(404).json({ success: false, error: 'No pending reset request found (may have expired)' });
     }
 
-    const crypto = require('crypto');
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    user.password_reset_token = crypto.createHash('sha256').update(rawToken).digest('hex');
+    // La hora de validez empieza ahora, no cuando la persona lo pidio.
+    const rawToken = setResetToken(user, LINK_MS);
     await user.save();
 
     // Con este link el admin puede entrar en la cuenta: queda registrado.
@@ -1105,15 +869,15 @@ exports.getPasswordResetDeliveryLinks = async (req, res, next) => {
       metadata: { email: user.email },
     });
 
-    const resetLink = `${env.frontendUrl}/reset-password?token=${rawToken}`;
+    const resetLink = buildResetLink(rawToken);
     const message = `Hola ${user.name}, recibimos tu solicitud para restablecer tu contraseña en Elysio Experiences. `
       + `Usa este link para crear una nueva contraseña (válido por 1 hora): ${resetLink}\n\n`
       + `Si no lo solicitaste, ignora este mensaje.`;
 
-    const whatsapp_url = user.phone ? buildWhatsAppLink(user.phone, message) : null;
+    const whatsapp_url = user.phone ? buildWhatsAppLink(whatsappNumber(user) || user.phone, message) : null;
     const mailto_url = user.email ? buildMailtoLink(user.email, 'Restablecer tu contraseña - Elysio Experiences', message) : null;
 
-    res.json({ success: true, data: { whatsapp_url, mailto_url, reset_link: resetLink } });
+    res.json({ success: true, data: { whatsapp_url, mailto_url, sms: buildResetSms(user, rawToken), reset_link: resetLink } });
   } catch (error) {
     next(error);
   }
@@ -1324,13 +1088,14 @@ exports.approveExperience = async (req, res, next) => {
     const experience = await Experience.findOne({
       _id: req.params.id,
       tenant_id: req.tenantId,
-    }).populate('organizer_id', 'name email');
+    }).populate('organizer_id', `name email ${OWNER_HIDDEN_FIELDS}`);
 
     if (!experience) {
       return res.status(404).json({ success: false, error: 'Experience not found' });
     }
 
     experience.status = 'active';
+    hideIfOwnerHidden(experience, experience.organizer_id);
     await experience.save();
 
     res.json({ success: true, data: { experience_id: experience._id, status: 'active' } });
@@ -1433,92 +1198,6 @@ exports.getAllExperienceBookings = async (req, res, next) => {
   }
 };
 
-exports.approveExperienceBooking = async (req, res, next) => {
-  try {
-    const booking = await ExperienceBooking.findOne({
-      _id: req.params.id,
-      tenant_id: req.tenantId,
-    }).populate('experience_id', 'title date timezone').populate('tourist_id', 'email').populate('organizer_id', 'name email phone');
-
-    if (!booking) {
-      return res.status(404).json({ success: false, error: 'Booking not found' });
-    }
-
-    if (booking.status !== 'pending_approval') {
-      return res.status(400).json({ success: false, error: 'Booking is not pending approval' });
-    }
-
-    const set = { status: 'approved', approved_by: req.user._id, approved_at: new Date() };
-    if (req.body.notes) set.admin_notes = String(req.body.notes).slice(0, 2000);
-    const approved = await ExperienceBooking.updateOne(
-      { _id: booking._id, status: 'pending_approval' },
-      { $set: set, $push: { status_history: { status: 'approved', changed_at: new Date(), changed_by: String(req.user._id) } } },
-    );
-    if (approved.modifiedCount !== 1) {
-      return res.status(409).json({ success: false, error: 'Booking status changed, reload and try again' });
-    }
-
-    res.json({ success: true, data: { booking_id: booking._id, status: 'approved' } });
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'approve_experience_booking',
-      target_type: 'ExperienceBooking',
-      target_id: booking._id,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.rejectExperienceBooking = async (req, res, next) => {
-  try {
-    const booking = await ExperienceBooking.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-
-    if (!booking) {
-      return res.status(404).json({ success: false, error: 'Booking not found' });
-    }
-
-    if (booking.status !== 'pending_approval') {
-      return res.status(400).json({ success: false, error: 'Booking is not pending approval' });
-    }
-
-    // Atomico: si el cron la vencio en paralelo, no se liberan los cupos dos veces.
-    const rejected = await ExperienceBooking.updateOne(
-      { _id: booking._id, status: 'pending_approval' },
-      {
-        $set: { status: 'rejected', rejection_reason: String(req.body.reason || '').slice(0, 2000) },
-        $push: { status_history: { status: 'rejected', changed_at: new Date(), changed_by: String(req.user._id) } },
-      },
-    );
-    if (rejected.modifiedCount !== 1) {
-      return res.status(409).json({ success: false, error: 'Booking status changed, reload and try again' });
-    }
-
-    // Libera los cupos que se habían descontado atómicamente al reservar.
-    await Experience.findOneAndUpdate(
-      { _id: booking.experience_id, tenant_id: req.tenantId },
-      { $inc: { current_participants: -booking.num_spots } }
-    );
-
-    await promoteNextWaitlistEntry(req.tenantId, booking.experience_id);
-
-    res.json({ success: true, data: { booking_id: booking._id, status: 'rejected' } });
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'reject_experience_booking',
-      target_type: 'ExperienceBooking',
-      target_id: booking._id,
-      metadata: { reason: req.body.reason },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
 // Link wa.me pre-llenado para avisarle al organizador de una reserva
 // aprobada -- incluye cuánto cobrar en cada moneda, ya que el pago real
 // lo coordina el organizador directo con el cliente (no pasa por la
@@ -1596,114 +1275,6 @@ exports.getExperienceBookingTouristContactLinks = async (req, res, next) => {
   }
 };
 
-// ===== COMISIONES MENSUALES DE ORGANIZADORES =====
-// Mismo patrón que las comisiones de hosts, pero con desglose por moneda
-// (totals[]) en vez de un total_amount único -- ver plan del módulo,
-// sección 3.4.
-
-exports.getOrganizerCommissions = async (req, res, next) => {
-  try {
-    const { status } = req.query;
-    const filter = { tenant_id: req.tenantId };
-    if (status) filter.status = status;
-
-    const commissions = await OrganizerMonthlyCommission.find(filter)
-      .populate('organizer_id', 'name email phone')
-      .sort({ year: -1, month: -1 });
-
-    res.json({ success: true, data: { commissions } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.markOrganizerCommissionPaid = async (req, res, next) => {
-  try {
-    const commission = await OrganizerMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-
-    commission.status = 'paid';
-    commission.paid_at = new Date();
-    commission.paid_method = req.body.method || 'manual';
-    commission.notes = req.body.notes;
-    await commission.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'mark_organizer_commission_paid',
-      target_type: 'OrganizerMonthlyCommission',
-      target_id: commission._id,
-      metadata: { totals: commission.totals, method: req.body.method },
-    });
-
-    res.json({ success: true, data: { commission_id: commission._id, status: 'paid' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.markOrganizerCommissionWaived = async (req, res, next) => {
-  try {
-    const commission = await OrganizerMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-
-    commission.status = 'waived';
-    commission.notes = req.body.reason || 'Waived by admin';
-    await commission.save();
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'waive_organizer_commission',
-      target_type: 'OrganizerMonthlyCommission',
-      target_id: commission._id,
-      metadata: { totals: commission.totals, reason: req.body.reason },
-    });
-
-    res.json({ success: true, data: { commission_id: commission._id, status: 'waived' } });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Link wa.me pre-llenado -- lista cada moneda por separado, ej:
-// "debes 1500 CUP + 25 USD", ya que no se convierten entre sí.
-exports.getOrganizerCommissionWhatsAppLink = async (req, res, next) => {
-  try {
-    const commission = await OrganizerMonthlyCommission.findOne({ _id: req.params.id, tenant_id: req.tenantId })
-      .populate('organizer_id', 'name phone');
-
-    if (!commission) {
-      return res.status(404).json({ success: false, error: 'Commission not found' });
-    }
-    if (!commission.organizer_id?.phone) {
-      return res.status(400).json({ success: false, error: 'Organizer has no phone number on file' });
-    }
-
-    const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    const monthLabel = `${monthNames[commission.month - 1]} ${commission.year}`;
-
-    const amountsLine = commission.totals
-      .map((t) => `${t.commission_amount} ${t.currency}`)
-      .join(' + ');
-
-    const message = `Hola ${commission.organizer_id.name}, tienes una comisión pendiente de ${amountsLine} `
-      + `correspondiente a las excursiones de ${monthLabel} (10% sobre lo cobrado a los clientes). `
-      + `Por favor coordina el pago cuando puedas. ¡Gracias!`;
-
-    const url = buildWhatsAppLink(commission.organizer_id.phone, message);
-
-    res.json({ success: true, data: { url } });
-  } catch (error) {
-    next(error);
-  }
-};
-
 // Conteo de pendientes por categoría -- alimenta la campanita del panel
 // admin. Un solo endpoint liviano en vez de 5 llamadas separadas.
 exports.getPendingCounts = async (req, res, next) => {
@@ -1711,9 +1282,8 @@ exports.getPendingCounts = async (req, res, next) => {
     const tenantId = req.tenantId;
 
     const [
-      bookings, properties, password_resets, orphaned_payments, overdue_commissions,
-      pending_experiences, pending_experience_bookings, overdue_organizer_commissions,
-      manual_payments_pending,
+      bookings, properties, password_resets, overdue_commissions,
+      pending_experiences, pending_experience_bookings, cases,
     ] = await Promise.all([
       Booking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       Property.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
@@ -1721,29 +1291,22 @@ exports.getPendingCounts = async (req, res, next) => {
         tenant_id: tenantId,
         password_reset_token: { $exists: true, $ne: null },
         password_reset_expires: { $gt: new Date() },
+        password_reset_auto: { $ne: true },
       }),
-      orphanTenantFilter(tenantId).then((filter) => OrphanedPayment.countDocuments({ ...filter, reviewed: false })),
-      HostMonthlyCommission.countDocuments({ tenant_id: tenantId, status: 'overdue' }),
+      Commission.countDocuments({ tenant_id: tenantId, status: 'open', due_at: { $lte: new Date() } }),
       Experience.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       ExperienceBooking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
-      OrganizerMonthlyCommission.countDocuments({ tenant_id: tenantId, status: 'overdue' }),
-      Booking.countDocuments({
-        tenant_id: tenantId,
-        status: 'pending_payment',
-        payment_needs_review: true,
-      }),
+      countDisputed(tenantId),
     ]);
 
     const counts = {
       bookings,
       properties,
       password_resets,
-      orphaned_payments,
       overdue_commissions,
       pending_experiences,
       pending_experience_bookings,
-      overdue_organizer_commissions,
-      manual_payments_pending,
+      cases,
     };
     counts.total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 

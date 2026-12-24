@@ -111,7 +111,7 @@ const AdminOrganizersPage = {
         <div class="property-list-item">
           <div class="property-info">
             <h3>${escapeHtml(o.name)}</h3>
-            <p>${escapeHtml(o.email)} · ${escapeHtml(o.phone || i18n.t('admin.noPhone'))}</p>
+            <p>${escapeHtml(o.email || i18n.t('admin.noEmail'))} · ${escapeHtml(o.phone || i18n.t('admin.noPhone'))}</p>
             <span class="status-badge ${escapeHtml(o.organizer_status)}">${escapeHtml(statusLabel('statusLabel.approval', o.organizer_status))}</span>
           </div>
           <div class="property-actions">

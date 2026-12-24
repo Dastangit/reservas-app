@@ -1,5 +1,6 @@
 const Review = require('../models/Review');
 const Booking = require('../models/Booking');
+const { noOpenCase } = require('../utils/noShow');
 const { recomputePropertyRating } = require('../utils/reviews');
 
 exports.submitReview = async (req, res, next) => {
@@ -12,6 +13,7 @@ exports.submitReview = async (req, res, next) => {
       _id: booking_id,
       tenant_id: req.tenantId,
       status: 'completed',
+      ...noOpenCase,
     });
 
     if (!booking) {

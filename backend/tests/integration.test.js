@@ -8,9 +8,6 @@ process.env.MONGODB_URI = 'mongodb://127.0.0.1:1/never-used';
 process.env.JWT_SECRET = 'test-secret';
 process.env.JWT_REFRESH_SECRET = 'test-refresh-secret';
 process.env.NODE_ENV = 'test';
-// Nunca llamar a QvaPay real desde los tests (el .env local puede tener credenciales).
-process.env.QVAPAY_APP_ID = '';
-process.env.QVAPAY_APP_SECRET = '';
 
 // La suite ronda las 100 peticiones por minuto desde la misma IP, el tope del
 // limite general de la API (apiLimiter): con unos tests mas, cortaria los ultimos.
@@ -56,7 +53,8 @@ const makeUser = (role, extra = {}) => {
     password_hash: 'password123',
     name: `${role} ${seq}`,
     role,
-    phone: '+5355512345',
+    phone: `+53555${String(10000 + seq)}`,
+    phone_whatsapp: true,
     host_status: 'approved',
     organizer_status: 'approved',
     ...extra,
@@ -110,7 +108,7 @@ afterAll(async () => {
 describe('auth', () => {
   test('organizador puede registrarse y queda pendiente sin sesion', async () => {
     const res = await request(app).post('/api/auth/register')
-      .send({ email: 'org@test.dev', password: 'password123', name: 'Org', phone: '+5355500000', role: 'organizer' });
+      .send({ email: 'org@test.dev', password: 'password123', name: 'Org', phone: '+5355500000', phone_whatsapp: true, role: 'organizer' });
     expect(res.status).toBe(201);
     expect(res.body.data.pending_approval).toBe(true);
     expect(res.body.data.token).toBeUndefined();
@@ -133,6 +131,42 @@ describe('auth', () => {
     const user = await User.findOne({ email: 'contel@test.dev' });
     expect(user.phone).toBe('+5355512345');
     expect(user.phone_whatsapp).toBe(true);
+  });
+
+  test('anfitriones y organizadores deben dar un numero con WhatsApp', async () => {
+    // Pocos registros: el limite por IP (10/h) es comun a toda la suite.
+    const base = { password: 'password123', name: 'Wa', phone: '+5355500001' };
+    const sin = await request(app).post('/api/auth/register').send({ ...base, email: 'sinwa@test.dev', role: 'organizer' });
+    expect(sin.status).toBe(400);
+    expect(sin.body.code).toBe('whatsapp_required');
+    const aparte = await request(app).post('/api/auth/register')
+      .send({ ...base, email: 'waaparte@test.dev', role: 'host', whatsapp_phone: '+34 600 000 000' });
+    expect(aparte.status).toBe(201);
+    expect((await User.findOne({ email: 'waaparte@test.dev' })).whatsapp_phone).toBe('+34600000000');
+  });
+
+  test('cuenta antigua sin WhatsApp: el login lo avisa y no publica hasta agregarlo', async () => {
+    const host = await makeUser('host', { phone_whatsapp: false });
+    const login = await request(app).post('/api/auth/login').send({ email: host.email, password: 'password123' });
+    expect(login.body.data.whatsapp_missing).toBe(true);
+    expect(login.body.data.phone_missing).toBe(false);
+    const pub = await request(app).post('/api/properties').set(auth(host)).send({});
+    expect(pub.status).toBe(400);
+    expect(pub.body.code).toBe('whatsapp_required');
+
+    const org = await makeUser('organizer', { phone_whatsapp: false });
+    const exp = await request(app).post('/api/organizer/experiences').set(auth(org)).send({});
+    expect(exp.body.code).toBe('whatsapp_required');
+
+    // Un cambio de nombre no se bloquea; quitar el WhatsApp si.
+    expect((await request(app).put('/api/users/profile').set(auth(host)).send({ name: 'Nuevo' })).status).toBe(200);
+    const ok = await request(app).put('/api/users/profile').set(auth(host)).send({ whatsapp_phone: '+5355599999' });
+    expect(ok.status).toBe(200);
+    const quitar = await request(app).put('/api/users/profile').set(auth(host)).send({ whatsapp_phone: '', phone_whatsapp: false });
+    expect(quitar.body.code).toBe('whatsapp_required');
+    const tourist = await makeUser('tourist', { phone_whatsapp: false });
+    const tl = await request(app).post('/api/auth/login').send({ email: tourist.email, password: 'password123' });
+    expect(tl.body.data.whatsapp_missing).toBe(false);
   });
 
   test('el login avisa si a la cuenta le falta el telefono', async () => {
@@ -169,33 +203,199 @@ describe('auth', () => {
 });
 
 describe('reservas de propiedades', () => {
-  test('no permite solapar fechas, si el mismo dia de salida/entrada', async () => {
-    const t1 = await makeUser('tourist');
-    const t2 = await makeUser('tourist');
+  test('una solicitud pendiente no ocupa fechas; la aceptada si (y se puede entrar el dia que otra sale)', async () => {
+    const [t1, t2, t3] = await Promise.all([makeUser('tourist'), makeUser('tourist'), makeUser('tourist')]);
 
     const first = await request(app).post('/api/bookings').set(auth(t1)).send(bookingBody(day(10), day(13)));
     expect(first.status).toBe(201);
+    const second = await request(app).post('/api/bookings').set(auth(t2)).send(bookingBody(day(12), day(14)));
+    expect(second.status).toBe(201);
+    const again = await request(app).post('/api/bookings').set(auth(t2)).send(bookingBody(day(12), day(14)));
+    expect(again.status).toBe(400);
 
-    const overlap = await request(app).post('/api/bookings').set(auth(t2)).send(bookingBody(day(12), day(14)));
+    const ok = await request(app).post(`/api/bookings/${first.body.data.booking_id}/approve`).set(auth(host));
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.auto_rejected).toBe(1);
+    expect((await Booking.findById(second.body.data.booking_id)).status).toBe('rejected');
+
+    const overlap = await request(app).post('/api/bookings').set(auth(t3)).send(bookingBody(day(12), day(14)));
     expect(overlap.status).toBe(400);
-
-    const turnover = await request(app).post('/api/bookings').set(auth(t2)).send(bookingBody(day(13), day(15)));
+    const turnover = await request(app).post('/api/bookings').set(auth(t3)).send(bookingBody(day(13), day(15)));
     expect(turnover.status).toBe(201);
+
+    // El calendario publico no muestra solicitudes; el del anfitrion si.
+    const pub = await request(app).get(`/api/properties/${property._id}/availability/calendar?from=${day(9)}&to=${day(20)}`);
+    expect(pub.body.data.bookings.map((b) => b.status)).toEqual(['approved']);
+    const mine = await request(app).get(`/api/properties/${property._id}/availability/calendar?from=${day(9)}&to=${day(20)}`).set(auth(host));
+    expect(mine.body.data.bookings.map((b) => b.status).sort()).toEqual(['approved', 'pending_approval']);
   });
 
-  test('dos reservas simultaneas de las mismas fechas: sobrevive exactamente una', async () => {
+  test('dos aceptaciones simultaneas de las mismas fechas: gana exactamente una', async () => {
     const [a, b] = await Promise.all([makeUser('tourist'), makeUser('tourist')]);
-    const results = await Promise.all([
+    const created = await Promise.all([
       request(app).post('/api/bookings').set(auth(a)).send(bookingBody(day(40), day(42))),
       request(app).post('/api/bookings').set(auth(b)).send(bookingBody(day(40), day(42))),
     ]);
-    const statuses = results.map((r) => r.status).sort();
-    expect(statuses).toEqual([201, 400]);
-    const alive = await Booking.countDocuments({ property_id: property._id, check_in: new Date(day(40)), status: 'pending_payment' });
+    expect(created.map((r) => r.status)).toEqual([201, 201]);
+    const results = await Promise.all([
+      request(app).post(`/api/bookings/${created[0].body.data.booking_id}/approve`).set(auth(host)),
+      request(app).post(`/api/bookings/${created[1].body.data.booking_id}/approve`).set(auth(admin)),
+    ]);
+    expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+    const alive = await Booking.countDocuments({ property_id: property._id, check_in: new Date(day(40)), status: 'approved' });
     expect(alive).toBe(1);
   });
 
-  test('maximo 3 reservas sin pagar por turista', async () => {
+  test('acepta solo el anfitrion de la propiedad, dentro de su plazo y sin deuda vencida', async () => {
+    const t = await makeUser('tourist');
+    const otherHost = await makeUser('host');
+    const res = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(60), day(62)));
+    const id = res.body.data.booking_id;
+    // Faltan mas de 7 dias: 24 h para responder.
+    const hours = (new Date(res.body.data.respond_by) - Date.now()) / 3600000;
+    expect(hours).toBeGreaterThan(23.9);
+    expect(hours).toBeLessThanOrEqual(24);
+
+    expect((await request(app).post(`/api/bookings/${id}/approve`).set(auth(otherHost))).status).toBe(404);
+    expect((await request(app).post(`/api/bookings/${id}/approve`).set(auth(t))).status).toBe(403);
+
+    await User.updateOne({ _id: host._id }, { $set: { debt_suspended_at: new Date() } });
+    const suspended = await request(app).post(`/api/bookings/${id}/approve`).set(auth(host));
+    await User.updateOne({ _id: host._id }, { $set: { debt_suspended_at: null } });
+    expect(suspended.body.code).toBe('debt_suspended');
+
+    await Booking.updateOne({ _id: id }, { $set: { respond_by: new Date(Date.now() - 1000) } });
+    const late = await request(app).post(`/api/bookings/${id}/approve`).set(auth(host));
+    expect(late.body.code).toBe('request_expired');
+
+    const { expirePendingRequests } = require('../jobs/approvalReminder');
+    expect(await expirePendingRequests()).toBeGreaterThanOrEqual(1);
+    expect((await Booking.findById(id)).status).toBe('expired');
+  });
+
+  test('el anfitrion rechaza y ve el nivel del cliente antes de aceptar', async () => {
+    const t = await makeUser('tourist');
+    const res = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(70), day(72)));
+    const list = await request(app).get('/api/bookings/host').set(auth(host));
+    const item = list.body.data.bookings.find((b) => b._id === res.body.data.booking_id);
+    expect(item.tourist_standing).toMatchObject({ level: 'new', completed_services: 0, marks: 0 });
+    expect(item.tourist_standing).not.toHaveProperty('limits');
+
+    const no = await request(app).post(`/api/bookings/${res.body.data.booking_id}/reject`).set(auth(host)).send({ reason: 'x' });
+    expect(no.status).toBe(200);
+    expect((await Booking.findById(res.body.data.booking_id)).status).toBe('rejected');
+  });
+
+  test('«Tu cuenta»: el cliente ve su nivel, uso y caducidad de marcas; solo lo suyo', async () => {
+    const fault = new Date(Date.now() - 10 * 24 * 3600000);
+    const t = await makeUser('tourist', { reliability: { marks: 0.5, last_fault_at: fault } });
+    await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(75), day(76)));
+    const res = await request(app).get('/api/users/standing').set(auth(t));
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      role: 'tourist', level: 'new', marks: 0.5, limits: { pending: 3, accepted: 2 }, used: { pending: 1, accepted: 0 },
+    });
+    expect(new Date(res.body.data.marks_expire_at).getTime()).toBe(fault.getTime() + 365 * 24 * 3600000);
+    expect(res.body.data).not.toHaveProperty('response');
+    expect((await request(app).get('/api/users/standing')).status).toBe(401);
+  });
+
+  test('«Tu cuenta» del anfitrion: tasa de respuesta y aviso al admin a las 3 caducadas seguidas', async () => {
+    const { expiredStreak, alertIfUnresponsive } = require('../utils/ownerReputation');
+    const h = await makeUser('host');
+    const t = await makeUser('tourist');
+    const ago = (n) => new Date(Date.now() - n * 24 * 3600000);
+    const add = (status, by, changedAt) => Booking.create({
+      tenant_id: h.tenant_id, property_id: property._id, tourist_id: t._id, host_id: h._id,
+      check_in: day(200), check_out: day(201), num_nights: 1, num_guests: 1, booking_type: 'pre_booking',
+      total_amount: 10, payment_option: 'full_payment', tourist_data: { phone: '+5355512345' },
+      status, status_history: [{ status, changed_at: changedAt, changed_by: String(by) }],
+    });
+    const stats = async () => (await request(app).get('/api/users/standing').set(auth(h))).body.data.response;
+    expect((await stats()).rate).toBeNull();
+
+    await add('expired', 'system', ago(100)); // fuera de los 90 dias
+    await add('expired', 'system', ago(20));
+    await add('approved', h._id, ago(10)); // corta la racha
+    await add('rejected', admin._id, ago(1)); // la resolvio el admin: no cuenta
+    await add('rejected', 'system', ago(1));
+    expect(await stats()).toMatchObject({ answered: 1, expired: 1, rate: 50 });
+
+    await add('expired', 'system', ago(5));
+    await add('expired', 'system', ago(4));
+    expect(await alertIfUnresponsive(h._id, h.tenant_id)).toBe(false);
+    await add('expired', 'system', ago(3));
+    expect(await expiredStreak(h._id, h.tenant_id)).toBe(3);
+    expect(await alertIfUnresponsive(h._id, h.tenant_id)).toBe(true);
+    await add('expired', 'system', ago(2));
+    expect(await alertIfUnresponsive(h._id, h.tenant_id)).toBe(false);
+    await Booking.deleteMany({ host_id: h._id });
+  });
+
+  test('limites segun la reputacion: nuevo 3 solicitudes, con 2 marcas solo 1', async () => {
+    const t = await makeUser('tourist');
+    for (const n of [0, 1, 2]) {
+      const r = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(80 + n * 3), day(81 + n * 3)));
+      expect(r.status).toBe(201);
+    }
+    const fourth = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(95), day(96)));
+    expect(fourth.status).toBe(429);
+    expect(fourth.body.code).toBe('request_limit');
+
+    const marked = await makeUser('tourist', { reliability: { marks: 2, last_fault_at: new Date() } });
+    expect((await request(app).post('/api/bookings').set(auth(marked)).send(bookingBody(day(100), day(101)))).status).toBe(201);
+    expect((await request(app).post('/api/bookings').set(auth(marked)).send(bookingBody(day(103), day(104)))).body.code).toBe('request_limit');
+
+    // Las marcas de hace mas de un ano ya no cuentan.
+    const old = await makeUser('tourist', { reliability: { marks: 3, last_fault_at: new Date(Date.now() - 400 * 86400000) } });
+    expect((await request(app).post('/api/bookings').set(auth(old)).send(bookingBody(day(106), day(107)))).status).toBe(201);
+    expect((await request(app).post('/api/bookings').set(auth(old)).send(bookingBody(day(109), day(110)))).status).toBe(201);
+  });
+
+  test('ya no voy: cancelar una reserva aceptada libera las fechas; con menos de 24 h es media marca', async () => {
+    const t = await makeUser('tourist');
+    const mk = (checkIn) => Booking.create({
+      tenant_id: tenant._id, property_id: property._id, tourist_id: t._id, host_id: host._id,
+      check_in: checkIn, check_out: new Date(checkIn.getTime() + 2 * 86400000), num_nights: 2, num_guests: 1,
+      booking_type: 'pre_booking', total_amount: 60, payment_option: 'full_payment',
+      tourist_data: { phone: '+5355512345' }, status: 'approved',
+    });
+    const far = await mk(new Date(day(120)));
+    const r1 = await request(app).post(`/api/bookings/${far._id}/cancel`).set(auth(t));
+    expect(r1.body.data).toMatchObject({ status: 'cancelled', late_cancel: false });
+    expect((await User.findById(t._id)).reliability.marks).toBe(0);
+
+    const soon = await mk(new Date(Date.now() + 3 * 3600000));
+    const r2 = await request(app).post(`/api/bookings/${soon._id}/cancel`).set(auth(t));
+    expect(r2.body.data.late_cancel).toBe(true);
+    const u = await User.findById(t._id);
+    expect(u.reliability.marks).toBe(0.5);
+    expect(u.reliability.last_fault_at).toBeInstanceOf(Date);
+  });
+
+  test('bloquear fechas rechaza las solicitudes pendientes que caen dentro', async () => {
+    const t = await makeUser('tourist');
+    const res = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(130), day(132)));
+    const block = await request(app).post(`/api/properties/${property._id}/availability/block`).set(auth(host))
+      .send({ start_date: day(131), end_date: day(133) });
+    expect(block.status).toBe(201);
+    expect(block.body.data.auto_rejected).toBe(1);
+    expect((await Booking.findById(res.body.data.booking_id)).status).toBe('rejected');
+  });
+
+  test('la reserva nace como solicitud pendiente de aprobacion, sin tarifa', async () => {
+    const t = await makeUser('tourist');
+    const res = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(50), day(52)));
+    expect(res.status).toBe(201);
+    expect(res.body.data.status).toBe('pending_approval');
+    expect(res.body.data).not.toHaveProperty('fee_amount');
+    const saved = await Booking.findById(res.body.data.booking_id).lean();
+    expect(saved.status).toBe('pending_approval');
+    expect(saved).not.toHaveProperty('fee_amount');
+    expect(saved).not.toHaveProperty('hold_expires_at');
+  });
+
+  test('maximo 3 solicitudes pendientes por turista', async () => {
     const t = await makeUser('tourist');
     for (let i = 0; i < 3; i += 1) {
       const r = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(60 + i * 3), day(61 + i * 3)));
@@ -428,15 +628,198 @@ describe('excursiones', () => {
       tourist_data: { phone: '+5355512345' },
     });
     expect(book.status).toBe(201);
-    expect((await Experience.findById(experience._id)).current_participants).toBe(2);
+    expect((await Experience.findById(experience._id)).current_participants).toBe(0);
 
     const id = book.body.data.booking_id;
+    const ok = await request(app).post(`/api/organizer/experience-bookings/${id}/approve`).set(auth(organizer));
+    expect(ok.status).toBe(200);
+    expect((await Experience.findById(experience._id)).current_participants).toBe(2);
     await Promise.all([
       request(app).post(`/api/experience-bookings/${id}/cancel`).set(auth(t)),
       request(app).post(`/api/experience-bookings/${id}/cancel`).set(auth(t)),
     ]);
     expect((await Experience.findById(experience._id)).current_participants).toBe(0);
     expect((await ExperienceBooking.findById(id)).status).toBe('cancelled');
+  });
+
+  describe('solicitudes que acepta el organizador', () => {
+    const ExperienceWaitlist = require('../models/ExperienceWaitlist');
+    const { runHoldExpiry } = require('../jobs/holdExpiry');
+    const HOUR = 3600 * 1000;
+    const event = (extra = {}) => Experience.create({
+      tenant_id: tenant._id, organizer_id: organizer._id, title: 'Fiesta', description: 'd',
+      location: { city: 'Habana' }, date: new Date(Date.now() + 10 * 24 * HOUR),
+      max_participants: 3, pricing: [{ audience: 'tourist', currency: 'USD', amount: 20 }], status: 'active', ...extra,
+    });
+    const bookBody = (n) => ({
+      payment_info: [{ audience: 'tourist', currency: 'USD', num_spots: n }],
+      tourist_data: { name: 'Ana', email: 'ana@test.dev', phone: '+5355512345' },
+    });
+    const ask = async (exp, t, n = 1) => request(app).post(`/api/experiences/${exp._id}/book`).set(auth(t)).send(bookBody(n));
+    const answer = (id, action, who = organizer) => request(app)
+      .post(`/api/organizer/experience-bookings/${id}/${action}`).set(auth(who)).send({});
+    const spots = async (exp) => (await Experience.findById(exp._id)).current_participants;
+
+    test('la pendiente no ocupa plaza; al llenarse, se rechazan las que ya no caben', async () => {
+      const exp = await event();
+      const [a, b, c] = [await makeUser('tourist'), await makeUser('tourist'), await makeUser('tourist')];
+      const ra = await ask(exp, a, 2);
+      const rb = await ask(exp, b, 2);
+      const rc = await ask(exp, c, 1);
+      expect([ra.status, rb.status, rc.status]).toEqual([201, 201, 201]);
+      expect(await spots(exp)).toBe(0);
+
+      const ok = await answer(ra.body.data.booking_id, 'approve');
+      expect(ok.body.data.auto_rejected).toBe(1);
+      expect(await spots(exp)).toBe(2);
+      expect(await ExperienceBooking.findById(rb.body.data.booking_id)).toMatchObject({ status: 'rejected' });
+      expect(await ExperienceBooking.findById(rc.body.data.booking_id)).toMatchObject({ status: 'pending_approval' });
+
+      // Rechazar una pendiente no libera plazas que nunca tuvo.
+      expect((await answer(rc.body.data.booking_id, 'reject')).status).toBe(200);
+      expect(await spots(exp)).toBe(2);
+      expect((await ask(exp, c, 2)).body.error).toBe('NOT_ENOUGH_SPOTS');
+    });
+
+    test('aceptar dos a la vez nunca sobrevende', async () => {
+      const exp = await event();
+      const ids = [];
+      for (let i = 0; i < 2; i += 1) ids.push((await ask(exp, await makeUser('tourist'), 2)).body.data.booking_id);
+      const res = await Promise.all(ids.map((id) => answer(id, 'approve')));
+      expect(res.filter((r) => r.status === 200)).toHaveLength(1);
+      expect(await spots(exp)).toBe(2);
+    });
+
+    test('solo su organizador, dentro del plazo y sin un 10 % vencido; el admin puede ayudar', async () => {
+      const exp = await event({ max_participants: 10 });
+      const id = (await ask(exp, await makeUser('tourist'))).body.data.booking_id;
+      expect((await answer(id, 'approve', await makeUser('organizer'))).status).toBe(404);
+      expect((await answer(id, 'approve', await makeUser('tourist'))).status).toBe(403);
+
+      await User.updateOne({ _id: organizer._id }, { debt_suspended_at: new Date() });
+      expect((await answer(id, 'approve')).body.code).toBe('debt_suspended');
+      await User.updateOne({ _id: organizer._id }, { $unset: { debt_suspended_at: 1 } });
+
+      await ExperienceBooking.updateOne({ _id: id }, { respond_by: new Date(Date.now() - 1000) });
+      expect((await answer(id, 'approve')).body.code).toBe('request_expired');
+      const byAdmin = await request(app).post(`/api/admin/experience-bookings/${id}/approve`).set(auth(admin)).send({});
+      expect(byAdmin.status).toBe(200);
+    });
+
+    test('el contacto se ve en los dos sentidos solo tras aceptar', async () => {
+      const exp = await event();
+      const t = await makeUser('tourist');
+      const id = (await ask(exp, t)).body.data.booking_id;
+      const asOrganizer = async () => (await request(app).get('/api/organizer/experience-bookings').set(auth(organizer)))
+        .body.data.bookings.find((b) => b._id === id);
+      const asTourist = async () => (await request(app).get('/api/experience-bookings').set(auth(t))).body.data.bookings[0];
+      const detail = async (who) => (await request(app).get(`/api/experience-bookings/${id}`).set(auth(who))).body.data.booking;
+
+      const before = await asOrganizer();
+      expect(before.tourist_standing).toMatchObject({ level: 'new' });
+      expect(before.tourist_standing).not.toHaveProperty('limits');
+      expect(before.tourist_data.phone).toBeUndefined();
+      expect(before.tourist_data.email).toBeUndefined();
+      const detailBefore = await detail(organizer);
+      expect(detailBefore.tourist_data.phone).toBeUndefined();
+      expect(detailBefore.tourist_id.email).toBeUndefined();
+      expect((await asTourist()).organizer_id.email).toBeUndefined();
+      expect((await detail(t)).organizer_id.email).toBeUndefined();
+
+      await answer(id, 'approve');
+      expect((await asOrganizer()).tourist_data.phone).toBe('+5355512345');
+      expect((await asTourist()).organizer_id).toMatchObject({ email: organizer.email, whatsapp: organizer.phone });
+    });
+
+    test('los limites cuentan juntos alojamientos y eventos', async () => {
+      const exp = await event({ max_participants: 10 });
+      const t = await makeUser('tourist');
+      expect((await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(200), day(202)))).status).toBe(201);
+      expect((await ask(exp, t)).status).toBe(201);
+      const third = await ask(exp, t);
+      expect(third.status).toBe(201);
+      expect((await ask(exp, t)).body.code).toBe('request_limit');
+      const stay = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(210), day(212)));
+      expect(stay.body.code).toBe('request_limit');
+
+      expect((await answer(third.body.data.booking_id, 'approve')).status).toBe(200);
+      const { used } = (await request(app).get('/api/users/standing').set(auth(t))).body.data;
+      expect(used).toEqual({ pending: 2, accepted: 1 });
+    });
+
+    test('cancelar tarde una aceptada es media marca; empezado el evento ya no se cancela', async () => {
+      const exp = await event({ date: new Date(Date.now() + 5 * HOUR) });
+      const t = await makeUser('tourist');
+      const cancel = (id) => request(app).post(`/api/experience-bookings/${id}/cancel`).set(auth(t));
+      const pending = (await ask(exp, t)).body.data.booking_id;
+      expect((await cancel(pending)).body.data.late_cancel).toBe(false);
+
+      const accepted = (await ask(exp, t)).body.data.booking_id;
+      await answer(accepted, 'approve');
+      expect((await cancel(accepted)).body.data.late_cancel).toBe(true);
+      expect((await User.findById(t._id)).reliability.marks).toBe(0.5);
+      expect(await spots(exp)).toBe(0);
+
+      const started = (await ask(exp, t)).body.data.booking_id;
+      await answer(started, 'approve');
+      await Experience.updateOne({ _id: exp._id }, { date: new Date(Date.now() - HOUR) });
+      expect((await cancel(started)).status).toBe(400);
+    });
+
+    test('caduca sin tocar plazas, baja la tasa de respuesta y recuerda 48 h antes una sola vez', async () => {
+      const org = await makeUser('organizer');
+      const exp = await event({ organizer_id: org._id, date: new Date(Date.now() + 30 * HOUR) });
+      const t = await makeUser('tourist');
+      const kept = (await ask(exp, t)).body.data.booking_id;
+      expect((await answer(kept, 'approve', org)).status).toBe(200);
+      const lost = (await ask(exp, t)).body.data;
+      // Faltan 30 h: el plazo es de 6 h.
+      expect(Math.round((new Date(lost.respond_by) - Date.now()) / HOUR)).toBe(6);
+      await ExperienceBooking.updateOne({ _id: lost.booking_id }, { respond_by: new Date(Date.now() - 1000) });
+
+      await runHoldExpiry();
+      expect((await ExperienceBooking.findById(lost.booking_id)).status).toBe('expired');
+      expect(await spots(exp)).toBe(1);
+      const first = (await ExperienceBooking.findById(kept)).reminder_sent_at;
+      expect(first).toBeInstanceOf(Date);
+      await runHoldExpiry();
+      expect((await ExperienceBooking.findById(kept)).reminder_sent_at).toEqual(first);
+
+      const { response } = (await request(app).get('/api/users/standing').set(auth(org))).body.data;
+      expect(response).toMatchObject({ answered: 1, expired: 1, pending: 0, rate: 50 });
+    });
+
+    test('lista de espera: la plaza liberada se aparta, se muestra y se conserva al reclamarla', async () => {
+      const exp = await event({ max_participants: 1 });
+      const [first, second] = [await makeUser('tourist'), await makeUser('tourist')];
+      const id = (await ask(exp, first)).body.data.booking_id;
+      await answer(id, 'approve');
+      const wait = await request(app).post(`/api/experiences/${exp._id}/waitlist`).set(auth(second)).send({ num_spots_requested: 1 });
+      expect(wait.status).toBe(201);
+
+      await request(app).post(`/api/experience-bookings/${id}/cancel`).set(auth(first));
+      expect(await spots(exp)).toBe(1);
+      const { claims } = (await request(app).get('/api/experience-bookings').set(auth(second))).body.data;
+      expect(claims).toHaveLength(1);
+      expect(claims[0].num_spots_requested).toBe(1);
+
+      const claim = await request(app).post(`/api/experiences/${exp._id}/waitlist/${claims[0]._id}/claim`)
+        .set(auth(second)).send(bookBody(1));
+      expect(claim.status).toBe(201);
+      expect(await spots(exp)).toBe(1);
+      expect((await answer(claim.body.data.booking_id, 'approve')).status).toBe(200);
+      expect(await spots(exp)).toBe(1);
+      expect((await ExperienceWaitlist.findById(claims[0]._id)).status).toBe('claimed');
+
+      // Rechazar una reclamada si devuelve su plaza.
+      const third = await makeUser('tourist');
+      await request(app).post(`/api/experiences/${exp._id}/waitlist`).set(auth(third)).send({ num_spots_requested: 1 });
+      await request(app).post(`/api/experience-bookings/${claim.body.data.booking_id}/cancel`).set(auth(second));
+      const next = await ExperienceWaitlist.findOne({ experience_id: exp._id, tourist_id: third._id });
+      const c3 = await request(app).post(`/api/experiences/${exp._id}/waitlist/${next._id}/claim`).set(auth(third)).send(bookBody(1));
+      expect((await answer(c3.body.data.booking_id, 'reject')).status).toBe(200);
+      expect(await spots(exp)).toBe(0);
+    });
   });
 
   test('la lista de espera rechaza cupos negativos', async () => {
@@ -999,15 +1382,6 @@ describe('IP del cliente detras de Vercel', () => {
   });
 });
 
-describe('pagos', () => {
-  test('sin credenciales de QvaPay, crear factura da 503 con codigo y no llama afuera', async () => {
-    const t = await makeUser('tourist');
-    const res = await request(app).post('/api/payments/create-invoice').set(auth(t)).send({ booking_id: String(new mongoose.Types.ObjectId()) });
-    expect(res.status).toBe(503);
-    expect(res.body.code).toBe('qvapay_unavailable');
-  });
-});
-
 describe('feedback', () => {
   test('el admin lista y responde el feedback en /api/feedback', async () => {
     const t = await makeUser('tourist');
@@ -1065,13 +1439,16 @@ describe('health', () => {
 });
 
 describe('bloqueo por propiedad', () => {
-  test('cinco reservas simultaneas de las mismas fechas: exactamente una', async () => {
+  test('cinco aceptaciones simultaneas de las mismas fechas: exactamente una', async () => {
     const tourists = await Promise.all([1, 2, 3, 4, 5].map(() => makeUser('tourist')));
-    const results = await Promise.all(tourists.map((t) => request(app).post('/api/bookings').set(auth(t))
+    const created = await Promise.all(tourists.map((t) => request(app).post('/api/bookings').set(auth(t))
       .send(bookingBody(day(200), day(203)))));
-    expect(results.filter((r) => r.status === 201)).toHaveLength(1);
+    expect(created.filter((r) => r.status === 201)).toHaveLength(5);
+    const results = await Promise.all(created.map((r) => request(app)
+      .post(`/api/bookings/${r.body.data.booking_id}/approve`).set(auth(host))));
+    expect(results.filter((r) => r.status === 200)).toHaveLength(1);
     const alive = await Booking.countDocuments({
-      property_id: property._id, check_in: new Date(day(200)), status: 'pending_payment',
+      property_id: property._id, check_in: new Date(day(200)), status: 'approved',
     });
     expect(alive).toBe(1);
   });
@@ -1187,7 +1564,7 @@ describe('auditoria de seguridad (2026-11-14)', () => {
     try {
       for (let i = 0; i < 10; i += 1) {
         const ok = await request(app).post('/api/auth/register').set(from)
-          .send({ email: `bot${i}@test.dev`, password: 'password123', name: 'Bot', phone: '+5355500000' });
+          .send({ email: `bot${i}@test.dev`, password: 'password123', name: 'Bot', phone: `+535560000${i}` });
         expect(ok.status).toBe(201);
       }
       const blocked = await request(app).post('/api/auth/register').set(from)
@@ -1344,20 +1721,6 @@ describe('auditoria de seguridad (2026-11-14)', () => {
     }
   });
 
-  test('un pago huerfano sin tenant solo lo ve el admin del tenant principal', async () => {
-    const OrphanedPayment = require('../models/OrphanedPayment');
-    const other = await Tenant.create({ name: 'Otro', domain: 'otro.test', admin_email: 'a@otro.test' });
-    const otherAdmin = await User.create({
-      tenant_id: other._id, email: 'admin@otro.test', password_hash: 'password123', name: 'Otro admin', role: 'admin',
-    });
-    await OrphanedPayment.create({ order_id: 'sin-tenant-1', reason: 'booking_not_found', payment_status: 'paid' });
-
-    const mine = await request(app).get('/api/admin/orphaned-payments').set(auth(admin));
-    expect(mine.body.data.payments.map((p) => p.order_id)).toContain('sin-tenant-1');
-    const theirs = await request(app).get('/api/admin/orphaned-payments').set(auth(otherAdmin));
-    expect(theirs.status).toBe(200);
-    expect(theirs.body.data.payments.map((p) => p.order_id)).not.toContain('sin-tenant-1');
-  });
 });
 
 describe('fotos de la portada', () => {

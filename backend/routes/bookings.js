@@ -5,7 +5,11 @@ const {
   getBookingById, cancelBooking, approveBooking,
   rejectBooking, completeBooking,
 } = require('../controllers/bookingController');
-const { protect, authorize } = require('../middleware/auth');
+const {
+  cancelByOwner, reportNoShow, respondNoShow, appealNoShow,
+} = require('../controllers/noShowController');
+const { noShowNote, noShowAnswer } = require('../middleware/noShowValidators');
+const { protect, authorize, requireVerifiedEmail } = require('../middleware/auth');
 const { setTenant } = require('../middleware/tenant');
 const validate = require('../middleware/validate');
 
@@ -22,7 +26,7 @@ const router = express.Router();
 router.use(protect);
 router.use(setTenant);
 
-router.post('/', authorize('tourist'), [
+router.post('/', authorize('tourist'), requireVerifiedEmail, [
   body('property_id').notEmpty().withMessage('Property ID is required'),
   body('check_in').isISO8601().withMessage('Check-in date is required')
     .custom((value) => {
@@ -43,7 +47,7 @@ router.post('/', authorize('tourist'), [
   body('num_guests').isInt({ min: 1 }).withMessage('Number of guests must be at least 1'),
   body('booking_type').isIn(['pre_booking']).withMessage('Invalid booking type'),
   body('payment_option').isIn(['full_payment', 'daily_payment']).withMessage('Invalid payment option'),
-  body('tourist_data.phone').matches(/^\+[1-9]\d{7,14}$/).withMessage('Phone must include country code, e.g. +5355512345'),
+  body('tourist_data.phone').matches(/^\+[1-9]\d{7,14}$/).withMessage('Phone must include country code, e.g. +34600000000'),
   body('tourist_data.language').optional().isIn(['es', 'en', 'fr']).withMessage('Invalid language'),
   // Casilla "He leido lo que incluye y lo que no": queda constancia en la reserva.
   body('offer_accepted').custom((value) => value === true)
@@ -54,9 +58,13 @@ router.get('/', getMyBookings);
 router.get('/host', authorize('host'), getHostBookings);
 router.get('/:id', getBookingById);
 router.post('/:id/cancel', cancelBooking);
+router.post('/:id/owner-cancel', authorize('host'), cancelByOwner('stay'));
+router.post('/:id/no-show', noShowNote, validate, reportNoShow('stay'));
+router.post('/:id/no-show/respond', noShowAnswer, validate, respondNoShow('stay'));
+router.post('/:id/no-show/appeal', noShowNote, validate, appealNoShow('stay'));
 router.post('/:id/complete', authorize('host', 'admin'), completeBooking);
 
-router.post('/:id/approve', authorize('admin'), approveBooking);
-router.post('/:id/reject', authorize('admin'), rejectBooking);
+router.post('/:id/approve', authorize('host', 'admin'), approveBooking);
+router.post('/:id/reject', authorize('host', 'admin'), rejectBooking);
 
 module.exports = router;

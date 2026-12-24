@@ -1,15 +1,13 @@
 // Tests de comportamiento (sin base de datos): los modelos se simulan con
 // jest.spyOn sobre sus metodos estaticos.
-jest.mock('../utils/pushNotifications', () => ({ notifyAdmins: jest.fn() }));
+jest.mock('../utils/pushNotifications', () => ({ notifyAdmins: jest.fn(), notifyUser: jest.fn() }));
 
 const Booking = require('../models/Booking');
 const Experience = require('../models/Experience');
-const OrphanedPayment = require('../models/OrphanedPayment');
 const { parseLocalDateTime } = require('../utils/timezone');
 const { sanitizeImages } = require('../utils/images');
 const { parsePagination } = require('../utils/helpers');
 const { generateOccurrences } = require('../utils/experienceRecurrence');
-const { settleQvaPayTransaction } = require('../utils/qvapaySettlement');
 const validate = require('../middleware/validate');
 const errorHandler = require('../middleware/errorHandler');
 const { normalizeServices, offerChanges, removedAmenities } = require('../utils/propertyServices');
@@ -131,126 +129,105 @@ describe('generateOccurrences', () => {
   });
 });
 
-describe('settleQvaPayTransaction', () => {
-  const booking = { _id: 'b1', tenant_id: 't1', status: 'pending_payment', fee_amount: 7, fee_paid: false };
-
-  test('un pago confirmado pasa la reserva a pending_approval', async () => {
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    const outcome = await settleQvaPayTransaction({ ...booking, _id: { toString: () => 'abcdef123456' } }, { status: 'paid', amount: 7 });
-    expect(outcome).toBe('paid');
-    expect(update.mock.calls[0][1].$set.status).toBe('pending_approval');
-  });
-
-  test('un fallo guarda payment_stage valido para el enum', async () => {
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    await settleQvaPayTransaction(booking, { status: 'canceled' });
-    expect(update.mock.calls[0][1].$set.payment_stage).toBe('failed');
-  });
-
-  test('pago que llega con la reserva ya cerrada se registra como huerfano', async () => {
-    jest.spyOn(OrphanedPayment, 'findOne').mockResolvedValue(null);
-    const create = jest.spyOn(OrphanedPayment, 'create').mockResolvedValue({});
-    const outcome = await settleQvaPayTransaction(
-      { ...booking, status: 'cancelled', _id: { toString: () => 'abcdef123456' } },
-      { status: 'paid', amount: 7 },
-    );
-    expect(outcome).toBe('orphaned');
-    expect(create.mock.calls[0][0].reason).toBe('booking_not_pending');
-  });
-
-  test('con la factura correcta y el monto completo, confirma', async () => {
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    const outcome = await settleQvaPayTransaction(
-      { ...booking, invoice_id: 'inv-1', _id: { toString: () => 'abcdef123456' } },
-      { status: 'paid', amount: 7, transaction_uuid: 'inv-1' },
-    );
-    expect(outcome).toBe('paid');
-    expect(update.mock.calls[0][1].$set.status).toBe('pending_approval');
-  });
-
-  test.each([
-    ['otro movimiento con el mismo remote_id', { transaction_uuid: 'otra', amount: 7 }, 'invoice_mismatch'],
-    ['la factura, pero por menos del fee', { transaction_uuid: 'inv-1', amount: 1 }, 'amount_mismatch'],
-  ])('%s: no confirma, queda para revisar', async (_label, tx, reason) => {
-    jest.spyOn(OrphanedPayment, 'findOne').mockResolvedValue(null);
-    const create = jest.spyOn(OrphanedPayment, 'create').mockResolvedValue({});
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    const outcome = await settleQvaPayTransaction(
-      { ...booking, invoice_id: 'inv-1', _id: { toString: () => 'abcdef123456' } },
-      { status: 'paid', ...tx },
-    );
-    expect(outcome).toBe('review');
-    expect(update.mock.calls).toHaveLength(1);
-    expect(update.mock.calls[0][1].$set).toEqual(expect.objectContaining({ payment_needs_review: true }));
-    expect(update.mock.calls[0][1].$set.status).toBeUndefined();
-    expect(create.mock.calls[0][0].reason).toBe(reason);
-  });
-});
-
 describe('holdExpiry', () => {
-  test('no cancela una reserva PayPal con "Ya pague" dentro del margen de revision', async () => {
+  test('ya no toca las reservas de alojamiento (no hay plazo de pago)', async () => {
     const { runHoldExpiry } = require('../jobs/holdExpiry');
     const ExperienceBooking = require('../models/ExperienceBooking');
     const ExperienceWaitlist = require('../models/ExperienceWaitlist');
 
     const selectable = (value) => ({ select: () => Promise.resolve(value) });
-    jest.spyOn(Booking, 'find').mockReturnValue(selectable([
-      {
-        _id: 'paypal1', payment_method: 'paypal_manual', payment_needs_review: true,
-        hold_expires_at: new Date(Date.now() - 60 * 60 * 1000),
-      },
-      { _id: 'plain1', payment_method: undefined, hold_expires_at: new Date(Date.now() - 60 * 1000) },
-    ]));
+    const find = jest.spyOn(Booking, 'find');
+    const update = jest.spyOn(Booking, 'updateOne');
     jest.spyOn(ExperienceBooking, 'find').mockReturnValue(selectable([]));
     jest.spyOn(ExperienceWaitlist, 'find').mockReturnValue(selectable([]));
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(Experience, 'find').mockReturnValue(selectable([]));
 
     await runHoldExpiry();
 
-    const cancelledIds = update.mock.calls.map((call) => call[0]._id);
-    expect(cancelledIds).toEqual(['plain1']);
+    expect(find).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
   });
+});
 
-  test('el margen de revision es de 24 h y vale tambien para QvaPay por revisar', async () => {
-    const { runHoldExpiry } = require('../jobs/holdExpiry');
+describe('bookingLifecycle', () => {
+  test('cancela las reservas antiguas que se quedaron esperando el pago', async () => {
+    const { runBookingLifecycle } = require('../jobs/bookingLifecycle');
     const ExperienceBooking = require('../models/ExperienceBooking');
-    const ExperienceWaitlist = require('../models/ExperienceWaitlist');
+    const Review = require('../models/Review');
 
-    const hoursAgo = (h) => new Date(Date.now() - h * 60 * 60 * 1000);
-    const selectable = (value) => ({ select: () => Promise.resolve(value) });
-    jest.spyOn(Booking, 'find').mockReturnValue(selectable([
-      { _id: 'paypalOld', payment_method: 'paypal_manual', payment_needs_review: true, hold_expires_at: hoursAgo(25) },
-      { _id: 'qvapayReview', payment_method: 'qvapay', payment_needs_review: true, hold_expires_at: hoursAgo(5) },
-    ]));
-    jest.spyOn(ExperienceBooking, 'find').mockReturnValue(selectable([]));
-    jest.spyOn(ExperienceWaitlist, 'find').mockReturnValue(selectable([]));
-    const update = jest.spyOn(Booking, 'updateOne').mockResolvedValue({ modifiedCount: 1 });
+    const updateMany = jest.spyOn(Booking, 'updateMany').mockResolvedValue({ modifiedCount: 0 });
+    jest.spyOn(require('../utils/noShow'), 'runNoShowDeadlines').mockResolvedValue(0);
+    jest.spyOn(ExperienceBooking, 'find').mockReturnValue({ populate: () => ({ select: () => Promise.resolve([]) }) });
+    jest.spyOn(Review, 'find').mockReturnValue({ select: () => Promise.resolve([]) });
     jest.spyOn(console, 'info').mockImplementation(() => {});
 
-    await runHoldExpiry();
+    await runBookingLifecycle();
 
-    expect(update.mock.calls.map((call) => call[0]._id)).toEqual(['paypalOld']);
+    const legacy = updateMany.mock.calls.find(([filter]) => filter.status === 'pending_payment');
+    expect(legacy).toBeDefined();
+    expect(legacy[1].$set.status).toBe('cancelled');
   });
 });
 
-describe('approvalReminder', () => {
-  test('avisa una vez por tenant y marca las reservas avisadas', async () => {
-    const { remindPendingApprovals } = require('../jobs/approvalReminder');
-    const { notifyAdmins } = require('../utils/pushNotifications');
-    notifyAdmins.mockClear();
-    jest.spyOn(Booking, 'find').mockReturnValue({
-      select: () => Promise.resolve([
-        { _id: 'a', tenant_id: 't1' }, { _id: 'b', tenant_id: 't1' }, { _id: 'c', tenant_id: 't2' },
-      ]),
+describe('freno a las reservas falsas (utils/bookingRules)', () => {
+  const rules = require('../utils/bookingRules');
+  const H = 3600000;
+  const now = new Date('2027-01-10T12:00:00Z');
+  const at = (ms) => new Date(now.getTime() + ms);
+
+  test('plazo para aceptar segun lo que falta: 1 h, 6 h o 24 h', () => {
+    expect(rules.responseDeadline(at(5 * H), now) - now).toBe(H);
+    expect(rules.responseDeadline(at(-5 * H), now) - now).toBe(H);
+    expect(rules.responseDeadline(at(30 * H), now) - now).toBe(6 * H);
+    expect(rules.responseDeadline(at(7 * 24 * H), now) - now).toBe(6 * H);
+    expect(rules.responseDeadline(at(8 * 24 * H), now) - now).toBe(24 * H);
+  });
+
+  test('niveles: nuevo, cumplidor y limitado (con 2 marcas, salvo que el admin lo quite)', () => {
+    const u = (marks, extra = {}) => ({ reliability: { marks, last_fault_at: at(-H), ...extra } });
+    expect(rules.touristLevel(u(0), 0, now)).toBe('new');
+    expect(rules.touristLevel(u(0), 1, now)).toBe('reliable');
+    expect(rules.touristLevel(u(0.5), 3, now)).toBe('reliable');
+    expect(rules.touristLevel(u(1), 3, now)).toBe('new');
+    expect(rules.touristLevel(u(2), 9, now)).toBe('limited');
+    expect(rules.touristLevel(u(2, { limits_lifted: true }), 0, now)).toBe('new');
+    expect(rules.touristLimits('limited')).toEqual({ pending: 1, accepted: 1 });
+    expect(rules.touristLimits('reliable')).toEqual({ pending: 5, accepted: 5 });
+  });
+
+  test('las marcas caducan al ano sin faltas nuevas', () => {
+    const user = (ago) => ({ reliability: { marks: 2, last_fault_at: at(-ago) } });
+    expect(rules.activeMarks(user(364 * 24 * H), now)).toBe(2);
+    expect(rules.activeMarks(user(365 * 24 * H), now)).toBe(0);
+    expect(rules.touristLevel(user(400 * 24 * H), 1, now)).toBe('reliable');
+  });
+
+  test('cancelacion tardia: menos de 24 h antes del servicio', () => {
+    expect(rules.isLateCancel(at(23 * H), now)).toBe(true);
+    expect(rules.isLateCancel(at(25 * H), now)).toBe(false);
+  });
+
+  test('solo la reserva aceptada ocupa fechas', () => {
+    expect(rules.DATE_BLOCKING_STATUSES).toEqual(['approved']);
+  });
+});
+
+describe('plazos de solicitudes (jobs/approvalReminder)', () => {
+  test('caduca las pendientes vencidas y avisa a cliente y anfitrion', async () => {
+    const { expirePendingRequests } = require('../jobs/approvalReminder');
+    const { notifyUser } = require('../utils/pushNotifications');
+    notifyUser.mockClear();
+    const find = jest.spyOn(Booking, 'find').mockReturnValue({
+      select: () => Promise.resolve([{ _id: 'a', tourist_id: 't', host_id: 'h' }, { _id: 'b', tourist_id: 't2', host_id: 'h' }]),
     });
-    const updateMany = jest.spyOn(Booking, 'updateMany').mockResolvedValue({ modifiedCount: 3 });
+    jest.spyOn(Booking, 'updateOne')
+      .mockResolvedValueOnce({ modifiedCount: 1 })
+      .mockResolvedValueOnce({ modifiedCount: 0 });
 
-    const count = await remindPendingApprovals();
-
-    expect(count).toBe(3);
-    expect(notifyAdmins).toHaveBeenCalledTimes(2);
-    expect(updateMany.mock.calls[0][0]._id.$in).toEqual(['a', 'b', 'c']);
+    expect(await expirePendingRequests(new Date('2027-01-10T12:00:00Z'))).toBe(1);
+    expect(notifyUser).toHaveBeenCalledTimes(2);
+    // Las solicitudes antiguas sin plazo caducan a las 24 h de crearse.
+    expect(find.mock.calls[0][0].$or[1]).toMatchObject({ respond_by: null });
   });
 });
 
@@ -357,5 +334,26 @@ describe('destino con errores de escritura', () => {
 
   test('pais mal escrito despues de la coma', () => {
     expect(resolveDestination({ q: 'Habana, Kuva' })).toMatchObject({ country: 'CU', city: 'Habana' });
+  });
+});
+
+describe('10 % por servicio (utils/commissions)', () => {
+  const { commissionAmount, experienceTotalsByCurrency, dueDate } = require('../utils/commissions');
+
+  test('redondea a 2 decimales sin convertir monedas', () => {
+    expect(commissionAmount(123.45)).toBe(12.35);
+    expect(commissionAmount(3000)).toBe(300);
+    expect(commissionAmount(0.04)).toBe(0);
+  });
+
+  test('suma los tramos de un evento por moneda e ignora importes vacios', () => {
+    const totals = experienceTotalsByCurrency([
+      { currency: 'usd', amount: 20 }, { currency: 'USD', amount: 15.5 }, { currency: 'CUP', amount: 500 }, { currency: 'EUR', amount: 0 },
+    ]);
+    expect(Object.fromEntries(totals)).toEqual({ USD: 35.5, CUP: 500 });
+  });
+
+  test('vence 7 dias despues de nacer la deuda', () => {
+    expect(dueDate('2026-12-01T10:00:00Z').toISOString()).toBe('2026-12-08T10:00:00.000Z');
   });
 });

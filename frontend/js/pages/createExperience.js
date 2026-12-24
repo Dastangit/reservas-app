@@ -1,7 +1,9 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
+import { fetchProfile, needsContact, contactRequiredNotice } from '../utils/contactPhone.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
 import { toExperienceInputValue } from '../utils/formatters.js';
 import { countryOptions, timeZoneOptions, browserTimeZone } from '../utils/places.js';
@@ -19,6 +21,13 @@ const CreateExperiencePage = {
     }
 
     this.editId = this._params?.id || null;
+
+    // Sin WhatsApp el backend no deja publicar: se pide antes de llenar todo.
+    const profile = this.editId ? null : await fetchProfile();
+    this.blocked = Boolean(profile && needsContact(profile));
+    if (this.blocked) {
+      return `<div class="publish-property-page"><div class="container"><h1>${t('createExperience.newTitle')}</h1>${contactRequiredNotice(profile, { withLink: true })}</div></div>`;
+    }
     let existing = null;
 
     if (this.editId) {
@@ -185,7 +194,7 @@ const CreateExperiencePage = {
   },
 
   init() {
-    if (!auth.isLoggedIn() || !auth.isOrganizer()) return;
+    if (!auth.isLoggedIn() || !auth.isOrganizer() || this.blocked) return;
 
     this.renderImagePreview();
     this.picker = bindLocationPicker({
@@ -315,7 +324,7 @@ const CreateExperiencePage = {
         window.location.href = '/organizer/experiences';
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('createExperience.saveFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('createExperience.saveFailed');
       errorEl.style.display = 'block';
     }
   },

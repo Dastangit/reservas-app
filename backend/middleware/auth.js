@@ -1,6 +1,8 @@
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const User = require('../models/User');
+const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
+const { needsEmailVerification } = require('../utils/emailVerification');
 
 const getBearerToken = (req) => {
   const header = req.headers.authorization;
@@ -94,4 +96,24 @@ const requirePhone = (req, res, next) => {
   next();
 };
 
-module.exports = { protect, optionalAuth, authorize, requireApproved, requirePhone };
+// Anfitriones y organizadores sin numero con WhatsApp (cuentas anteriores a
+// que fuera obligatorio): no publican hasta agregarlo en su perfil.
+const requireWhatsapp = (req, res, next) => {
+  if (needsWhatsapp(req.user)) {
+    return res.status(400).json({ success: false, error: WHATSAPP_REQUIRED_ERROR, code: 'whatsapp_required' });
+  }
+  next();
+};
+
+// Para enviar una solicitud, el cliente debe haber confirmado su correo. No
+// se exige mientras no haya proveedor de correo (utils/mailer.js).
+const requireVerifiedEmail = (req, res, next) => {
+  if (needsEmailVerification(req.user)) {
+    return res.status(403).json({ success: false, error: 'Confirm your email first', code: 'email_unverified' });
+  }
+  next();
+};
+
+module.exports = {
+  protect, optionalAuth, authorize, requireApproved, requirePhone, requireWhatsapp, requireVerifiedEmail,
+};

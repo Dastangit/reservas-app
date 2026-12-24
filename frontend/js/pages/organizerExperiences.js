@@ -48,6 +48,8 @@ const OrganizerExperiencesPage = {
             <p>${escapeHtml(formatPlace(exp.location))} · ${formatExperienceDate(exp.date, exp.timezone)} ${formatExperienceTime(exp.date, exp.timezone)}</p>
             <p style="font-size:var(--fs-xs);color:var(--text-light);">
               ${escapeHtml(exp.current_participants)}/${exp.max_participants} ${i18n.t('organizer.spotsLabel')} · ${i18n.t('booking.statusLabel')} ${escapeHtml(exp.status)}
+              ${exp.suspension_reason === 'unpaid_commission' ? ` · <a href="/commissions" data-link>${escapeHtml(i18n.t('commissions.hiddenBadge'))}</a>` : ''}
+              ${exp.suspension_reason === 'owner_marks' ? ` · <a href="/organizer/dashboard" data-link>${escapeHtml(i18n.t('account.hiddenMarks'))}</a>` : ''}
             </p>
           </div>
           <div class="property-actions">

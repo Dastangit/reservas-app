@@ -2,6 +2,7 @@ const cron = require('node-cron');
 const Booking = require('../models/Booking');
 const ExperienceBooking = require('../models/ExperienceBooking');
 const Review = require('../models/Review');
+const noShow = require('../utils/noShow');
 const { recomputePropertyRating } = require('../utils/reviews');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -20,7 +21,7 @@ const REVIEW_REVEAL_AFTER_MS = 14 * DAY_MS;
 const autoCompleteBookings = async () => {
   const cutoff = new Date(Date.now() - AUTO_COMPLETE_AFTER_MS);
   const result = await Booking.updateMany(
-    { status: 'approved', check_out: { $lt: cutoff } },
+    { status: 'approved', check_out: { $lt: cutoff }, ...noShow.noOpenCase },
     {
       $set: { status: 'completed' },
       $push: { status_history: { status: 'completed', changed_at: new Date(), changed_by: 'system' } },
@@ -30,7 +31,7 @@ const autoCompleteBookings = async () => {
 };
 
 const autoCompleteExperienceBookings = async () => {
-  const candidates = await ExperienceBooking.find({ status: 'approved' })
+  const candidates = await ExperienceBooking.find({ status: 'approved', ...noShow.noOpenCase })
     .populate('experience_id', 'date duration_hours')
     .select('_id experience_id');
 
@@ -47,7 +48,7 @@ const autoCompleteExperienceBookings = async () => {
   if (dueIds.length === 0) return 0;
 
   const result = await ExperienceBooking.updateMany(
-    { _id: { $in: dueIds }, status: 'approved' },
+    { _id: { $in: dueIds }, status: 'approved', ...noShow.noOpenCase },
     {
       $set: { status: 'completed' },
       $push: { status_history: { status: 'completed', changed_at: new Date(), changed_by: 'system' } },
@@ -73,8 +74,26 @@ const revealStaleReviews = async () => {
   return stale.length;
 };
 
+// Ya no hay tarifa: una reserva de antes que se quedo esperando el pago no
+// avanza nunca. Se cancela para que no bloquee fechas ni el limite del turista.
+const cancelLegacyUnpaid = async () => {
+  const result = await Booking.updateMany(
+    { status: 'pending_payment' },
+    {
+      $set: { status: 'cancelled' },
+      $push: { status_history: { status: 'cancelled', changed_at: new Date(), changed_by: 'system' } },
+    },
+    { runValidators: false, strict: false },
+  );
+  return result.modifiedCount;
+};
+
 const runBookingLifecycle = async () => {
   try {
+    const legacy = await cancelLegacyUnpaid();
+    if (legacy > 0) console.info(`[Cron] Lifecycle: ${legacy} reservas antiguas sin pagar canceladas`);
+    const noShows = await noShow.runNoShowDeadlines();
+    if (noShows > 0) console.info(`[Cron] Lifecycle: ${noShows} casos «no vino» cerrados por silencio`);
     const completed = await autoCompleteBookings();
     const completedExp = await autoCompleteExperienceBookings();
     const revealed = await revealStaleReviews();

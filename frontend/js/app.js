@@ -12,7 +12,6 @@ import PropertyDetailPage from './pages/propertyDetail.js';
 import BookingFormPage from './pages/bookingForm.js';
 import BookingConfirmationPage from './pages/bookingConfirmation.js';
 import BookingSummaryPage from './pages/bookingSummary.js';
-import PaymentCheckoutPage from './pages/paymentCheckout.js';
 import DashboardTouristPage from './pages/dashboardTourist.js';
 import ReviewFormPage from './pages/reviewForm.js';
 import FeedbackFormPage from './pages/feedbackForm.js';
@@ -32,8 +31,9 @@ import AdminUsersPage from './pages/adminUsers.js';
 import AdminSettingsPage from './pages/adminSettings.js';
 import AdminReportsPage from './pages/adminReports.js';
 import AdminAvailabilityPage from './pages/adminAvailability.js';
-import AdminOrphanedPaymentsPage from './pages/adminOrphanedPayments.js';
-import AdminHostCommissionsPage from './pages/adminHostCommissions.js';
+import AdminCasesPage from './pages/adminCases.js';
+import AdminCommissionsPage from './pages/adminCommissions.js';
+import OwnerCommissionsPage from './pages/ownerCommissions.js';
 import AdminPasswordResetsPage from './pages/adminPasswordResets.js';
 import AdminAuditLogPage from './pages/adminAuditLog.js';
 import AdminPlacesPage from './pages/adminPlaces.js';
@@ -54,9 +54,9 @@ import OrganizerBookingsPage from './pages/organizerBookings.js';
 import AdminExperiencesPage from './pages/adminExperiences.js';
 import AdminOrganizersPage from './pages/adminOrganizers.js';
 import AdminExperienceBookingsPage from './pages/adminExperienceBookings.js';
-import AdminOrganizerCommissionsPage from './pages/adminOrganizerCommissions.js';
 import ForgotPasswordPage from './pages/forgotPassword.js';
 import ResetPasswordPage from './pages/resetPassword.js';
+import VerifyEmailPage from './pages/verifyEmail.js';
 import EditPropertyPage from './pages/editProperty.js';
 import HowItWorksPage from './pages/howItWorks.js';
 import TermsPage from './pages/terms.js';
@@ -119,6 +119,7 @@ router
   .addRoute('/register', routeHandler(RegisterPage))
   .addRoute('/forgot-password', routeHandler(ForgotPasswordPage))
   .addRoute('/reset-password', routeHandler(ResetPasswordPage))
+  .addRoute('/verify-email', routeHandler(VerifyEmailPage))
   .addRoute('/search', routeHandler(SearchPage))
   .addRoute('/property/:id', routeHandler(PropertyDetailPage))
   .addRoute('/booking/:propertyId', async (params) => {
@@ -135,11 +136,6 @@ router
     if (!guard(['tourist'])) return;
     BookingSummaryPage._params = params;
     await renderPage(BookingSummaryPage);
-  })
-  .addRoute('/payment/checkout', async (params) => {
-    if (!guard(['tourist'])) return;
-    PaymentCheckoutPage._params = params;
-    await renderPage(PaymentCheckoutPage);
   })
   .addRoute('/dashboard', async (params) => {
     if (!guard(['tourist'])) return;
@@ -241,15 +237,20 @@ router
     AdminAvailabilityPage._params = params;
     await renderPage(AdminAvailabilityPage);
   })
-  .addRoute('/admin/orphaned-payments', async (params) => {
+  .addRoute('/admin/cases', async (params) => {
     if (!guard(['admin'])) return;
-    AdminOrphanedPaymentsPage._params = params;
-    await renderPage(AdminOrphanedPaymentsPage);
+    AdminCasesPage._params = params;
+    await renderPage(AdminCasesPage);
   })
-  .addRoute('/admin/host-commissions', async (params) => {
+  .addRoute('/admin/commissions', async (params) => {
     if (!guard(['admin'])) return;
-    AdminHostCommissionsPage._params = params;
-    await renderPage(AdminHostCommissionsPage);
+    AdminCommissionsPage._params = params;
+    await renderPage(AdminCommissionsPage);
+  })
+  .addRoute('/commissions', async (params) => {
+    if (!guard(['host', 'organizer'])) return;
+    OwnerCommissionsPage._params = params;
+    await renderPage(OwnerCommissionsPage);
   })
   .addRoute('/admin/password-resets', async (params) => {
     if (!guard(['admin'])) return;
@@ -347,11 +348,6 @@ router
     if (!guard(['admin'])) return;
     AdminExperienceBookingsPage._params = params;
     await renderPage(AdminExperienceBookingsPage);
-  })
-  .addRoute('/admin/organizer-commissions', async (params) => {
-    if (!guard(['admin'])) return;
-    AdminOrganizerCommissionsPage._params = params;
-    await renderPage(AdminOrganizerCommissionsPage);
   })
   .addRoute('/how-it-works', routeHandler(HowItWorksPage))
   .addRoute('/terms', routeHandler(TermsPage))

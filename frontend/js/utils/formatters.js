@@ -15,6 +15,13 @@ export const formatDate = (date) => {
   });
 };
 
+// Un momento concreto (p. ej. un plazo) en la hora local de quien lo mira.
+export const formatDateTime = (date) => {
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString(uiLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
 // Fecha de hoy (calendario local del usuario) como YYYY-MM-DD. No usar
 // toISOString(): en la tarde/noche de America devuelve el dia siguiente.
 export const localDateISO = (date = new Date()) => date.toLocaleDateString('sv-SE');

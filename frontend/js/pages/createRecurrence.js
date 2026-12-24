@@ -1,7 +1,9 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
+import { fetchProfile, needsContact, contactRequiredNotice } from '../utils/contactPhone.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
 import { countryOptions, timeZoneOptions, browserTimeZone } from '../utils/places.js';
 import { currencyOptions, countryCurrency } from '../utils/currencies.js';
@@ -15,6 +17,13 @@ const CreateRecurrencePage = {
 
     if (!auth.isLoggedIn() || !auth.isOrganizer()) {
       return `<div class="container"><p>${t('organizer.accessDenied')}</p></div>`;
+    }
+
+    // Sin WhatsApp el backend no deja publicar: se pide antes de llenar todo.
+    const profile = await fetchProfile();
+    this.blocked = Boolean(profile && needsContact(profile));
+    if (this.blocked) {
+      return `<div class="publish-property-page"><div class="container"><h1>${t('organizer.newRecurringExperience')}</h1>${contactRequiredNotice(profile, { withLink: true })}</div></div>`;
     }
 
     return `
@@ -153,7 +162,7 @@ const CreateRecurrencePage = {
   },
 
   init() {
-    if (!auth.isLoggedIn() || !auth.isOrganizer()) return;
+    if (!auth.isLoggedIn() || !auth.isOrganizer() || this.blocked) return;
 
     const t = (key) => i18n.t(key);
 
@@ -260,7 +269,7 @@ const CreateRecurrencePage = {
       alert(`${i18n.t('createRecurrence.seriesCreatedPrefix')}${response.data.occurrences_generated}${i18n.t('createRecurrence.seriesCreatedMiddle')}`);
       window.location.href = '/organizer/recurrences';
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('createRecurrence.createSeriesFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('createRecurrence.createSeriesFailed');
       errorEl.style.display = 'block';
     }
   },

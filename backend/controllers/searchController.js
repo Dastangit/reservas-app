@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Property = require('../models/Property');
 const Booking = require('../models/Booking');
+const { DATE_BLOCKING_STATUSES } = require('../utils/bookingRules');
 const { heroPhotosWithStatus } = require('./heroPhotoController');
 const { parsePagination } = require('../utils/helpers');
 const { findDestination, looseRegex } = require('../utils/destination');
@@ -60,7 +61,8 @@ exports.search = async (req, res, next) => {
     if (checkIn && checkOut && !Number.isNaN(checkIn.getTime()) && !Number.isNaN(checkOut.getTime())) {
       const bookedIds = await Booking.distinct('property_id', {
         tenant_id: req.tenantId,
-        status: { $in: ['pending_payment', 'pending_approval', 'approved'] },
+        // Las solicitudes pendientes no ocupan fechas (utils/bookingRules.js).
+        status: { $in: DATE_BLOCKING_STATUSES },
         check_in: { $lt: checkOut },
         check_out: { $gt: checkIn },
       });

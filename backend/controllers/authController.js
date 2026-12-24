@@ -28,6 +28,14 @@ const Tenant = require('../models/Tenant');
 const env = require('../config/env');
 const { logAdminAction } = require('../utils/auditLog');
 const { notifyAdmins } = require('../utils/pushNotifications');
+const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
+const {
+  needsEmailVerification, readVerificationToken, sendVerificationEmail, sendVerificationInBackground,
+} = require('../utils/emailVerification');
+const { findByLogin, emailMissing, contactTaken } = require('../utils/accountContact');
+const {
+  LINK_MS, REQUEST_MS, hashResetToken, setResetToken, canEmailReset, sendResetEmail,
+} = require('../utils/passwordReset');
 
 const bcrypt = require('bcryptjs');
 
@@ -54,19 +62,26 @@ const generatePendingTwoFactorToken = (id) => {
 
 exports.register = async (req, res, next) => {
   try {
-    const { email, password, name, phone, phone_whatsapp: phoneWhatsapp, role } = req.body;
+    const { password, name, phone, phone_whatsapp: phoneWhatsapp, whatsapp_phone: whatsappPhone, role, lang } = req.body;
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ success: false, error: 'Email already registered' });
-    }
+    const email = req.body.email || undefined;
+    const missing = emailMissing({ email, phone });
+    if (missing) return res.status(400).json({ success: false, ...missing });
 
     const tenant = await Tenant.findOne({ domain: env.defaultTenantDomain });
     if (!tenant) {
       return res.status(503).json({ success: false, error: 'Tenant not configured' });
     }
 
+    const taken = await contactTaken({ email, phone }, tenant._id);
+    if (taken) return res.status(400).json({ success: false, ...taken });
+
     const userRole = role || 'tourist';
+    // Con anfitriones y organizadores la comunicacion es por WhatsApp.
+    const contact = { phone, phone_whatsapp: phoneWhatsapp === true, whatsapp_phone: whatsappPhone || undefined };
+    if (needsWhatsapp({ role: userRole, ...contact })) {
+      return res.status(400).json({ success: false, error: WHATSAPP_REQUIRED_ERROR, code: 'whatsapp_required' });
+    }
 
     // Hosts y organizadores necesitan aprobacion del admin: no se les entrega
     // sesion hasta entonces (el login tambien lo exige).
@@ -75,15 +90,14 @@ exports.register = async (req, res, next) => {
         email,
         password_hash: password,
         name,
-        phone,
-        phone_whatsapp: phoneWhatsapp === true,
+        ...contact,
         role: userRole,
         tenant_id: tenant._id,
       });
 
       notifyAdmins(tenant._id, {
         title: userRole === 'host' ? 'Nuevo anfitrion por aprobar' : 'Nuevo organizador por aprobar',
-        body: `${user.name} (${user.email}) se registro y espera aprobacion.`,
+        body: `${user.name} (${user.email || user.phone}) se registro y espera aprobacion.`,
         telegramBody: 'Una cuenta nueva espera aprobacion.',
         url: userRole === 'host' ? '/admin/users' : '/admin/organizers',
       });
@@ -102,13 +116,13 @@ exports.register = async (req, res, next) => {
       email,
       password_hash: password,
       name,
-      phone,
-      phone_whatsapp: phoneWhatsapp === true,
+      ...contact,
       role: userRole,
       tenant_id: tenant._id,
       refresh_token: refreshToken,
     });
 
+    sendVerificationInBackground(user, lang);
     const token = generateToken(user._id);
 
     res.status(201).json({
@@ -131,10 +145,10 @@ exports.login = async (req, res, next) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ success: false, error: 'Please provide email and password' });
+      return res.status(400).json({ success: false, error: 'Please provide your email or phone and password' });
     }
 
-    const user = await User.findOne({ email }).select('+password_hash');
+    const user = await findByLogin(email, '+password_hash');
     // Se compara siempre contra un hash (aunque el usuario no exista) para no
     // revelar por tiempo de respuesta que emails estan registrados.
     const isMatch = user
@@ -184,6 +198,7 @@ exports.login = async (req, res, next) => {
         name: user.name,
         tourist_onboarding: user.tourist_onboarding,
         phone_missing: user.role !== 'admin' && !user.phone,
+        whatsapp_missing: needsWhatsapp(user),
       },
     });
   } catch (error) {
@@ -256,6 +271,7 @@ exports.verifyTwoFactor = async (req, res, next) => {
         name: user.name,
         tourist_onboarding: user.tourist_onboarding,
         phone_missing: user.role !== 'admin' && !user.phone,
+        whatsapp_missing: needsWhatsapp(user),
         used_backup_code: usedBackupCode,
       },
     });
@@ -428,39 +444,54 @@ exports.updateOnboarding = async (req, res, next) => {
   }
 };
 
-// Genera un token de reset y lo guarda (hasheado) en el usuario. Como no
-// hay envío automático de email, el link resultante NO se manda solo --
-// queda visible para el admin en /admin/password-resets, quien lo entrega
-// manualmente por WhatsApp/correo (mismo patrón que el resto de la app).
+const notifyResetRequest = (user) => notifyAdmins(user.tenant_id, {
+  title: 'Solicitud de restablecimiento de contraseña',
+  body: `${user.name} (${user.email || user.phone}) solicitó recuperar su contraseña.`,
+  telegramBody: 'Un usuario solicitó recuperar su contraseña.',
+  url: '/admin/password-resets',
+});
+
+// Si el correo automatico falla, la solicitud pasa al admin (salvo que ya haya
+// otra mas nueva).
+const emailResetInBackground = (user, token, lang) => {
+  sendResetEmail(user, token, lang).catch(async (err) => {
+    console.error('[Correo] No se envio el enlace de contrasena:', err.message);
+    const { modifiedCount } = await User.updateOne(
+      { _id: user._id, password_reset_token: hashResetToken(token) },
+      { password_reset_auto: false, password_reset_expires: new Date(Date.now() + REQUEST_MS) },
+    );
+    if (modifiedCount) notifyResetRequest(user);
+  }).catch((err) => console.error('[Contrasena] No se paso la solicitud al admin:', err.message));
+};
+
+// La persona elige por donde recibir el enlace (utils/passwordReset.js). El
+// correo sale solo si hay proveedor; lo demas queda en /admin/password-resets
+// para que el admin lo entregue a mano por WhatsApp, SMS o correo.
 exports.forgotPassword = async (req, res, next) => {
   try {
-    const { email } = req.body;
-    const user = await User.findOne({ email });
+    const { email, lang } = req.body;
+    const user = await findByLogin(email);
 
     // Respuesta genérica siempre, exista o no la cuenta -- no revela qué
-    // emails están registrados.
+    // correos o teléfonos están registrados.
     const genericResponse = {
       success: true,
-      data: { message: 'If that email is registered, our team will reach out with reset instructions shortly.' },
+      data: { message: 'If that account is registered, you will receive reset instructions shortly.' },
     };
 
     if (!user) {
       return res.json(genericResponse);
     }
 
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
-
-    user.password_reset_token = hashedToken;
-    user.password_reset_expires = new Date(Date.now() + 60 * 60 * 1000); // 1 hora
+    const channel = req.body.channel || (user.email ? 'email' : 'whatsapp');
+    const auto = canEmailReset(user, channel);
+    const token = setResetToken(user, auto ? LINK_MS : REQUEST_MS);
+    user.password_reset_channel = channel;
+    user.password_reset_auto = auto;
     await user.save();
 
-    notifyAdmins(user.tenant_id, {
-      title: 'Solicitud de restablecimiento de contraseña',
-      body: `${user.name} (${user.email}) solicitó recuperar su contraseña.`,
-      telegramBody: 'Un usuario solicitó recuperar su contraseña.',
-      url: '/admin/password-resets',
-    });
+    if (auto) emailResetInBackground(user, token, lang);
+    else notifyResetRequest(user);
 
     res.json(genericResponse);
   } catch (error) {
@@ -468,8 +499,7 @@ exports.forgotPassword = async (req, res, next) => {
   }
 };
 
-// Confirma el reset con el token recibido por el link que el admin le mandó
-// manualmente al usuario.
+// Confirma el reset con el token del enlace (automatico o entregado por el admin).
 exports.resetPassword = async (req, res, next) => {
   try {
     const { token, new_password } = req.body;
@@ -478,10 +508,8 @@ exports.resetPassword = async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'Token and new password are required' });
     }
 
-    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
-
     const user = await User.findOne({
-      password_reset_token: hashedToken,
+      password_reset_token: hashResetToken(token),
       password_reset_expires: { $gt: new Date() },
     }).select('+password_reset_token +password_reset_expires');
 
@@ -496,6 +524,41 @@ exports.resetPassword = async (req, res, next) => {
     await user.save();
 
     res.json({ success: true, data: { message: 'Password updated successfully. You can now log in.' } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Confirma el correo con el token del enlace. Repetirlo tambien responde bien
+// (doble clic, o un antivirus que abre los enlaces antes que la persona).
+exports.verifyEmail = async (req, res, next) => {
+  try {
+    const link = readVerificationToken(req.body.token);
+    const user = link && await User.findOne({ _id: link.id, email: link.email }).select('email_verified_at');
+    if (!user) {
+      return res.status(400).json({ success: false, error: 'Invalid or expired link. Please request a new one.', code: 'link_invalid' });
+    }
+    if (!user.email_verified_at) {
+      await User.updateOne({ _id: user._id }, { email_verified_at: new Date() });
+    }
+    res.json({ success: true, data: { verified: true } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.resendVerification = async (req, res, next) => {
+  try {
+    if (!req.user.email || !needsEmailVerification(req.user)) {
+      return res.json({ success: true, data: { sent: false } });
+    }
+    try {
+      await sendVerificationEmail(req.user, req.body.lang);
+    } catch (err) {
+      console.error('[Correo] No se envio la verificacion:', err.message);
+      return res.status(502).json({ success: false, error: 'The email could not be sent. Try again later.', code: 'email_failed' });
+    }
+    res.json({ success: true, data: { sent: true } });
   } catch (error) {
     next(error);
   }

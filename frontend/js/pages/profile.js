@@ -1,9 +1,13 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { accountPanelSlot, loadAccountPanel } from '../components/AccountPanel.js';
+import { emailFormHtml, initEmailForm } from '../components/EmailForm.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
-import { sanitizePhone, validateInternationalPhone } from '../utils/validators.js';
-import { fetchProfile } from '../utils/contactPhone.js';
+import {
+  fetchProfile, needsContact, contactRequiredNotice, contactFieldsHtml, initContactFields, readContactFields,
+} from '../utils/contactPhone.js';
 
 const ProfilePage = {
   async render() {
@@ -15,13 +19,15 @@ const ProfilePage = {
     // La sesion guardada no trae el telefono: se lee del servidor.
     const user = { ...auth.getUser(), ...(await fetchProfile()) };
     const needsPhone = !user.phone && user.role !== 'admin';
+    this.role = user.role;
 
     return `
       <div class="profile-page">
         <div class="container">
           <h1>${t('profile.title')}</h1>
 
-          ${needsPhone ? `<div class="phone-required-notice" role="alert">${t('profile.phoneRequiredNotice')}</div>` : ''}
+          ${needsContact(user) ? contactRequiredNotice(user) : ''}
+          ${user.role === 'tourist' ? accountPanelSlot() : ''}
 
           <div class="profile-card">
             <form id="profile-form">
@@ -30,19 +36,14 @@ const ProfilePage = {
                 <input type="text" id="name" value="${escapeHtml(user?.name || '')}" required>
               </div>
 
-              <div class="form-group">
-                <label for="email">${t('profile.email')}</label>
-                <input type="email" id="email" value="${escapeHtml(user?.email || '')}" disabled>
-              </div>
-
-              <div class="form-group">
-                <label for="phone">${t('profile.phone')}</label>
-                <input type="tel" id="phone" value="${escapeHtml(user?.phone || '')}" ${user.role !== 'admin' ? 'required' : ''} autocomplete="tel" placeholder="${t('auth.phonePlaceholder')}" ${needsPhone ? 'autofocus' : ''}>
-                <small class="field-hint">${t('auth.phoneHint')}</small>
-                <div class="checkbox-group">
-                  <label><input type="checkbox" id="phone-whatsapp" ${user.phone_whatsapp || needsPhone ? 'checked' : ''}> ${t('auth.phoneWhatsapp')}</label>
-                </div>
-              </div>
+              ${contactFieldsHtml({
+                phone: user?.phone || '',
+                phoneWhatsapp: user.phone_whatsapp || needsPhone,
+                whatsappPhone: user?.whatsapp_phone || '',
+                required: user.role !== 'admin',
+                autofocus: needsPhone,
+                label: t('profile.phone'),
+              })}
 
               <div class="form-group">
                 <label for="profile-role">${t('profile.role')}</label>
@@ -55,6 +56,7 @@ const ProfilePage = {
               <button type="submit" class="btn btn-primary">${t('profile.saveChanges')}</button>
             </form>
           </div>
+          ${emailFormHtml(user?.email)}
         </div>
       </div>
     `;
@@ -68,24 +70,28 @@ const ProfilePage = {
         await this.handleSave();
       });
     }
+    initContactFields(() => this.role);
+    initEmailForm(() => { if (document.getElementById('account-panel')) loadAccountPanel(); });
+    if (document.getElementById('account-panel')) loadAccountPanel();
   },
 
   async handleSave() {
     const name = document.getElementById('name')?.value;
-    const phone = sanitizePhone(document.getElementById('phone')?.value?.trim());
-    const phoneWhatsapp = document.getElementById('phone-whatsapp')?.checked === true;
     const errorEl = document.getElementById('error-message');
     const successEl = document.getElementById('success-message');
 
-    if ((phone || auth.getRole() !== 'admin') && !validateInternationalPhone(phone)) {
-      errorEl.textContent = i18n.t('auth.phoneInvalid');
+    const contact = readContactFields({ phoneOptional: auth.getRole() === 'admin' });
+    if (contact.error) {
+      errorEl.textContent = contact.error;
       errorEl.style.display = 'block';
       successEl.style.display = 'none';
+      document.getElementById(contact.field)?.focus();
       return;
     }
+    const { phone } = contact.data;
 
     try {
-      const response = await api.put('/users/profile', { name, phone, phone_whatsapp: phoneWhatsapp });
+      const response = await api.put('/users/profile', { name, ...contact.data });
 
       if (response.success) {
         successEl.textContent = i18n.t('profile.updateSuccess');
@@ -97,7 +103,7 @@ const ProfilePage = {
         auth.setAuth(auth.getToken(), auth.getRefreshToken(), { ...user, name, phone });
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('profile.updateFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('profile.updateFailed');
       errorEl.style.display = 'block';
     }
   }

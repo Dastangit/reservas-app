@@ -1,6 +1,7 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
 
 const ExperienceWaitlistJoinPage = {
@@ -70,7 +71,7 @@ const ExperienceWaitlistJoinPage = {
         window.location.href = `/experiences/${this.experience._id}`;
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('experience.joinWaitlistFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('experience.joinWaitlistFailed');
       errorEl.style.display = 'block';
     }
   },

@@ -1,8 +1,10 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { registerNoteText } from '../components/AccountPanel.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { passwordToggleButton } from '../utils/passwordToggle.js';
-import { sanitizePhone, validateInternationalPhone } from '../utils/validators.js';
+import { emailFieldHtml, initEmailField, contactFieldsHtml, initContactFields, readContactFields } from '../utils/contactPhone.js';
 
 const RegisterPage = {
   meta() {
@@ -27,25 +29,13 @@ const RegisterPage = {
                 <input type="text" id="name" required placeholder="${t('auth.namePlaceholder')}">
               </div>
 
-              <div class="form-group">
-                <label for="email">${t('auth.email')}</label>
-                <input type="email" id="email" required placeholder="${t('auth.emailPlaceholder')}">
-              </div>
+              ${emailFieldHtml({ placeholder: t('auth.emailPlaceholder') })}
 
               <div class="form-group">
                 <label for="password">${t('auth.password')}</label>
                 <div class="password-field-wrapper">
                   <input type="password" id="password" required placeholder="${t('auth.passwordMinPlaceholder')}" minlength="8">
                   ${passwordToggleButton('password')}
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="phone">${t('auth.phone')}</label>
-                <input type="tel" id="phone" required autocomplete="tel" placeholder="${t('auth.phonePlaceholder')}">
-                <small class="field-hint">${t('auth.phoneHint')}</small>
-                <div class="checkbox-group">
-                  <label><input type="checkbox" id="phone-whatsapp" checked> ${t('auth.phoneWhatsapp')}</label>
                 </div>
               </div>
 
@@ -57,6 +47,10 @@ const RegisterPage = {
                   <option value="organizer" ${defaultRole === 'organizer' ? 'selected' : ''}>${t('auth.organizeExcursions')}</option>
                 </select>
               </div>
+
+              ${contactFieldsHtml()}
+
+              <p class="field-hint" id="register-note" aria-live="polite">${registerNoteText(defaultRole)}</p>
 
               <div id="error-message" class="error-message" style="display:none;"></div>
 
@@ -80,32 +74,38 @@ const RegisterPage = {
         await this.handleRegister();
       });
     }
+    const roleSelect = document.getElementById('role');
+    initEmailField();
+    initContactFields(() => roleSelect?.value, roleSelect);
+    roleSelect?.addEventListener('change', () => {
+      document.getElementById('register-note').textContent = registerNoteText(roleSelect.value);
+    });
   },
 
   async handleRegister() {
     const name = document.getElementById('name')?.value;
     const email = document.getElementById('email')?.value;
     const password = document.getElementById('password')?.value;
-    const phone = sanitizePhone(document.getElementById('phone')?.value?.trim());
-    const phoneWhatsapp = document.getElementById('phone-whatsapp')?.checked === true;
     const role = document.getElementById('role')?.value;
     const errorEl = document.getElementById('error-message');
 
-    if (!validateInternationalPhone(phone)) {
-      errorEl.textContent = i18n.t('auth.phoneInvalid');
+    const contact = readContactFields();
+    if (contact.error) {
+      errorEl.textContent = contact.error;
       errorEl.style.display = 'block';
-      document.getElementById('phone')?.focus();
+      document.getElementById(contact.field)?.focus();
       return;
     }
+    const { phone } = contact.data;
 
     try {
       const response = await api.post('/auth/register', {
         name,
         email,
         password,
-        phone,
-        phone_whatsapp: phoneWhatsapp,
+        ...contact.data,
         role,
+        lang: i18n.currentLang,
       });
 
       // Hosts y organizadores quedan pendientes de aprobacion: sin sesion todavia.
@@ -133,7 +133,7 @@ const RegisterPage = {
         window.location.href = '/dashboard';
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('auth.registrationFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('auth.registrationFailed');
       errorEl.style.display = 'block';
     }
   }

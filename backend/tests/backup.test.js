@@ -21,7 +21,7 @@ const { ObjectId, Decimal128 } = mongoose.mongo;
 const docs = {
   bookings: [
     { _id: new ObjectId(), check_in: new Date('2026-11-02T00:00:00Z'), fee: Decimal128.fromString('12.50'), guests: { adults: 2, kids: [3, 7] } },
-    { _id: new ObjectId(), status: 'pending_payment', property_id: new ObjectId(), note: 'línea con acentos y "comillas"' },
+    { _id: new ObjectId(), status: 'pending_approval', property_id: new ObjectId(), note: 'línea con acentos y "comillas"' },
   ],
   users: [{ _id: new ObjectId(), email: 'a@test.dev', two_factor: { enabled: false } }],
 };

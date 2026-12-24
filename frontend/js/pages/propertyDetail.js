@@ -171,7 +171,6 @@ const PropertyDetailPage = {
                   
                   <div class="booking-summary" id="booking-summary" style="display:none;">
                     ${paymentSplitHtml()}
-                    <p class="fee-note">${t('booking.feeRefundNote')}</p>
                   </div>
                   
                   <button type="submit" class="btn btn-cta btn-block" id="book-btn">

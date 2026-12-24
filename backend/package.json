@@ -10,6 +10,7 @@
     "worker": "node worker.js",
     "backup": "node scripts/backup.js",
     "reviews:dedupe": "node scripts/dedupeReviews.js",
+    "users:sync-indexes": "node scripts/syncUserIndexes.js",
     "experiences:sync-indexes": "node scripts/syncExperienceIndexes.js",
     "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --coverage",
     "lint": "eslint .",

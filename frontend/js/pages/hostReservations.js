@@ -2,6 +2,9 @@ import api from '../api.js';
 import BookingCard from '../components/BookingCard.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { bookingErrorText, CLOSED_STATUSES } from '../utils/bookingRequest.js';
+import { initCaseActions } from '../components/NoShowCase.js';
+import { commissionNoticeSlot, loadCommissionNotice } from '../components/CommissionNotice.js';
 
 const HostReservationsPage = {
   async render() {
@@ -15,12 +18,15 @@ const HostReservationsPage = {
       <div class="host-reservations-page">
         <div class="container">
           <h1>${t('host.myReservations')}</h1>
+          <p class="subtitle">${t('bookingRequest.hostIntro')}</p>
+          ${commissionNoticeSlot()}
 
           <div class="dashboard-tabs">
             <button class="tab-btn active" data-tab="all">${t('dashboard.all')}</button>
             <button class="tab-btn" data-tab="pending_approval">${t('dashboard.pending')}</button>
             <button class="tab-btn" data-tab="approved">${t('host.tabActive')}</button>
             <button class="tab-btn" data-tab="completed">${t('dashboard.completed')}</button>
+            <button class="tab-btn" data-tab="closed">${t('bookingRequest.tabClosed')}</button>
           </div>
 
           <div id="bookings-list">
@@ -42,16 +48,47 @@ const HostReservationsPage = {
       });
     });
 
+    loadCommissionNotice();
     await this.loadBookings('all');
+
+    // Tras cada accion se recarga la pestana abierta, tambien si fallo: el
+    // estado pudo cambiar (caduco, el cliente cancelo, fechas ya aceptadas).
+    const reload = () => this.loadBookings(document.querySelector('.tab-btn.active')?.dataset.tab);
+    initCaseActions(reload);
+
+    window.approveBooking = async (id) => {
+      if (!confirm(i18n.t('bookingRequest.acceptConfirm'))) return;
+      try {
+        const res = await api.post(`/bookings/${id}/approve`);
+        const others = res.data?.auto_rejected || 0;
+        alert(i18n.t('bookingRequest.accepted')
+          + (others ? ` ${i18n.t('bookingRequest.autoRejected').replace('{n}', others)}` : ''));
+      } catch (error) {
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+      }
+      reload();
+    };
+
+    window.rejectBooking = async (id) => {
+      const reason = prompt(i18n.t('bookingRequest.declineReason'));
+      if (reason === null) return;
+      try {
+        await api.post(`/bookings/${id}/reject`, { reason: reason.trim() });
+        alert(i18n.t('bookingRequest.declined'));
+      } catch (error) {
+        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+      }
+      reload();
+    };
 
     window.completeBooking = async (id) => {
       if (confirm(i18n.t('host.completeConfirm'))) {
         try {
           await api.post(`/bookings/${id}/complete`);
           alert(i18n.t('host.bookingCompleted'));
-          this.loadBookings('all');
+          reload();
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
         }
       }
     };
@@ -67,7 +104,9 @@ const HostReservationsPage = {
       const response = await api.get('/bookings/host');
       let bookings = response.data?.bookings || [];
 
-      if (filter !== 'all') {
+      if (filter === 'closed') {
+        bookings = bookings.filter(b => CLOSED_STATUSES.includes(b.status));
+      } else if (filter !== 'all') {
         bookings = bookings.filter(b => b.status === filter);
       }
 

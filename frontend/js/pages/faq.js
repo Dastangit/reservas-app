@@ -4,10 +4,10 @@ const FAQPage = {
   faqKeyMap: [
     ['q1Question', ['q1Answer', 'q1Step1', 'q1Step2', 'q1Step3', 'q1Step4']],
     ['q2Question', ['q2Answer', 'q2Contact']],
-    ['q3Question', ['q3Answer', 'q3Approved']],
-    ['q4Question', ['q4Answer', 'q4Usdt', 'q4Btc', 'q4Refund', 'q4Process']],
+    ['q3Question', ['q3Answer', 'q3Approved', 'q3NoShow']],
+    ['q4Question', ['q4Answer', 'q4Full', 'q4Daily', 'q4Refund']],
     ['q5Question', ['q5Answer', 'q5Step1', 'q5Step2', 'q5Step3', 'q5Step4', 'q5NoFee']],
-    ['q6Question', ['q6Answer', 'q6Verified', 'q6Secure', 'q6Data', 'q6Isolation', 'q6Reviews', 'q6Practice']],
+    ['q6Question', ['q6Answer', 'q6Verified', 'q6Address', 'q6Data', 'q6Isolation', 'q6Reviews', 'q6Practice']],
     ['q7Question', ['q7Answer', 'q7DastanName', 'q7DastanEmail', 'q7Feedback']],
     ['q8Question', ['q8Answer', 'q8Collect', 'q8Use', 'q8Share', 'q8Security', 'q8Rights', 'q8PrivacyLink']],
   ],
@@ -76,6 +76,7 @@ const FAQPage = {
               <div class="faq-answer">
                 <p>${i18n.t('pages.faq.q3Answer')}</p>
                 <p>${i18n.t('pages.faq.q3Approved')}</p>
+                <p>${i18n.t('pages.faq.q3NoShow')}</p>
               </div>
             </div>
 
@@ -87,11 +88,10 @@ const FAQPage = {
               <div class="faq-answer">
                 <p>${i18n.t('pages.faq.q4Answer')}</p>
                 <ul>
-                  <li>${i18n.t('pages.faq.q4Usdt')}</li>
-                  <li>${i18n.t('pages.faq.q4Btc')}</li>
+                  <li>${i18n.t('pages.faq.q4Full')}</li>
+                  <li>${i18n.t('pages.faq.q4Daily')}</li>
                 </ul>
                 <p>${i18n.t('pages.faq.q4Refund')}</p>
-                <p>${i18n.t('pages.faq.q4Process')}</p>
               </div>
             </div>
 
@@ -121,7 +121,7 @@ const FAQPage = {
                 <p>${i18n.t('pages.faq.q6Answer')}</p>
                 <ul>
                   <li>${i18n.t('pages.faq.q6Verified')}</li>
-                  <li>${i18n.t('pages.faq.q6Secure')}</li>
+                  <li>${i18n.t('pages.faq.q6Address')}</li>
                   <li>${i18n.t('pages.faq.q6Data')}</li>
                   <li>${i18n.t('pages.faq.q6Isolation')}</li>
                   <li>${i18n.t('pages.faq.q6Reviews')}</li>

@@ -1,6 +1,9 @@
+const { TAKEN } = require('../utils/accountContact');
+
 const errorHandler = (err, req, res, _next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message;
+  let code;
 
   console.error(err.stack);
 
@@ -10,7 +13,10 @@ const errorHandler = (err, req, res, _next) => {
   }
 
   if (err.code === 11000) {
-    message = 'Duplicate field value entered';
+    // Dos registros a la vez con el mismo correo o telefono: decide el indice.
+    const taken = TAKEN[Object.keys(err.keyPattern || {}).find((k) => TAKEN[k])];
+    message = taken?.error || 'Duplicate field value entered';
+    code = taken?.code;
     statusCode = 400;
   }
 
@@ -37,6 +43,7 @@ const errorHandler = (err, req, res, _next) => {
   res.status(statusCode).json({
     success: false,
     error: message || 'Server Error',
+    ...(code ? { code } : {}),
   });
 };
 

@@ -2,18 +2,24 @@ const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const { clientIp } = require('../utils/clientIp');
+const { parseLogin } = require('../utils/accountContact');
 
 // La IP sale de utils/clientIp.js (la real del usuario cuando la peticion llega
 // por Vercel con el secreto). Aun asi los limites sensibles van por IP + cuenta:
 // un atacante sigue limitado por cuenta, y un usuario legitimo no queda
 // bloqueado por los intentos de otros si comparte IP.
 const ipKey = (req) => ipKeyGenerator(clientIp(req));
-const emailKey = (req) => String(req.body?.email || '').trim().toLowerCase();
+// La cuenta que se intenta usar (`email` admite correo o telefono), normalizada:
+// escribir el telefono de otra forma no da intentos nuevos.
+const accountKey = (req) => {
+  const login = parseLogin(req.body?.email || req.body?.phone);
+  return login?.email || login?.phone || String(req.body?.email || '').trim().toLowerCase();
+};
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
-  keyGenerator: (req) => `${ipKey(req)}:${emailKey(req)}`,
+  keyGenerator: (req) => `${ipKey(req)}:${accountKey(req)}`,
   message: { success: false, error: 'Too many login attempts, please try again after 15 minutes' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -38,7 +44,7 @@ const loginIpLimiter = rateLimit({
 const passwordResetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
-  keyGenerator: (req) => `${ipKey(req)}:${emailKey(req) || String(req.body?.token || '').slice(0, 16)}`,
+  keyGenerator: (req) => `${ipKey(req)}:${accountKey(req) || String(req.body?.token || '').slice(0, 16)}`,
   message: { success: false, error: 'Too many password reset attempts, please try again after 15 minutes' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -59,17 +65,6 @@ const uploadLimiter = rateLimit({
   max: 30,
   keyGenerator: (req) => String(req.user?._id || ipKey(req)),
   message: { success: false, error: 'Too many uploads, please try again later' },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-// Cada llamada al webhook dispara una consulta saliente a QvaPay: se limita para
-// que no se pueda usar como amplificador ni agotar el cupo de la API de QvaPay.
-const webhookLimiter = rateLimit({
-  keyGenerator: ipKey,
-  windowMs: 60 * 1000,
-  max: 60,
-  message: { success: false, error: 'Too many requests' },
   standardHeaders: true,
   legacyHeaders: false,
 });
@@ -105,7 +100,7 @@ const twoFactorLimiter = rateLimit({
 const registerLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
-  keyGenerator: (req) => `${ipKey(req)}:${emailKey(req)}`,
+  keyGenerator: (req) => `${ipKey(req)}:${accountKey(req)}`,
   message: { success: false, error: 'Too many registration attempts, please try again later' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -123,13 +118,34 @@ const registerIpLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Reenvio del enlace para confirmar el correo: por cuenta (va detras de protect).
+const emailVerificationLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 3,
+  keyGenerator: (req) => `user:${req.user._id}`,
+  message: { success: false, error: 'Too many emails requested, please try again in an hour', code: 'email_limit' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Poner o cambiar el correo propio: pide la contrasena y puede enviar un correo.
+const emailChangeLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => `user:${req.user._id}`,
+  message: { success: false, error: 'Too many attempts, please try again in an hour', code: 'email_limit' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
+  emailChangeLimiter,
+  emailVerificationLimiter,
   loginLimiter,
   loginIpLimiter,
   passwordResetLimiter,
   apiLimiter,
   uploadLimiter,
-  webhookLimiter,
   twoFactorLimiter,
   registerLimiter,
   registerIpLimiter,
