@@ -286,6 +286,52 @@ describe('reservas de propiedades', () => {
     expect((await Booking.findById(res.body.data.booking_id)).status).toBe('rejected');
   });
 
+  test('«Tu cuenta»: el cliente ve su nivel, uso y caducidad de marcas; solo lo suyo', async () => {
+    const fault = new Date(Date.now() - 10 * 24 * 3600000);
+    const t = await makeUser('tourist', { reliability: { marks: 0.5, last_fault_at: fault } });
+    await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(75), day(76)));
+    const res = await request(app).get('/api/users/standing').set(auth(t));
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      role: 'tourist', level: 'new', marks: 0.5, limits: { pending: 3, accepted: 2 }, used: { pending: 1, accepted: 0 },
+    });
+    expect(new Date(res.body.data.marks_expire_at).getTime()).toBe(fault.getTime() + 365 * 24 * 3600000);
+    expect(res.body.data).not.toHaveProperty('response');
+    expect((await request(app).get('/api/users/standing')).status).toBe(401);
+  });
+
+  test('«Tu cuenta» del anfitrion: tasa de respuesta y aviso al admin a las 3 caducadas seguidas', async () => {
+    const { expiredStreak, alertIfUnresponsive } = require('../utils/ownerReputation');
+    const h = await makeUser('host');
+    const t = await makeUser('tourist');
+    const ago = (n) => new Date(Date.now() - n * 24 * 3600000);
+    const add = (status, by, changedAt) => Booking.create({
+      tenant_id: h.tenant_id, property_id: property._id, tourist_id: t._id, host_id: h._id,
+      check_in: day(200), check_out: day(201), num_nights: 1, num_guests: 1, booking_type: 'pre_booking',
+      total_amount: 10, payment_option: 'full_payment', tourist_data: { phone: '+5355512345' },
+      status, status_history: [{ status, changed_at: changedAt, changed_by: String(by) }],
+    });
+    const stats = async () => (await request(app).get('/api/users/standing').set(auth(h))).body.data.response;
+    expect((await stats()).rate).toBeNull();
+
+    await add('expired', 'system', ago(100)); // fuera de los 90 dias
+    await add('expired', 'system', ago(20));
+    await add('approved', h._id, ago(10)); // corta la racha
+    await add('rejected', admin._id, ago(1)); // la resolvio el admin: no cuenta
+    await add('rejected', 'system', ago(1));
+    expect(await stats()).toMatchObject({ answered: 1, expired: 1, rate: 50 });
+
+    await add('expired', 'system', ago(5));
+    await add('expired', 'system', ago(4));
+    expect(await alertIfUnresponsive(h._id, h.tenant_id)).toBe(false);
+    await add('expired', 'system', ago(3));
+    expect(await expiredStreak(h._id, h.tenant_id)).toBe(3);
+    expect(await alertIfUnresponsive(h._id, h.tenant_id)).toBe(true);
+    await add('expired', 'system', ago(2));
+    expect(await alertIfUnresponsive(h._id, h.tenant_id)).toBe(false);
+    await Booking.deleteMany({ host_id: h._id });
+  });
+
   test('limites segun la reputacion: nuevo 3 solicitudes, con 2 marcas solo 1', async () => {
     const t = await makeUser('tourist');
     for (const n of [0, 1, 2]) {

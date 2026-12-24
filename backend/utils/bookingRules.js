@@ -29,6 +29,12 @@ function activeMarks(user, now = new Date()) {
   return r.marks;
 }
 
+// Cuando se borran las marcas vigentes (null si no tiene).
+function marksExpireAt(user, now = new Date()) {
+  if (!activeMarks(user, now)) return null;
+  return new Date(new Date(user.reliability.last_fault_at).getTime() + MARKS_EXPIRE_MS);
+}
+
 const LIMITS = {
   new: { pending: 3, accepted: 2 },
   reliable: { pending: 5, accepted: 5 },
@@ -75,6 +81,7 @@ module.exports = {
   DATE_BLOCKING_STATUSES,
   responseDeadline,
   activeMarks,
+  marksExpireAt,
   touristLevel,
   touristLimits,
   isLateCancel,

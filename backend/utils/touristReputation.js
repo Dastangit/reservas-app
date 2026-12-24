@@ -3,7 +3,7 @@ const ExperienceBooking = require('../models/ExperienceBooking');
 const User = require('../models/User');
 const { notifyAdmins } = require('./pushNotifications');
 const {
-  activeMarks, touristLevel, touristLimits, addMarkUpdate,
+  activeMarks, marksExpireAt, touristLevel, touristLimits, addMarkUpdate,
 } = require('./bookingRules');
 
 // Servicios cumplidos del cliente (estancias y eventos completados).
@@ -26,9 +26,21 @@ async function touristStanding(touristId, tenantId, now = new Date()) {
     level,
     completed_services: completed,
     marks: activeMarks(user, now),
+    marks_expire_at: marksExpireAt(user, now),
     email_verified: Boolean(user?.email_verified_at),
     limits: touristLimits(level),
   };
+}
+
+// Cuanto lleva usado de sus limites: solicitudes sin respuesta y reservas
+// aceptadas que aun no terminaron.
+async function touristUsage(touristId, tenantId, now = new Date()) {
+  const base = { tenant_id: tenantId, tourist_id: touristId };
+  const [pending, accepted] = await Promise.all([
+    Booking.countDocuments({ ...base, status: 'pending_approval' }),
+    Booking.countDocuments({ ...base, status: 'approved', check_out: { $gt: now } }),
+  ]);
+  return { pending, accepted };
 }
 
 // Suma una falta (0.5 cancelacion tardia, 1 no se presento). Al llegar a 2
@@ -46,4 +58,4 @@ async function recordFault(touristId, tenantId, amount, now = new Date()) {
   }
 }
 
-module.exports = { completedServices, touristStanding, recordFault };
+module.exports = { completedServices, touristStanding, touristUsage, recordFault };

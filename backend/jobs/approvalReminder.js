@@ -1,6 +1,7 @@
 const cron = require('node-cron');
 const Booking = require('../models/Booking');
 const { notifyUser } = require('../utils/pushNotifications');
+const { alertIfUnresponsive } = require('../utils/ownerReputation');
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -34,7 +35,7 @@ const expirePendingRequests = async (now = new Date()) => {
       { respond_by: { $lt: now } },
       { respond_by: null, created_at: { $lt: new Date(now.getTime() - DAY_MS) } },
     ],
-  }).select('_id tourist_id host_id');
+  }).select('_id tenant_id tourist_id host_id');
 
   let expired = 0;
   for (const b of overdue) {
@@ -49,6 +50,9 @@ const expirePendingRequests = async (now = new Date()) => {
     expired += 1;
     notifyUser(b.tourist_id, { messages: EXPIRED_TOURIST, url: `/booking/summary/${b._id}` });
     notifyUser(b.host_id, { messages: EXPIRED_HOST, url: '/host/bookings' });
+    // Un fallo del aviso no debe frenar las demas caducidades.
+    await alertIfUnresponsive(b.host_id, b.tenant_id)
+      .catch((error) => console.error('[Cron] Error en aviso de anfitrion sin responder:', error.message));
   }
   return expired;
 };

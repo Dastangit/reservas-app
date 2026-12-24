@@ -4,7 +4,7 @@ const User = require('../models/User');
 const { notifyAdmins, notifyUser } = require('../utils/pushNotifications');
 const { withPropertyLock } = require('../utils/propertyLock');
 const { DATE_BLOCKING_STATUSES, responseDeadline, isLateCancel } = require('../utils/bookingRules');
-const { touristStanding, recordFault } = require('../utils/touristReputation');
+const { touristStanding, touristUsage, recordFault } = require('../utils/touristReputation');
 const {
   sendBookingConfirmation, sendBookingApproved, sendBookingRejected, sendHostBookingNotification,
 } = require('../utils/email');
@@ -100,21 +100,18 @@ exports.createBooking = async (req, res, next) => {
     }
 
     // Limites segun la reputacion del cliente (utils/bookingRules.js).
-    const standing = await touristStanding(req.user._id, req.tenantId);
-    const [openRequests, acceptedNow] = await Promise.all([
-      Booking.countDocuments({ tenant_id: req.tenantId, tourist_id: req.user._id, status: 'pending_approval' }),
-      Booking.countDocuments({
-        tenant_id: req.tenantId, tourist_id: req.user._id, status: 'approved', check_out: { $gt: new Date() },
-      }),
+    const [standing, usage] = await Promise.all([
+      touristStanding(req.user._id, req.tenantId),
+      touristUsage(req.user._id, req.tenantId),
     ]);
-    if (openRequests >= standing.limits.pending) {
+    if (usage.pending >= standing.limits.pending) {
       return res.status(429).json({
         success: false,
         code: 'request_limit',
         error: 'You have too many pending requests. Wait for an answer or cancel one before creating another.',
       });
     }
-    if (acceptedNow >= standing.limits.accepted) {
+    if (usage.accepted >= standing.limits.accepted) {
       return res.status(429).json({
         success: false,
         code: 'accepted_limit',
@@ -311,6 +308,7 @@ exports.getHostBookings = async (req, res, next) => {
     const standings = new Map(await Promise.all(pendingTourists.map(async (id) => {
       const shown = await touristStanding(id, req.tenantId);
       delete shown.limits;
+      delete shown.marks_expire_at;
       return [id, shown];
     })));
     const data = bookings.map((b) => {
