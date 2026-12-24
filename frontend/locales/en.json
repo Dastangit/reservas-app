@@ -306,7 +306,11 @@
     "pendingApprovalRegistered": "Account created! Our team will review it and contact you once it is approved. You will be able to log in after approval.",
     "accountPendingApproval": "Your account is pending approval. We'll let you know by WhatsApp or email once it's approved.",
     "phoneWhatsapp": "This number has WhatsApp",
-    "phoneInvalid": "Enter your phone with the country code, e.g. +34 600 000 000."
+    "phoneInvalid": "Enter your phone with the country code, e.g. +34 600 000 000.",
+    "whatsappRoleNote": "We don’t call hosts or organizers: we talk on WhatsApp.",
+    "whatsappNumber": "WhatsApp number",
+    "whatsappNumberHint": "If your phone has no WhatsApp, enter the number that does, with the country code.",
+    "whatsappRequired": "Enter a WhatsApp number, or mark that your phone has WhatsApp."
   },
   "dashboard": {
     "myBookings": "My Bookings",
@@ -795,7 +799,9 @@
     "phone": "Phone",
     "role": "Role",
     "phoneRequiredNotice": "Add your phone number (with country code) so we can reach you about your bookings and listings.",
-    "addPhone": "Add my phone"
+    "addPhone": "Add my phone",
+    "whatsappRequiredNotice": "Add a WhatsApp number: we don’t call hosts or organizers, we talk on WhatsApp. Until then you can’t publish.",
+    "addWhatsapp": "Add WhatsApp"
   },
   "review": {
     "loginPromptBefore": "Please",

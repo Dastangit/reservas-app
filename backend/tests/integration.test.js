@@ -54,6 +54,7 @@ const makeUser = (role, extra = {}) => {
     name: `${role} ${seq}`,
     role,
     phone: '+5355512345',
+    phone_whatsapp: true,
     host_status: 'approved',
     organizer_status: 'approved',
     ...extra,
@@ -107,7 +108,7 @@ afterAll(async () => {
 describe('auth', () => {
   test('organizador puede registrarse y queda pendiente sin sesion', async () => {
     const res = await request(app).post('/api/auth/register')
-      .send({ email: 'org@test.dev', password: 'password123', name: 'Org', phone: '+5355500000', role: 'organizer' });
+      .send({ email: 'org@test.dev', password: 'password123', name: 'Org', phone: '+5355500000', phone_whatsapp: true, role: 'organizer' });
     expect(res.status).toBe(201);
     expect(res.body.data.pending_approval).toBe(true);
     expect(res.body.data.token).toBeUndefined();
@@ -130,6 +131,42 @@ describe('auth', () => {
     const user = await User.findOne({ email: 'contel@test.dev' });
     expect(user.phone).toBe('+5355512345');
     expect(user.phone_whatsapp).toBe(true);
+  });
+
+  test('anfitriones y organizadores deben dar un numero con WhatsApp', async () => {
+    // Pocos registros: el limite por IP (10/h) es comun a toda la suite.
+    const base = { password: 'password123', name: 'Wa', phone: '+5355500001' };
+    const sin = await request(app).post('/api/auth/register').send({ ...base, email: 'sinwa@test.dev', role: 'organizer' });
+    expect(sin.status).toBe(400);
+    expect(sin.body.code).toBe('whatsapp_required');
+    const aparte = await request(app).post('/api/auth/register')
+      .send({ ...base, email: 'waaparte@test.dev', role: 'host', whatsapp_phone: '+34 600 000 000' });
+    expect(aparte.status).toBe(201);
+    expect((await User.findOne({ email: 'waaparte@test.dev' })).whatsapp_phone).toBe('+34600000000');
+  });
+
+  test('cuenta antigua sin WhatsApp: el login lo avisa y no publica hasta agregarlo', async () => {
+    const host = await makeUser('host', { phone_whatsapp: false });
+    const login = await request(app).post('/api/auth/login').send({ email: host.email, password: 'password123' });
+    expect(login.body.data.whatsapp_missing).toBe(true);
+    expect(login.body.data.phone_missing).toBe(false);
+    const pub = await request(app).post('/api/properties').set(auth(host)).send({});
+    expect(pub.status).toBe(400);
+    expect(pub.body.code).toBe('whatsapp_required');
+
+    const org = await makeUser('organizer', { phone_whatsapp: false });
+    const exp = await request(app).post('/api/organizer/experiences').set(auth(org)).send({});
+    expect(exp.body.code).toBe('whatsapp_required');
+
+    // Un cambio de nombre no se bloquea; quitar el WhatsApp si.
+    expect((await request(app).put('/api/users/profile').set(auth(host)).send({ name: 'Nuevo' })).status).toBe(200);
+    const ok = await request(app).put('/api/users/profile').set(auth(host)).send({ whatsapp_phone: '+5355599999' });
+    expect(ok.status).toBe(200);
+    const quitar = await request(app).put('/api/users/profile').set(auth(host)).send({ whatsapp_phone: '', phone_whatsapp: false });
+    expect(quitar.body.code).toBe('whatsapp_required');
+    const tourist = await makeUser('tourist', { phone_whatsapp: false });
+    const tl = await request(app).post('/api/auth/login').send({ email: tourist.email, password: 'password123' });
+    expect(tl.body.data.whatsapp_missing).toBe(false);
   });
 
   test('el login avisa si a la cuenta le falta el telefono', async () => {

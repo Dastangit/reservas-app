@@ -28,6 +28,7 @@ const Tenant = require('../models/Tenant');
 const env = require('../config/env');
 const { logAdminAction } = require('../utils/auditLog');
 const { notifyAdmins } = require('../utils/pushNotifications');
+const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
 
 const bcrypt = require('bcryptjs');
 
@@ -54,7 +55,7 @@ const generatePendingTwoFactorToken = (id) => {
 
 exports.register = async (req, res, next) => {
   try {
-    const { email, password, name, phone, phone_whatsapp: phoneWhatsapp, role } = req.body;
+    const { email, password, name, phone, phone_whatsapp: phoneWhatsapp, whatsapp_phone: whatsappPhone, role } = req.body;
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -67,6 +68,11 @@ exports.register = async (req, res, next) => {
     }
 
     const userRole = role || 'tourist';
+    // Con anfitriones y organizadores la comunicacion es por WhatsApp.
+    const contact = { phone, phone_whatsapp: phoneWhatsapp === true, whatsapp_phone: whatsappPhone || undefined };
+    if (needsWhatsapp({ role: userRole, ...contact })) {
+      return res.status(400).json({ success: false, error: WHATSAPP_REQUIRED_ERROR, code: 'whatsapp_required' });
+    }
 
     // Hosts y organizadores necesitan aprobacion del admin: no se les entrega
     // sesion hasta entonces (el login tambien lo exige).
@@ -75,8 +81,7 @@ exports.register = async (req, res, next) => {
         email,
         password_hash: password,
         name,
-        phone,
-        phone_whatsapp: phoneWhatsapp === true,
+        ...contact,
         role: userRole,
         tenant_id: tenant._id,
       });
@@ -102,8 +107,7 @@ exports.register = async (req, res, next) => {
       email,
       password_hash: password,
       name,
-      phone,
-      phone_whatsapp: phoneWhatsapp === true,
+      ...contact,
       role: userRole,
       tenant_id: tenant._id,
       refresh_token: refreshToken,
@@ -184,6 +188,7 @@ exports.login = async (req, res, next) => {
         name: user.name,
         tourist_onboarding: user.tourist_onboarding,
         phone_missing: user.role !== 'admin' && !user.phone,
+        whatsapp_missing: needsWhatsapp(user),
       },
     });
   } catch (error) {
@@ -256,6 +261,7 @@ exports.verifyTwoFactor = async (req, res, next) => {
         name: user.name,
         tourist_onboarding: user.tourist_onboarding,
         phone_missing: user.role !== 'admin' && !user.phone,
+        whatsapp_missing: needsWhatsapp(user),
         used_backup_code: usedBackupCode,
       },
     });

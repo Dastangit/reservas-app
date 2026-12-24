@@ -22,6 +22,7 @@ router.post('/register', registerIpLimiter, registerLimiter, [
   body('name').isString().trim().isLength({ min: 1, max: 100 }).withMessage('Name is required'),
   body('phone').customSanitizer(normalizePhone).matches(INTL_PHONE).withMessage(PHONE_FORMAT_ERROR),
   body('phone_whatsapp').optional().isBoolean().toBoolean(),
+  body('whatsapp_phone').optional({ values: 'falsy' }).customSanitizer(normalizePhone).matches(INTL_PHONE).withMessage(PHONE_FORMAT_ERROR),
   body('role').optional().isIn(['tourist', 'host', 'organizer']).withMessage('Role must be tourist, host or organizer'),
 ], validate, register);
 

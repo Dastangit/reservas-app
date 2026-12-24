@@ -6,7 +6,7 @@ import { countryOptions } from '../utils/places.js';
 import { propertyTypeOptions } from '../utils/propertyTypes.js';
 import { servicesFormHtml, bindServicesForm, readServicesForm } from '../utils/propertyServices.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
-import { fetchProfile, phoneRequiredNotice } from '../utils/contactPhone.js';
+import { fetchProfile, needsContact, contactRequiredNotice } from '../utils/contactPhone.js';
 
 const PublishPropertyPage = {
   async render() {
@@ -16,14 +16,14 @@ const PublishPropertyPage = {
       return `<div class="container"><p>${t('host.accessDenied')}</p></div>`;
     }
 
-    // Sin telefono el backend no deja publicar: se pide antes de llenar todo.
+    // Sin telefono o sin WhatsApp el backend no deja publicar: se pide antes de llenar todo.
     const profile = await fetchProfile();
-    if (profile && !profile.phone) {
+    if (profile && needsContact(profile)) {
       return `
         <div class="publish-property-page">
           <div class="container">
             <h1>${t('propertyForm.publishTitle')}</h1>
-            ${phoneRequiredNotice('host')}
+            ${contactRequiredNotice(profile, { withLink: true })}
           </div>
         </div>
       `;

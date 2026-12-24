@@ -92,8 +92,9 @@ const LoginPage = {
     // Solo rutas internas (/algo). Evita open redirect (//evil.com) y javascript: URLs.
     const rawRedirect = params.get('redirect') || HOME_BY_ROLE[data.role] || '/';
     const redirect = /^\/(?!\/)[^\\\s]*$/.test(rawRedirect) ? rawRedirect : '/';
-    // Cuentas creadas antes de que el telefono fuera obligatorio: primero lo agregan.
-    window.location.href = data.phone_missing ? phoneRequiredPath(data.role) : redirect;
+    // Cuentas creadas antes de que el telefono (o el WhatsApp de anfitriones y
+    // organizadores) fuera obligatorio: primero lo agregan.
+    window.location.href = data.phone_missing || data.whatsapp_missing ? phoneRequiredPath(data.role) : redirect;
   },
 
   async handleLogin() {

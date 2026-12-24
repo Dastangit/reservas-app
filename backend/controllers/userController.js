@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { parsePagination } = require('../utils/helpers');
 const { normalizePhone, isValidPhone, PHONE_FORMAT_ERROR } = require('../utils/phone');
+const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
 
 const MIN_PASSWORD = 8;
 const asTrimmedString = (value, max) => String(value ?? '').trim().slice(0, max);
@@ -19,7 +20,8 @@ exports.updateProfile = async (req, res, next) => {
     const { name, phone, whatsapp_phone, phone_whatsapp, bio } = req.body;
 
     // El telefono es la via de contacto del admin: no se puede borrar (salvo
-    // el admin) y debe ir con codigo de pais. El WhatsApp aparte es opcional.
+    // el admin) y debe ir con codigo de pais. Anfitriones y organizadores
+    // necesitan ademas un numero con WhatsApp (el telefono marcado o uno aparte).
     if (phone !== undefined && !isValidPhone(phone) && !(req.user.role === 'admin' && !normalizePhone(phone))) {
       return res.status(400).json({ success: false, error: PHONE_FORMAT_ERROR });
     }
@@ -34,6 +36,13 @@ exports.updateProfile = async (req, res, next) => {
     if (whatsapp_phone !== undefined) user.whatsapp_phone = normalizePhone(whatsapp_phone);
     if (phone_whatsapp !== undefined) user.phone_whatsapp = Boolean(phone_whatsapp);
     if (bio !== undefined) user.profile.bio = asTrimmedString(bio, 2000);
+
+    // Solo si cambia algun numero: un cambio de nombre o bio de una cuenta
+    // antigua sin WhatsApp no se bloquea (requireWhatsapp frena al publicar).
+    const touchesContact = [phone, whatsapp_phone, phone_whatsapp].some((v) => v !== undefined);
+    if (touchesContact && needsWhatsapp(user)) {
+      return res.status(400).json({ success: false, error: WHATSAPP_REQUIRED_ERROR, code: 'whatsapp_required' });
+    }
 
     await user.save();
 

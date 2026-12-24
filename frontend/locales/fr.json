@@ -306,7 +306,11 @@
     "pendingApprovalRegistered": "Compte créé ! Notre équipe va l’examiner et vous contactera une fois approuvé. Vous pourrez vous connecter après l’approbation.",
     "accountPendingApproval": "Votre compte est en attente d'approbation. Nous vous préviendrons par WhatsApp ou email une fois approuvé.",
     "phoneWhatsapp": "Ce numéro a WhatsApp",
-    "phoneInvalid": "Saisissez votre téléphone avec l’indicatif du pays, ex. +34 600 000 000."
+    "phoneInvalid": "Saisissez votre téléphone avec l’indicatif du pays, ex. +34 600 000 000.",
+    "whatsappRoleNote": "Nous n’appelons pas les hôtes ni les organisateurs : nous échangeons sur WhatsApp.",
+    "whatsappNumber": "Numéro WhatsApp",
+    "whatsappNumberHint": "Si votre téléphone n’a pas WhatsApp, indiquez ici le numéro qui l’a, avec l’indicatif du pays.",
+    "whatsappRequired": "Indiquez un numéro WhatsApp, ou cochez que votre téléphone l’a."
   },
   "dashboard": {
     "myBookings": "Mes réservations",
@@ -795,7 +799,9 @@
     "phone": "Téléphone",
     "role": "Rôle",
     "phoneRequiredNotice": "Ajoutez votre numéro de téléphone (avec l’indicatif du pays) pour que nous puissions vous contacter au sujet de vos réservations et annonces.",
-    "addPhone": "Ajouter mon téléphone"
+    "addPhone": "Ajouter mon téléphone",
+    "whatsappRequiredNotice": "Ajoutez un numéro WhatsApp : nous n’appelons pas les hôtes ni les organisateurs, nous échangeons sur WhatsApp. D’ici là, vous ne pouvez pas publier.",
+    "addWhatsapp": "Ajouter WhatsApp"
   },
   "review": {
     "loginPromptBefore": "Veuillez vous",

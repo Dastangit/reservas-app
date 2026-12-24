@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const User = require('../models/User');
+const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
 
 const getBearerToken = (req) => {
   const header = req.headers.authorization;
@@ -94,4 +95,13 @@ const requirePhone = (req, res, next) => {
   next();
 };
 
-module.exports = { protect, optionalAuth, authorize, requireApproved, requirePhone };
+// Anfitriones y organizadores sin numero con WhatsApp (cuentas anteriores a
+// que fuera obligatorio): no publican hasta agregarlo en su perfil.
+const requireWhatsapp = (req, res, next) => {
+  if (needsWhatsapp(req.user)) {
+    return res.status(400).json({ success: false, error: WHATSAPP_REQUIRED_ERROR, code: 'whatsapp_required' });
+  }
+  next();
+};
+
+module.exports = { protect, optionalAuth, authorize, requireApproved, requirePhone, requireWhatsapp };

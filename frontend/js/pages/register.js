@@ -2,7 +2,7 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { passwordToggleButton } from '../utils/passwordToggle.js';
-import { sanitizePhone, validateInternationalPhone } from '../utils/validators.js';
+import { contactFieldsHtml, initContactFields, readContactFields } from '../utils/contactPhone.js';
 
 const RegisterPage = {
   meta() {
@@ -41,15 +41,6 @@ const RegisterPage = {
               </div>
 
               <div class="form-group">
-                <label for="phone">${t('auth.phone')}</label>
-                <input type="tel" id="phone" required autocomplete="tel" placeholder="${t('auth.phonePlaceholder')}">
-                <small class="field-hint">${t('auth.phoneHint')}</small>
-                <div class="checkbox-group">
-                  <label><input type="checkbox" id="phone-whatsapp" checked> ${t('auth.phoneWhatsapp')}</label>
-                </div>
-              </div>
-
-              <div class="form-group">
                 <label for="role">${t('auth.role')}</label>
                 <select id="role">
                   <option value="tourist" ${defaultRole === 'tourist' ? 'selected' : ''}>${t('auth.bookAccommodations')}</option>
@@ -57,6 +48,8 @@ const RegisterPage = {
                   <option value="organizer" ${defaultRole === 'organizer' ? 'selected' : ''}>${t('auth.organizeExcursions')}</option>
                 </select>
               </div>
+
+              ${contactFieldsHtml()}
 
               <div id="error-message" class="error-message" style="display:none;"></div>
 
@@ -80,31 +73,32 @@ const RegisterPage = {
         await this.handleRegister();
       });
     }
+    const roleSelect = document.getElementById('role');
+    initContactFields(() => roleSelect?.value, roleSelect);
   },
 
   async handleRegister() {
     const name = document.getElementById('name')?.value;
     const email = document.getElementById('email')?.value;
     const password = document.getElementById('password')?.value;
-    const phone = sanitizePhone(document.getElementById('phone')?.value?.trim());
-    const phoneWhatsapp = document.getElementById('phone-whatsapp')?.checked === true;
     const role = document.getElementById('role')?.value;
     const errorEl = document.getElementById('error-message');
 
-    if (!validateInternationalPhone(phone)) {
-      errorEl.textContent = i18n.t('auth.phoneInvalid');
+    const contact = readContactFields();
+    if (contact.error) {
+      errorEl.textContent = contact.error;
       errorEl.style.display = 'block';
-      document.getElementById('phone')?.focus();
+      document.getElementById(contact.field)?.focus();
       return;
     }
+    const { phone } = contact.data;
 
     try {
       const response = await api.post('/auth/register', {
         name,
         email,
         password,
-        phone,
-        phone_whatsapp: phoneWhatsapp,
+        ...contact.data,
         role,
       });
 
