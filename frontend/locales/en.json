@@ -314,7 +314,7 @@
     "verifyEmailError": "The link could not be checked. Check your connection and open it again.",
     "verifyEmailAccount": "Go to my account",
     "loginId": "Phone or email",
-    "loginIdPlaceholder": "+34 600 000 000 or your@email.com",
+    "loginIdPlaceholder": "+34 600 000 000",
     "loginIdHint": "If you use your phone, include the country code.",
     "emailOptionalHint": "If you don't have an email, you can leave it empty.",
     "resetChannel": "How do you want to receive the link",

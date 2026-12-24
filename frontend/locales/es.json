@@ -314,7 +314,7 @@
     "verifyEmailError": "No se pudo comprobar el enlace. Revisa tu conexión y vuelve a abrirlo.",
     "verifyEmailAccount": "Ir a mi cuenta",
     "loginId": "Teléfono o correo",
-    "loginIdPlaceholder": "+34 600 000 000 o tu@email.com",
+    "loginIdPlaceholder": "+34 600 000 000",
     "loginIdHint": "Si usas el teléfono, escríbelo con el código de país.",
     "emailOptionalHint": "Si no tienes correo, puedes dejarlo vacío.",
     "resetChannel": "Cómo quieres recibir el enlace",

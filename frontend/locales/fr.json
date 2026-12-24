@@ -314,7 +314,7 @@
     "verifyEmailError": "Le lien n'a pas pu être vérifié. Vérifiez votre connexion et ouvrez-le à nouveau.",
     "verifyEmailAccount": "Aller à mon compte",
     "loginId": "Téléphone ou e-mail",
-    "loginIdPlaceholder": "+34 600 000 000 ou vous@email.com",
+    "loginIdPlaceholder": "+34 600 000 000",
     "loginIdHint": "Si vous utilisez votre téléphone, indiquez l'indicatif du pays.",
     "emailOptionalHint": "Si vous n'avez pas d'e-mail, vous pouvez laisser ce champ vide.",
     "resetChannel": "Comment voulez-vous recevoir le lien",
