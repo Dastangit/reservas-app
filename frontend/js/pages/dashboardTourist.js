@@ -1,5 +1,6 @@
 import api from '../api.js';
 import BookingCard from '../components/BookingCard.js';
+import { accountPanelSlot, loadAccountPanel } from '../components/AccountPanel.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { showWelcomeModalIfNeeded } from '../utils/onboarding.js';
@@ -16,6 +17,7 @@ const DashboardTouristPage = {
       <div class="dashboard-page">
         <div class="container">
           <h1>${t('dashboard.myBookings')}</h1>
+          ${accountPanelSlot()}
 
           <div class="dashboard-tabs">
             <button class="tab-btn active" data-tab="all">${t('dashboard.all')}</button>
@@ -36,6 +38,7 @@ const DashboardTouristPage = {
     if (!auth.isLoggedIn()) return;
 
     showWelcomeModalIfNeeded();
+    loadAccountPanel();
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {

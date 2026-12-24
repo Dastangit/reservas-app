@@ -1,6 +1,7 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { accountPanelSlot, loadAccountPanel } from '../components/AccountPanel.js';
 import { escapeHtml } from '../utils/escape.js';
 import {
   fetchProfile, needsContact, contactRequiredNotice, contactFieldsHtml, initContactFields, readContactFields,
@@ -24,6 +25,7 @@ const ProfilePage = {
           <h1>${t('profile.title')}</h1>
 
           ${needsContact(user) ? contactRequiredNotice(user) : ''}
+          ${user.role === 'tourist' ? accountPanelSlot() : ''}
 
           <div class="profile-card">
             <form id="profile-form">
@@ -71,6 +73,7 @@ const ProfilePage = {
       });
     }
     initContactFields(() => this.role);
+    if (document.getElementById('account-panel')) loadAccountPanel();
   },
 
   async handleSave() {

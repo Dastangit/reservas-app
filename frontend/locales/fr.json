@@ -1569,5 +1569,43 @@
       "dates_taken": "Vous avez déjà accepté une autre réservation pour ces dates.",
       "dates_blocked": "Ces dates sont bloquées dans le calendrier."
     }
+  },
+  "account": {
+    "title": "Votre compte",
+    "usedOf": "{used} sur {limit}",
+    "pending": "Demandes en attente",
+    "accepted": "Réservations acceptées",
+    "completed": "Services honorés",
+    "marks": "Marques pour manquement",
+    "marksUntil": "{marks} (effacées le {date} sans nouveau manquement)",
+    "noteNew": "Après votre premier service honoré, vous pourrez avoir plus de demandes et de réservations à la fois.",
+    "noteReliable": "Merci de tenir vos engagements : vous pouvez avoir plus de demandes et de réservations à la fois.",
+    "noteMarks": "Une fois vos marques effacées, vous pourrez de nouveau avoir plus de demandes et de réservations à la fois.",
+    "noteLimited": "En raison de vos marques, vous pouvez avoir une seule demande et une seule réservation à la fois. Si vous pensez que c'est une erreur, écrivez-nous.",
+    "rulesTitle": "Comment garder votre compte en règle",
+    "ruleCancel": "Annuler est toujours gratuit. Si vous ne venez plus, prévenez dès que possible.",
+    "ruleLateCancel": "Annuler une réservation acceptée moins de 24 h avant l'arrivée compte pour une demi-marque.",
+    "ruleNoShow": "Ne pas vous présenter sans annuler compte pour une marque.",
+    "ruleTwoMarks": "Avec 2 marques, vous ne pouvez avoir qu'une demande et une réservation à la fois.",
+    "ruleExpire": "Les marques s'effacent après un an sans nouveau manquement.",
+    "inOrder": "En règle",
+    "hidden": "Annonces masquées",
+    "toAnswer": "Demandes à traiter",
+    "responseRate": "Taux de réponse",
+    "noRequestsYet": "Pas encore de données",
+    "rateDetail": "{rate} % ({answered} sur {total} en {days} jours)",
+    "debt": "10 % en attente",
+    "debtDue": "{total} (échéance le {date})",
+    "noDebt": "Rien en attente",
+    "ruleDeadline": "Répondez à chaque demande à temps : vous avez 24 h, 6 h si l'arrivée est dans 7 jours ou moins, et 1 h s'il reste moins de 24 h.",
+    "ruleExpired": "Une demande expirée ne vous donne pas de marque, mais elle fait baisser votre taux de réponse. Si 3 expirent de suite, l'équipe d'Elysio est prévenue.",
+    "ruleTenPercent": "Payez les 10 % de chaque service terminé sous 7 jours. Nous vous le rappelons les jours 3 et 6.",
+    "ruleHidden": "Avec 10 % en retard, vos annonces sont masquées jusqu'à l'enregistrement du paiement. Vos réservations confirmées sont maintenues.",
+    "requestReminder": "Vous avez {used} demandes en attente sur {limit}. Annuler est gratuit, mais le faire moins de 24 h avant l'arrivée compte pour une demi-marque.",
+    "register": {
+      "tourist": "Réserver et annuler est gratuit. Nous vous demandons seulement de prévenir à temps si vous ne venez plus : une annulation tardive ou une absence laisse des marques sur votre compte.",
+      "host": "Publier est gratuit. Vous répondez à chaque demande en 24 h maximum et payez les 10 % de chaque séjour terminé sous 7 jours ; en cas de retard, vos annonces sont masquées jusqu'au paiement.",
+      "organizer": "Publier est gratuit. Vous payez les 10 % de chaque événement terminé sous 7 jours ; en cas de retard, vos annonces sont masquées jusqu'au paiement."
+    }
   }
 }

@@ -1,6 +1,7 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { registerNoteText } from '../components/AccountPanel.js';
 import { passwordToggleButton } from '../utils/passwordToggle.js';
 import { contactFieldsHtml, initContactFields, readContactFields } from '../utils/contactPhone.js';
 
@@ -51,6 +52,8 @@ const RegisterPage = {
 
               ${contactFieldsHtml()}
 
+              <p class="field-hint" id="register-note" aria-live="polite">${registerNoteText(defaultRole)}</p>
+
               <div id="error-message" class="error-message" style="display:none;"></div>
 
               <button type="submit" class="btn btn-primary btn-block">${t('auth.registerTitle')}</button>
@@ -75,6 +78,9 @@ const RegisterPage = {
     }
     const roleSelect = document.getElementById('role');
     initContactFields(() => roleSelect?.value, roleSelect);
+    roleSelect?.addEventListener('change', () => {
+      document.getElementById('register-note').textContent = registerNoteText(roleSelect.value);
+    });
   },
 
   async handleRegister() {

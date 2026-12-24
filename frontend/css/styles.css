@@ -2986,6 +2986,64 @@ img[src="/assets/placeholder.svg"] {
   font-weight: 600;
 }
 
+.account-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  margin: var(--space-md) 0 var(--space-lg);
+}
+
+.account-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.account-panel-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.account-panel-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--space-md);
+  margin: 0;
+}
+
+.account-panel-facts dt {
+  font-size: var(--fs-sm);
+  color: var(--text-light);
+}
+
+.account-panel-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.account-panel-note {
+  margin: var(--space-md) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.account-panel details {
+  margin-top: var(--space-md);
+  font-size: var(--fs-sm);
+}
+
+.account-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.account-panel details ul {
+  margin: var(--space-sm) 0 0;
+  padding-left: var(--space-lg);
+}
+
 .commission-push {
   font-size: var(--fs-sm);
   color: var(--text-light);

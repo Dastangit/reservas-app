@@ -1569,5 +1569,43 @@
       "dates_taken": "Ya aceptaste otra reserva para esas fechas.",
       "dates_blocked": "Esas fechas están bloqueadas en el calendario."
     }
+  },
+  "account": {
+    "title": "Tu cuenta",
+    "usedOf": "{used} de {limit}",
+    "pending": "Solicitudes pendientes",
+    "accepted": "Reservas aceptadas",
+    "completed": "Servicios cumplidos",
+    "marks": "Marcas por faltas",
+    "marksUntil": "{marks} (se borran el {date} si no hay faltas nuevas)",
+    "noteNew": "Cuando completes tu primer servicio, podrás tener más solicitudes y reservas a la vez.",
+    "noteReliable": "Gracias por cumplir: puedes tener más solicitudes y reservas a la vez.",
+    "noteMarks": "Cuando se borren tus marcas, podrás volver a tener más solicitudes y reservas a la vez.",
+    "noteLimited": "Por tus marcas, ahora puedes tener una solicitud y una reserva a la vez. Si crees que es un error, escríbenos.",
+    "rulesTitle": "Cómo mantener tu cuenta en regla",
+    "ruleCancel": "Cancelar es siempre gratis. Si ya no vas, avisa cuanto antes.",
+    "ruleLateCancel": "Cancelar una reserva aceptada con menos de 24 h para la llegada cuenta como media marca.",
+    "ruleNoShow": "No presentarte sin cancelar cuenta como una marca.",
+    "ruleTwoMarks": "Con 2 marcas, solo puedes tener una solicitud y una reserva a la vez.",
+    "ruleExpire": "Las marcas se borran si pasa un año sin faltas nuevas.",
+    "inOrder": "En regla",
+    "hidden": "Anuncios ocultos",
+    "toAnswer": "Solicitudes por responder",
+    "responseRate": "Tasa de respuesta",
+    "noRequestsYet": "Aún sin datos",
+    "rateDetail": "{rate} % ({answered} de {total} en {days} días)",
+    "debt": "10 % pendiente",
+    "debtDue": "{total} (vence el {date})",
+    "noDebt": "Nada pendiente",
+    "ruleDeadline": "Responde cada solicitud a tiempo: tienes 24 h, 6 h si la llegada es en 7 días o menos, y 1 h si faltan menos de 24 h.",
+    "ruleExpired": "Una solicitud que caduca no te pone marcas, pero baja tu tasa de respuesta. Si caducan 3 seguidas, el equipo de Elysio recibe un aviso.",
+    "ruleTenPercent": "Paga el 10 % de cada servicio terminado en un plazo de 7 días. Te avisamos los días 3 y 6.",
+    "ruleHidden": "Con un 10 % vencido, tus anuncios se ocultan hasta que se registre el pago. Tus reservas confirmadas siguen en pie.",
+    "requestReminder": "Tienes {used} de {limit} solicitudes pendientes. Cancelar es gratis, pero hacerlo con menos de 24 h para la llegada cuenta como media marca.",
+    "register": {
+      "tourist": "Reservar y cancelar es gratis. Solo te pedimos que avises a tiempo si ya no vas: cancelar tarde o no presentarte deja marcas en tu cuenta.",
+      "host": "Publicar es gratis. Respondes cada solicitud en un máximo de 24 h y pagas el 10 % de cada estancia terminada en un plazo de 7 días; si vence, tus anuncios se ocultan hasta que pagues.",
+      "organizer": "Publicar es gratis. Pagas el 10 % de cada evento terminado en un plazo de 7 días; si vence, tus anuncios se ocultan hasta que pagues."
+    }
   }
 }

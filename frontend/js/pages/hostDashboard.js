@@ -4,6 +4,7 @@ import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
 import { commissionNoticeSlot, loadCommissionNotice } from '../components/CommissionNotice.js';
+import { accountPanelSlot, loadAccountPanel } from '../components/AccountPanel.js';
 
 const HostDashboardPage = {
   async render() {
@@ -18,6 +19,7 @@ const HostDashboardPage = {
         <div class="container">
           <h1>${t('host.dashboard')}</h1>
           ${commissionNoticeSlot()}
+          ${accountPanelSlot()}
 
           <div class="dashboard-stats">
             <div class="stat-card">
@@ -51,8 +53,8 @@ const HostDashboardPage = {
   },
 
   async init() {
-    loadCommissionNotice();
     if (!auth.isLoggedIn() || !auth.isHost()) return;
+    loadAccountPanel(loadCommissionNotice());
 
     api.get('/properties/my')
       .then((res) => {

@@ -1569,5 +1569,43 @@
       "dates_taken": "You already accepted another booking for those dates.",
       "dates_blocked": "Those dates are blocked in the calendar."
     }
+  },
+  "account": {
+    "title": "Your account",
+    "usedOf": "{used} of {limit}",
+    "pending": "Pending requests",
+    "accepted": "Accepted bookings",
+    "completed": "Completed services",
+    "marks": "Marks for missed commitments",
+    "marksUntil": "{marks} (cleared on {date} if there are no new ones)",
+    "noteNew": "Once you complete your first service, you can have more requests and bookings at a time.",
+    "noteReliable": "Thanks for keeping your commitments: you can have more requests and bookings at a time.",
+    "noteMarks": "Once your marks are cleared, you can have more requests and bookings at a time again.",
+    "noteLimited": "Because of your marks, you can now have one request and one booking at a time. If you think this is a mistake, write to us.",
+    "rulesTitle": "How to keep your account in good standing",
+    "ruleCancel": "Cancelling is always free. If you are no longer going, let us know as soon as you can.",
+    "ruleLateCancel": "Cancelling an accepted booking less than 24 h before arrival counts as half a mark.",
+    "ruleNoShow": "Not showing up without cancelling counts as one mark.",
+    "ruleTwoMarks": "With 2 marks, you can only have one request and one booking at a time.",
+    "ruleExpire": "Marks are cleared after a year with no new ones.",
+    "inOrder": "In good standing",
+    "hidden": "Listings hidden",
+    "toAnswer": "Requests to answer",
+    "responseRate": "Response rate",
+    "noRequestsYet": "No data yet",
+    "rateDetail": "{rate}% ({answered} of {total} in {days} days)",
+    "debt": "10% pending",
+    "debtDue": "{total} (due {date})",
+    "noDebt": "Nothing pending",
+    "ruleDeadline": "Answer every request on time: you have 24 h, 6 h if arrival is within 7 days, and 1 h if it is less than 24 h away.",
+    "ruleExpired": "An expired request does not give you marks, but it lowers your response rate. If 3 in a row expire, the Elysio team is notified.",
+    "ruleTenPercent": "Pay the 10% of each finished service within 7 days. We remind you on days 3 and 6.",
+    "ruleHidden": "With an overdue 10%, your listings are hidden until the payment is recorded. Your confirmed bookings stay as they are.",
+    "requestReminder": "You have {used} of {limit} pending requests. Cancelling is free, but doing it less than 24 h before arrival counts as half a mark.",
+    "register": {
+      "tourist": "Booking and cancelling are free. We only ask you to tell us in time if you are no longer going: late cancellations and no-shows leave marks on your account.",
+      "host": "Listing is free. You answer each request within 24 h at most and pay the 10% of each finished stay within 7 days; if it is overdue, your listings are hidden until you pay.",
+      "organizer": "Listing is free. You pay the 10% of each finished event within 7 days; if it is overdue, your listings are hidden until you pay."
+    }
   }
 }

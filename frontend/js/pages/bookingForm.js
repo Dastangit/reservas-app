@@ -5,6 +5,7 @@ import { validateInternationalPhone, sanitizePhone } from '../utils/validators.j
 import { renderBookingReminderIfNeeded } from '../utils/onboarding.js';
 import i18n from '../i18n.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
+import { loadRequestReminder } from '../components/AccountPanel.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatPlace } from '../utils/places.js';
 import { servicesDetailHtml } from '../utils/propertyServices.js';
@@ -138,6 +139,8 @@ const BookingFormPage = {
                 </label>
                 <p class="field-hint">${t('services.refundRule')}</p>
 
+                <p class="field-hint" id="request-reminder"></p>
+
                 <div id="error-message" class="error-message" style="display:none;"></div>
                 
                 <button type="submit" class="btn btn-cta btn-block">
@@ -158,6 +161,7 @@ const BookingFormPage = {
   init() {
     const form = document.getElementById('booking-confirm-form');
     if (form) {
+      loadRequestReminder();
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         await this.handleBooking();
