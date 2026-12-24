@@ -58,11 +58,12 @@ const withGeo = (location, lng, lat) => {
     tenant_id: tenant._id, host_id: host._id, name: 'Casa Azul', type: 'casa_particular',
     description: 'Casa de prueba en el Vedado', location: withGeo({ city: 'La Habana', country: 'CU', neighborhood: 'Vedado' }, -82.3836, 23.1394), max_guests: 4,
     price_per_night: 35, status: 'active', services: demoServices(),
+    payment_methods: { methods: ['cash', 'transfermovil', 'enzona'] },
   });
   await Property.create({
     tenant_id: tenant._id, host_id: host._id, name: 'Pendiente de revisar', type: 'hostel',
     description: 'pendiente', location: withGeo({ city: 'Trinidad', country: 'CU', neighborhood: 'Centro Histórico' }, -79.9844, 21.8044), max_guests: 2, price_per_night: 15,
-    services: demoServices({ energy_backup: { kind: 'none', note: '' } }),
+    services: demoServices({ energy_backup: { kind: 'none', note: '' } }), payment_methods: { methods: ['cash'] },
   });
   await Experience.create({
     tenant_id: tenant._id, organizer_id: organizer._id, title: 'Tour Habana Vieja', description: 'Paseo',
@@ -70,18 +71,21 @@ const withGeo = (location, lng, lat) => {
     // Siempre en el futuro (antes era una fecha fija que ya habia pasado).
     date: new Date(Date.now() + 14 * 24 * 3600 * 1000), max_participants: 8,
     pricing: [{ audience: 'tourist', currency: 'USD', amount: 25 }], status: 'active',
+    payment_methods: { methods: ['cash'] },
   });
   await Property.create({
     tenant_id: tenant._id, host_id: host._id, name: 'Apartamento Roma Norte', type: 'apartment',
     description: 'Departamento de prueba en CDMX', location: withGeo({ city: 'Ciudad de México', country: 'MX', neighborhood: 'Roma Norte' }, -99.1332, 19.4326), max_guests: 3,
     price_per_night: 60, status: 'active',
     services: demoServices({ items: { kitchen: 'included', parking: 'included' } }),
+    payment_methods: { methods: ['cash', 'card', 'mercado_pago'] },
   });
   await Experience.create({
     tenant_id: tenant._id, organizer_id: organizer._id, title: 'Tapas por el centro', description: 'Ruta gastronómica',
     location: withGeo({ city: 'Madrid', country: 'ES' }, -3.7038, 40.4168), timezone: 'Europe/Madrid',
     date: new Date(Date.now() + 10 * 24 * 3600 * 1000), max_participants: 10,
     pricing: [{ audience: 'tourist', currency: 'USD', amount: 40 }], status: 'active',
+    payment_methods: { methods: ['cash', 'bizum'] },
   });
 
   // Servicios terminados hace poco, para probar las resenas.

@@ -3,6 +3,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsFormHtml, bindPaymentMethodsForm, readPaymentMethods } from '../utils/paymentMethods.js';
 import { fetchProfile, needsContact, contactRequiredNotice } from '../utils/contactPhone.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
 import { countryOptions, timeZoneOptions, browserTimeZone } from '../utils/places.js';
@@ -140,6 +141,8 @@ const CreateRecurrencePage = {
               <button type="button" id="add-pricing-btn" class="btn btn-outline btn-sm">${t('createExperience.addPriceBtn')}</button>
             </div>
 
+            ${paymentMethodsFormHtml({ event: true })}
+
             <div class="form-section">
               <h2>${t('createExperience.mixedAudienceSection')}</h2>
               <label style="display:flex;align-items:flex-start;gap:8px;">
@@ -166,6 +169,7 @@ const CreateRecurrencePage = {
 
     const t = (key) => i18n.t(key);
 
+    bindPaymentMethodsForm({ countryId: 'rec-country', previousUrl: '/organizer/experiences', previousKey: 'experiences' });
     this.picker = bindLocationPicker({
       fill: (result) => fillEmptyFields(result, {
         address: 'rec-address', neighborhood: null, city: 'rec-city', country: 'rec-country',
@@ -241,6 +245,15 @@ const CreateRecurrencePage = {
     const geo = this.picker?.getPoint();
     if (!geo) return;
 
+    // Un evento gratis no necesita formas de pago.
+    const isFree = pricing.every((p) => p.amount === 0);
+    const payment_methods = isFree ? undefined : readPaymentMethods();
+    if (payment_methods === null) {
+      errorEl.textContent = i18n.t('bookingRequest.error.payment_methods_required');
+      errorEl.style.display = 'block';
+      return;
+    }
+
     const payload = {
       title: document.getElementById('rec-title').value,
       description: document.getElementById('rec-description').value,
@@ -255,6 +268,7 @@ const CreateRecurrencePage = {
       duration_hours: Number(document.getElementById('rec-duration').value) || undefined,
       max_participants: Number(document.getElementById('rec-max-participants').value),
       pricing,
+      payment_methods,
       allows_mixed_audience: document.getElementById('rec-mixed-audience').checked,
       recurrence: {
         days_of_week,

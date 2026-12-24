@@ -4,6 +4,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { reviewButton } from '../utils/reviews.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { statusLabel } from '../utils/statusLabel.js';
 import {
   bookingErrorText, canCancelBooking, deadlineHtml, isLateCancel, rejectionReasonText,
@@ -74,6 +75,7 @@ const BookingSummaryPage = {
                   <p><strong>${t('booking.totalAmount')}</strong> ${formatCurrency(booking.total_amount)}</p>
                   <p><strong>${t('booking.paymentOption')}</strong> ${booking.payment_option === 'full_payment' ? t('booking.fullPayment') : t('booking.dailyPayment')}</p>
                   <p class="field-hint">${t('booking.payHostNote')}</p>
+                  ${paymentMethodsHtml(booking.offer_snapshot?.payment_methods) ? `<p><strong>${t('paymentMethods.title')}:</strong></p>${paymentMethodsHtml(booking.offer_snapshot.payment_methods)}` : ''}
                 </div>
                 
                 <div class="detail-section">

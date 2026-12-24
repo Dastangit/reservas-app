@@ -4429,6 +4429,29 @@ p.offer-no {
   color: var(--error);
 }
 
+/* Formas de pago del dueno */
+.payment-methods-form {
+  border: 0;
+  padding: 0;
+  margin: var(--space-md) 0;
+  min-width: 0;
+}
+
+.payment-methods-form .checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.payment-methods-notice {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  padding: var(--space-sm) var(--space-md);
+  margin-top: var(--space-md);
+}
+
 .booking-offer {
   margin-top: var(--space-lg);
 }

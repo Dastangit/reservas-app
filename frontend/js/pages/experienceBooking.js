@@ -4,6 +4,7 @@ import { formatExperiencePrice, formatExperienceDate, formatExperienceTime } fro
 import { validateInternationalPhone, sanitizePhone } from '../utils/validators.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { formatPlace } from '../utils/places.js';
 import { cardImgAttrs } from '../utils/images.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
@@ -78,6 +79,12 @@ const ExperienceBookingPage = {
               ${exp.allows_mixed_audience ? `
                 <button type="button" id="add-spots-row-btn" class="btn btn-outline btn-sm" style="margin-top:10px;">${t('experience.addAnotherType')}</button>
               ` : ''}
+
+              ${paymentMethodsHtml(exp.payment_methods) ? `
+                <div class="booking-offer property-offer">
+                  <h3>${t('paymentMethods.title')}</h3>
+                  ${paymentMethodsHtml(exp.payment_methods)}
+                </div>` : ''}
             </div>
 
             <div class="booking-form-sidebar">

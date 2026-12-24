@@ -69,6 +69,7 @@ async function generateOccurrences(recurrence) {
             duration_hours: recurrence.duration_hours,
             max_participants: recurrence.max_participants,
             pricing: recurrence.pricing,
+            payment_methods: recurrence.payment_methods,
             allows_mixed_audience: recurrence.allows_mixed_audience,
             images: recurrence.images,
             includes: recurrence.includes,

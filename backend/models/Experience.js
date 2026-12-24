@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { pointSchema } = require('../utils/geo');
+const paymentMethodsFields = require('./paymentMethodsFields');
 const { isValidCurrency } = require('../utils/currencies');
 const { isValidTimeZone } = require('../utils/timezone');
 
@@ -81,6 +82,8 @@ const experienceSchema = new mongoose.Schema({
       min: 0,
     },
   }],
+  // Obligatorio para publicar, salvo si es gratis (approveExperience).
+  payment_methods: paymentMethodsFields,
   // Solo true si el organizador certifica tener permiso legal vigente para
   // mezclar clientes locales y turistas en la misma excursion. El admin lo
   // revisa en la aprobacion normal de esta excursion (approveExperience).

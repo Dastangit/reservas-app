@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const noShowFields = require('./noShowFields');
+const paymentMethodsFields = require('./paymentMethodsFields');
 const { servicesSchema } = require('./Property');
 
 const bookingSchema = new mongoose.Schema({
@@ -82,6 +83,7 @@ const bookingSchema = new mongoose.Schema({
   offer_snapshot: {
     services: servicesSchema,
     amenities: [String],
+    payment_methods: paymentMethodsFields,
   },
   // Cuando el turista marco "He leido lo que incluye y lo que no".
   offer_accepted_at: Date,

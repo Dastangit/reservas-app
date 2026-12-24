@@ -122,6 +122,14 @@ afterAll(async () => {
 beforeEach(() => jest.clearAllMocks());
 
 describe('reglas', () => {
+  test('la media no baja una decima por el ruido de coma flotante', () => {
+    const now = new Date();
+    for (let ms = 1; ms <= 300; ms += 1) {
+      const reviews = [0, ms, ms * 2].map((age) => ({ rating: 4.75, aspects: {}, submitted_at: new Date(now - age) }));
+      expect(summarize(reviews, now).score).toBe(4.8);
+    }
+  });
+
   test('una nota baja pide motivo y texto; las demas no', () => {
     expect(parseReview('stay', { aspects: GOOD_STAY }).value).toMatchObject({ rating: 4.75, low: false, reasons: [], text: '' });
     expect(parseReview('stay', { aspects: { ...GOOD_STAY, location: undefined } }).code).toBe('review_aspects');

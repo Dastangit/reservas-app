@@ -7,6 +7,7 @@ import i18n from '../i18n.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
 import { loadRequestReminder } from '../components/AccountPanel.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { formatPlace } from '../utils/places.js';
 import { servicesDetailHtml } from '../utils/propertyServices.js';
 import { paymentSplitHtml } from '../utils/paymentSplit.js';
@@ -99,6 +100,12 @@ const BookingFormPage = {
                   <span>${t('booking.dailyPayment')}</span>
                 </label>
               </div>
+
+              ${paymentMethodsHtml(p.payment_methods) ? `
+                <div class="booking-offer property-offer">
+                  <h3>${t('paymentMethods.title')}</h3>
+                  ${paymentMethodsHtml(p.payment_methods)}
+                </div>` : ''}
 
               <div class="booking-offer property-offer">
                 <h3>${t('services.reviewBeforeBooking')}</h3>

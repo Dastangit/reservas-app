@@ -101,7 +101,7 @@ Each booking saves what the listing offered at booking time. If the listing chan
 ## Payment process
 
 - Booking is free for tourists: the platform charges no fee and nothing is paid online.
-- The stay is paid in cash directly at the property, either in full on arrival or day by day. That money goes to the host and never passes through the platform.
+- The stay is paid in person at the property, with one of the payment methods the host accepts (shown on each listing before booking), either in full on arrival or day by day. Hosts cannot ask for advance payments. That money goes to the host and never passes through the platform.
 - Hosts and organizers pay the platform 10% of the price set when booking for each completed service (stay or event), in the same currency, within 7 days after it ends. While it is overdue, their listings are hidden.
 
 ## Cancellation policy
@@ -230,7 +230,7 @@ Cada reserva guarda lo que ofrecía el anuncio en el momento de reservar. Si el 
 ## Proceso de pago
 
 - Reservar es gratis para el turista: la plataforma no cobra ninguna tarifa y no se paga nada en línea.
-- La estadía se paga en efectivo directamente en el alojamiento, completa al llegar o día a día. Ese dinero va al anfitrión y no pasa por la plataforma.
+- La estadía se paga en persona en el alojamiento, con una de las formas de pago que acepta el anfitrión (se ven en cada anuncio antes de reservar), completa al llegar o día a día. El anfitrión no puede pedir adelantos. Ese dinero va al anfitrión y no pasa por la plataforma.
 - Anfitriones y organizadores le pagan a la plataforma el 10 % del precio fijado al reservar por cada servicio terminado (estadía o evento), en la misma moneda, en un plazo de 7 días desde que termina. Mientras esté vencido, sus anuncios se ocultan.
 
 ## Política de cancelación
@@ -359,7 +359,7 @@ Chaque réservation enregistre ce que proposait l'annonce au moment de réserver
 ## Processus de paiement
 
 - La réservation est gratuite pour le voyageur : la plateforme ne facture aucuns frais et rien ne se paie en ligne.
-- Le séjour est réglé en espèces directement sur place, en une fois à l'arrivée ou jour après jour. Cet argent va à l'hôte et ne passe pas par la plateforme.
+- Le séjour se règle en personne sur place, avec l'un des moyens de paiement acceptés par l'hôte (affichés sur chaque annonce avant de réserver), en une fois à l'arrivée ou jour après jour. L'hôte ne peut pas demander d'acompte. Cet argent va à l'hôte et ne passe pas par la plateforme.
 - Les hôtes et organisateurs versent à la plateforme 10 % du prix fixé à la réservation pour chaque service terminé (séjour ou événement), dans la même devise, sous 7 jours après sa fin. Tant que le paiement est en retard, leurs annonces sont masquées.
 
 ## Politique d'annulation

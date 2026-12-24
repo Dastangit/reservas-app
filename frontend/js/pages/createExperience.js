@@ -3,6 +3,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsFormHtml, bindPaymentMethodsForm, readPaymentMethods } from '../utils/paymentMethods.js';
 import { fetchProfile, needsContact, contactRequiredNotice } from '../utils/contactPhone.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
 import { toExperienceInputValue } from '../utils/formatters.js';
@@ -43,6 +44,7 @@ const CreateExperiencePage = {
       this.images = existing.images || [];
     }
     this.existingGeo = existing?.location?.geo || null;
+    this.existingPayment = existing ? existing.payment_methods || {} : null;
 
     return `
       <div class="publish-property-page">
@@ -116,6 +118,8 @@ const CreateExperiencePage = {
               </div>
               <button type="button" id="add-pricing-btn" class="btn btn-outline btn-sm">${t('createExperience.addPriceBtn')}</button>
             </div>
+
+            ${paymentMethodsFormHtml({ event: true })}
 
             <div class="form-section">
               <h2>${t('createExperience.mixedAudienceSection')}</h2>
@@ -197,6 +201,10 @@ const CreateExperiencePage = {
     if (!auth.isLoggedIn() || !auth.isOrganizer() || this.blocked) return;
 
     this.renderImagePreview();
+    bindPaymentMethodsForm({
+      countryId: 'exp-country', initial: this.existingPayment,
+      ...(this.editId ? {} : { previousUrl: '/organizer/experiences', previousKey: 'experiences' }),
+    });
     this.picker = bindLocationPicker({
       initial: this.existingGeo,
       fill: (result) => fillEmptyFields(result, {
@@ -292,6 +300,15 @@ const CreateExperiencePage = {
     const geo = this.picker?.getPoint();
     if (!geo) return;
 
+    // Un evento gratis no necesita formas de pago.
+    const isFree = pricing.every((p) => p.amount === 0);
+    const payment_methods = isFree ? undefined : readPaymentMethods();
+    if (payment_methods === null) {
+      errorEl.textContent = i18n.t('bookingRequest.error.payment_methods_required');
+      errorEl.style.display = 'block';
+      return;
+    }
+
     const payload = {
       title: document.getElementById('exp-title').value,
       description: document.getElementById('exp-description').value,
@@ -307,6 +324,7 @@ const CreateExperiencePage = {
       duration_hours: Number(document.getElementById('exp-duration').value) || undefined,
       max_participants: Number(document.getElementById('exp-max-participants').value),
       pricing,
+      payment_methods,
       allows_mixed_audience: document.getElementById('exp-mixed-audience').checked,
       includes,
       requirements,
