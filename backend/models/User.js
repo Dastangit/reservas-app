@@ -32,6 +32,17 @@ const userSchema = new mongoose.Schema({
   // ocultos y no recibe reservas nuevas. No toca `status`: sigue entrando,
   // ve sus reservas y sus deudas. null = al dia.
   debt_suspended_at: { type: Date, default: null },
+  // Reputacion como cliente (utils/bookingRules.js): medias marcas por
+  // cancelar tarde y marcas enteras por no presentarse. Caducan al ano sin
+  // faltas nuevas. limits_lifted: el admin le quito el limite de 2 marcas.
+  // Correo confirmado con el enlace (paso 3d). Mientras no haya proveedor de
+  // correo, la verificacion esta apagada y no se exige.
+  email_verified_at: Date,
+  reliability: {
+    marks: { type: Number, default: 0 },
+    last_fault_at: Date,
+    limits_lifted: { type: Boolean, default: false },
+  },
   name: {
     type: String,
     required: [true, 'Name is required'],

@@ -88,8 +88,14 @@ const bookingSchema = new mongoose.Schema({
   // clara): el turista lo ve en su reserva y puede presentar un reclamo.
   offer_changed_at: Date,
   offer_changes: [String],
-  // Ultimo aviso al admin de que la reserva lleva >24 h sin aprobar (jobs/approvalReminder.js).
-  approval_reminder_sent_at: Date,
+  // Hasta cuando puede aceptar el dueno (utils/bookingRules.js#responseDeadline).
+  // Pasado el plazo, jobs/approvalReminder.js la marca 'expired'.
+  respond_by: Date,
+  // Quien cancelo y si fue tarde (menos de 24 h antes, ya aceptada: media marca).
+  cancelled_by: { type: String, enum: ['tourist', 'host', 'admin', 'system'] },
+  late_cancel: Boolean,
+  // Recordatorio 48 h antes con el boton "ya no voy" (jobs/approvalReminder.js).
+  reminder_sent_at: Date,
   // Cuando jobs/commissionCron.js creo (o descarto) la deuda del 10 % de esta
   // reserva completada. Evita crearla dos veces.
   commission_at: Date,
@@ -98,7 +104,8 @@ const bookingSchema = new mongoose.Schema({
     // Sin tarifa: la reserva nace como solicitud pendiente de aprobacion.
     // (Las reservas de antes que quedaron en 'pending_payment' las cancela
     // jobs/bookingLifecycle.js.)
-    enum: ['pending_approval', 'approved', 'rejected', 'completed', 'cancelled'],
+    // 'expired': el dueno no respondio a tiempo.
+    enum: ['pending_approval', 'approved', 'rejected', 'completed', 'cancelled', 'expired'],
     default: 'pending_approval',
   },
   status_history: [{
@@ -124,5 +131,6 @@ bookingSchema.index({ host_id: 1 });
 bookingSchema.index({ property_id: 1, check_in: 1, check_out: 1 });
 bookingSchema.index({ status: 1, check_out: 1 });
 bookingSchema.index({ status: 1, commission_at: 1 });
+bookingSchema.index({ status: 1, respond_by: 1 });
 
 module.exports = mongoose.model('Booking', bookingSchema);

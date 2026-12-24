@@ -167,23 +167,65 @@ describe('bookingLifecycle', () => {
   });
 });
 
-describe('approvalReminder', () => {
-  test('avisa una vez por tenant y marca las reservas avisadas', async () => {
-    const { remindPendingApprovals } = require('../jobs/approvalReminder');
-    const { notifyAdmins } = require('../utils/pushNotifications');
-    notifyAdmins.mockClear();
-    jest.spyOn(Booking, 'find').mockReturnValue({
-      select: () => Promise.resolve([
-        { _id: 'a', tenant_id: 't1' }, { _id: 'b', tenant_id: 't1' }, { _id: 'c', tenant_id: 't2' },
-      ]),
+describe('freno a las reservas falsas (utils/bookingRules)', () => {
+  const rules = require('../utils/bookingRules');
+  const H = 3600000;
+  const now = new Date('2027-01-10T12:00:00Z');
+  const at = (ms) => new Date(now.getTime() + ms);
+
+  test('plazo para aceptar segun lo que falta: 1 h, 6 h o 24 h', () => {
+    expect(rules.responseDeadline(at(5 * H), now) - now).toBe(H);
+    expect(rules.responseDeadline(at(-5 * H), now) - now).toBe(H);
+    expect(rules.responseDeadline(at(30 * H), now) - now).toBe(6 * H);
+    expect(rules.responseDeadline(at(7 * 24 * H), now) - now).toBe(6 * H);
+    expect(rules.responseDeadline(at(8 * 24 * H), now) - now).toBe(24 * H);
+  });
+
+  test('niveles: nuevo, cumplidor y limitado (con 2 marcas, salvo que el admin lo quite)', () => {
+    const u = (marks, extra = {}) => ({ reliability: { marks, last_fault_at: at(-H), ...extra } });
+    expect(rules.touristLevel(u(0), 0, now)).toBe('new');
+    expect(rules.touristLevel(u(0), 1, now)).toBe('reliable');
+    expect(rules.touristLevel(u(0.5), 3, now)).toBe('reliable');
+    expect(rules.touristLevel(u(1), 3, now)).toBe('new');
+    expect(rules.touristLevel(u(2), 9, now)).toBe('limited');
+    expect(rules.touristLevel(u(2, { limits_lifted: true }), 0, now)).toBe('new');
+    expect(rules.touristLimits('limited')).toEqual({ pending: 1, accepted: 1 });
+    expect(rules.touristLimits('reliable')).toEqual({ pending: 5, accepted: 5 });
+  });
+
+  test('las marcas caducan al ano sin faltas nuevas', () => {
+    const user = (ago) => ({ reliability: { marks: 2, last_fault_at: at(-ago) } });
+    expect(rules.activeMarks(user(364 * 24 * H), now)).toBe(2);
+    expect(rules.activeMarks(user(365 * 24 * H), now)).toBe(0);
+    expect(rules.touristLevel(user(400 * 24 * H), 1, now)).toBe('reliable');
+  });
+
+  test('cancelacion tardia: menos de 24 h antes del servicio', () => {
+    expect(rules.isLateCancel(at(23 * H), now)).toBe(true);
+    expect(rules.isLateCancel(at(25 * H), now)).toBe(false);
+  });
+
+  test('solo la reserva aceptada ocupa fechas', () => {
+    expect(rules.DATE_BLOCKING_STATUSES).toEqual(['approved']);
+  });
+});
+
+describe('plazos de solicitudes (jobs/approvalReminder)', () => {
+  test('caduca las pendientes vencidas y avisa a cliente y anfitrion', async () => {
+    const { expirePendingRequests } = require('../jobs/approvalReminder');
+    const { notifyUser } = require('../utils/pushNotifications');
+    notifyUser.mockClear();
+    const find = jest.spyOn(Booking, 'find').mockReturnValue({
+      select: () => Promise.resolve([{ _id: 'a', tourist_id: 't', host_id: 'h' }, { _id: 'b', tourist_id: 't2', host_id: 'h' }]),
     });
-    const updateMany = jest.spyOn(Booking, 'updateMany').mockResolvedValue({ modifiedCount: 3 });
+    jest.spyOn(Booking, 'updateOne')
+      .mockResolvedValueOnce({ modifiedCount: 1 })
+      .mockResolvedValueOnce({ modifiedCount: 0 });
 
-    const count = await remindPendingApprovals();
-
-    expect(count).toBe(3);
-    expect(notifyAdmins).toHaveBeenCalledTimes(2);
-    expect(updateMany.mock.calls[0][0]._id.$in).toEqual(['a', 'b', 'c']);
+    expect(await expirePendingRequests(new Date('2027-01-10T12:00:00Z'))).toBe(1);
+    expect(notifyUser).toHaveBeenCalledTimes(2);
+    // Las solicitudes antiguas sin plazo caducan a las 24 h de crearse.
+    expect(find.mock.calls[0][0].$or[1]).toMatchObject({ respond_by: null });
   });
 });
 

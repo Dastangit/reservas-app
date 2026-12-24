@@ -56,7 +56,7 @@ router.get('/:id', getBookingById);
 router.post('/:id/cancel', cancelBooking);
 router.post('/:id/complete', authorize('host', 'admin'), completeBooking);
 
-router.post('/:id/approve', authorize('admin'), approveBooking);
-router.post('/:id/reject', authorize('admin'), rejectBooking);
+router.post('/:id/approve', authorize('host', 'admin'), approveBooking);
+router.post('/:id/reject', authorize('host', 'admin'), rejectBooking);
 
 module.exports = router;

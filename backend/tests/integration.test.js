@@ -203,30 +203,138 @@ describe('auth', () => {
 });
 
 describe('reservas de propiedades', () => {
-  test('no permite solapar fechas, si el mismo dia de salida/entrada', async () => {
-    const t1 = await makeUser('tourist');
-    const t2 = await makeUser('tourist');
+  test('una solicitud pendiente no ocupa fechas; la aceptada si (y se puede entrar el dia que otra sale)', async () => {
+    const [t1, t2, t3] = await Promise.all([makeUser('tourist'), makeUser('tourist'), makeUser('tourist')]);
 
     const first = await request(app).post('/api/bookings').set(auth(t1)).send(bookingBody(day(10), day(13)));
     expect(first.status).toBe(201);
+    const second = await request(app).post('/api/bookings').set(auth(t2)).send(bookingBody(day(12), day(14)));
+    expect(second.status).toBe(201);
+    const again = await request(app).post('/api/bookings').set(auth(t2)).send(bookingBody(day(12), day(14)));
+    expect(again.status).toBe(400);
 
-    const overlap = await request(app).post('/api/bookings').set(auth(t2)).send(bookingBody(day(12), day(14)));
+    const ok = await request(app).post(`/api/bookings/${first.body.data.booking_id}/approve`).set(auth(host));
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.auto_rejected).toBe(1);
+    expect((await Booking.findById(second.body.data.booking_id)).status).toBe('rejected');
+
+    const overlap = await request(app).post('/api/bookings').set(auth(t3)).send(bookingBody(day(12), day(14)));
     expect(overlap.status).toBe(400);
-
-    const turnover = await request(app).post('/api/bookings').set(auth(t2)).send(bookingBody(day(13), day(15)));
+    const turnover = await request(app).post('/api/bookings').set(auth(t3)).send(bookingBody(day(13), day(15)));
     expect(turnover.status).toBe(201);
+
+    // El calendario publico no muestra solicitudes; el del anfitrion si.
+    const pub = await request(app).get(`/api/properties/${property._id}/availability/calendar?from=${day(9)}&to=${day(20)}`);
+    expect(pub.body.data.bookings.map((b) => b.status)).toEqual(['approved']);
+    const mine = await request(app).get(`/api/properties/${property._id}/availability/calendar?from=${day(9)}&to=${day(20)}`).set(auth(host));
+    expect(mine.body.data.bookings.map((b) => b.status).sort()).toEqual(['approved', 'pending_approval']);
   });
 
-  test('dos reservas simultaneas de las mismas fechas: sobrevive exactamente una', async () => {
+  test('dos aceptaciones simultaneas de las mismas fechas: gana exactamente una', async () => {
     const [a, b] = await Promise.all([makeUser('tourist'), makeUser('tourist')]);
-    const results = await Promise.all([
+    const created = await Promise.all([
       request(app).post('/api/bookings').set(auth(a)).send(bookingBody(day(40), day(42))),
       request(app).post('/api/bookings').set(auth(b)).send(bookingBody(day(40), day(42))),
     ]);
-    const statuses = results.map((r) => r.status).sort();
-    expect(statuses).toEqual([201, 400]);
-    const alive = await Booking.countDocuments({ property_id: property._id, check_in: new Date(day(40)), status: 'pending_approval' });
+    expect(created.map((r) => r.status)).toEqual([201, 201]);
+    const results = await Promise.all([
+      request(app).post(`/api/bookings/${created[0].body.data.booking_id}/approve`).set(auth(host)),
+      request(app).post(`/api/bookings/${created[1].body.data.booking_id}/approve`).set(auth(admin)),
+    ]);
+    expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+    const alive = await Booking.countDocuments({ property_id: property._id, check_in: new Date(day(40)), status: 'approved' });
     expect(alive).toBe(1);
+  });
+
+  test('acepta solo el anfitrion de la propiedad, dentro de su plazo y sin deuda vencida', async () => {
+    const t = await makeUser('tourist');
+    const otherHost = await makeUser('host');
+    const res = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(60), day(62)));
+    const id = res.body.data.booking_id;
+    // Faltan mas de 7 dias: 24 h para responder.
+    const hours = (new Date(res.body.data.respond_by) - Date.now()) / 3600000;
+    expect(hours).toBeGreaterThan(23.9);
+    expect(hours).toBeLessThanOrEqual(24);
+
+    expect((await request(app).post(`/api/bookings/${id}/approve`).set(auth(otherHost))).status).toBe(404);
+    expect((await request(app).post(`/api/bookings/${id}/approve`).set(auth(t))).status).toBe(403);
+
+    await User.updateOne({ _id: host._id }, { $set: { debt_suspended_at: new Date() } });
+    const suspended = await request(app).post(`/api/bookings/${id}/approve`).set(auth(host));
+    await User.updateOne({ _id: host._id }, { $set: { debt_suspended_at: null } });
+    expect(suspended.body.code).toBe('debt_suspended');
+
+    await Booking.updateOne({ _id: id }, { $set: { respond_by: new Date(Date.now() - 1000) } });
+    const late = await request(app).post(`/api/bookings/${id}/approve`).set(auth(host));
+    expect(late.body.code).toBe('request_expired');
+
+    const { expirePendingRequests } = require('../jobs/approvalReminder');
+    expect(await expirePendingRequests()).toBeGreaterThanOrEqual(1);
+    expect((await Booking.findById(id)).status).toBe('expired');
+  });
+
+  test('el anfitrion rechaza y ve el nivel del cliente antes de aceptar', async () => {
+    const t = await makeUser('tourist');
+    const res = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(70), day(72)));
+    const list = await request(app).get('/api/bookings/host').set(auth(host));
+    const item = list.body.data.bookings.find((b) => b._id === res.body.data.booking_id);
+    expect(item.tourist_standing).toMatchObject({ level: 'new', completed_services: 0, marks: 0 });
+    expect(item.tourist_standing).not.toHaveProperty('limits');
+
+    const no = await request(app).post(`/api/bookings/${res.body.data.booking_id}/reject`).set(auth(host)).send({ reason: 'x' });
+    expect(no.status).toBe(200);
+    expect((await Booking.findById(res.body.data.booking_id)).status).toBe('rejected');
+  });
+
+  test('limites segun la reputacion: nuevo 3 solicitudes, con 2 marcas solo 1', async () => {
+    const t = await makeUser('tourist');
+    for (const n of [0, 1, 2]) {
+      const r = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(80 + n * 3), day(81 + n * 3)));
+      expect(r.status).toBe(201);
+    }
+    const fourth = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(95), day(96)));
+    expect(fourth.status).toBe(429);
+    expect(fourth.body.code).toBe('request_limit');
+
+    const marked = await makeUser('tourist', { reliability: { marks: 2, last_fault_at: new Date() } });
+    expect((await request(app).post('/api/bookings').set(auth(marked)).send(bookingBody(day(100), day(101)))).status).toBe(201);
+    expect((await request(app).post('/api/bookings').set(auth(marked)).send(bookingBody(day(103), day(104)))).body.code).toBe('request_limit');
+
+    // Las marcas de hace mas de un ano ya no cuentan.
+    const old = await makeUser('tourist', { reliability: { marks: 3, last_fault_at: new Date(Date.now() - 400 * 86400000) } });
+    expect((await request(app).post('/api/bookings').set(auth(old)).send(bookingBody(day(106), day(107)))).status).toBe(201);
+    expect((await request(app).post('/api/bookings').set(auth(old)).send(bookingBody(day(109), day(110)))).status).toBe(201);
+  });
+
+  test('ya no voy: cancelar una reserva aceptada libera las fechas; con menos de 24 h es media marca', async () => {
+    const t = await makeUser('tourist');
+    const mk = (checkIn) => Booking.create({
+      tenant_id: tenant._id, property_id: property._id, tourist_id: t._id, host_id: host._id,
+      check_in: checkIn, check_out: new Date(checkIn.getTime() + 2 * 86400000), num_nights: 2, num_guests: 1,
+      booking_type: 'pre_booking', total_amount: 60, payment_option: 'full_payment',
+      tourist_data: { phone: '+5355512345' }, status: 'approved',
+    });
+    const far = await mk(new Date(day(120)));
+    const r1 = await request(app).post(`/api/bookings/${far._id}/cancel`).set(auth(t));
+    expect(r1.body.data).toMatchObject({ status: 'cancelled', late_cancel: false });
+    expect((await User.findById(t._id)).reliability.marks).toBe(0);
+
+    const soon = await mk(new Date(Date.now() + 3 * 3600000));
+    const r2 = await request(app).post(`/api/bookings/${soon._id}/cancel`).set(auth(t));
+    expect(r2.body.data.late_cancel).toBe(true);
+    const u = await User.findById(t._id);
+    expect(u.reliability.marks).toBe(0.5);
+    expect(u.reliability.last_fault_at).toBeInstanceOf(Date);
+  });
+
+  test('bloquear fechas rechaza las solicitudes pendientes que caen dentro', async () => {
+    const t = await makeUser('tourist');
+    const res = await request(app).post('/api/bookings').set(auth(t)).send(bookingBody(day(130), day(132)));
+    const block = await request(app).post(`/api/properties/${property._id}/availability/block`).set(auth(host))
+      .send({ start_date: day(131), end_date: day(133) });
+    expect(block.status).toBe(201);
+    expect(block.body.data.auto_rejected).toBe(1);
+    expect((await Booking.findById(res.body.data.booking_id)).status).toBe('rejected');
   });
 
   test('la reserva nace como solicitud pendiente de aprobacion, sin tarifa', async () => {
@@ -1102,13 +1210,16 @@ describe('health', () => {
 });
 
 describe('bloqueo por propiedad', () => {
-  test('cinco reservas simultaneas de las mismas fechas: exactamente una', async () => {
+  test('cinco aceptaciones simultaneas de las mismas fechas: exactamente una', async () => {
     const tourists = await Promise.all([1, 2, 3, 4, 5].map(() => makeUser('tourist')));
-    const results = await Promise.all(tourists.map((t) => request(app).post('/api/bookings').set(auth(t))
+    const created = await Promise.all(tourists.map((t) => request(app).post('/api/bookings').set(auth(t))
       .send(bookingBody(day(200), day(203)))));
-    expect(results.filter((r) => r.status === 201)).toHaveLength(1);
+    expect(created.filter((r) => r.status === 201)).toHaveLength(5);
+    const results = await Promise.all(created.map((r) => request(app)
+      .post(`/api/bookings/${r.body.data.booking_id}/approve`).set(auth(host))));
+    expect(results.filter((r) => r.status === 200)).toHaveLength(1);
     const alive = await Booking.countDocuments({
-      property_id: property._id, check_in: new Date(day(200)), status: 'pending_approval',
+      property_id: property._id, check_in: new Date(day(200)), status: 'approved',
     });
     expect(alive).toBe(1);
   });

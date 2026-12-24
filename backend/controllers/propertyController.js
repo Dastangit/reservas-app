@@ -1,6 +1,8 @@
 const Property = require('../models/Property');
 const { withPropertyLock } = require('../utils/propertyLock');
 const Booking = require('../models/Booking');
+const { DATE_BLOCKING_STATUSES } = require('../utils/bookingRules');
+const { rejectOverlappingRequests } = require('./bookingController');
 const { notifyAdmins } = require('../utils/pushNotifications');
 const { escapeRegex, parsePagination } = require('../utils/helpers');
 const { sanitizeImages } = require('../utils/images');
@@ -261,10 +263,12 @@ exports.blockDates = async (req, res, next) => {
     // Con la propiedad bloqueada: no puede entrar una reserva entre la
     // comprobacion de conflictos y el guardado del bloqueo.
     const result = await withPropertyLock(property._id, async () => {
+      // Solo choca con reservas aceptadas; las solicitudes pendientes que
+      // caigan en el bloqueo se rechazan despues (rejectOverlappingRequests).
       const conflictingBooking = await Booking.findOne({
         property_id: property._id,
         tenant_id: req.tenantId,
-        status: { $in: ['pending_approval', 'approved'] },
+        status: { $in: DATE_BLOCKING_STATUSES },
         check_in: { $lt: new Date(end_date) },
         check_out: { $gt: new Date(start_date) },
       });
@@ -296,9 +300,14 @@ exports.blockDates = async (req, res, next) => {
       });
     }
 
+    const autoRejected = await rejectOverlappingRequests({
+      tenantId: req.tenantId, propertyId: property._id, start: start_date, end: end_date,
+      reason: 'The host blocked these dates',
+    });
+
     res.status(201).json({
       success: true,
-      data: { block: result.block },
+      data: { block: result.block, auto_rejected: autoRejected },
     });
   } catch (error) {
     next(error);
@@ -349,7 +358,8 @@ exports.getAvailabilityCalendar = async (req, res, next) => {
     const bookings = await Booking.find({
       property_id: property._id,
       tenant_id: req.tenantId,
-      status: { $in: ['pending_approval', 'approved'] },
+      // El publico solo ve lo aceptado; el anfitrion y el admin, tambien las solicitudes.
+      status: { $in: privileged ? ['pending_approval', ...DATE_BLOCKING_STATUSES] : DATE_BLOCKING_STATUSES },
       check_in: { $lt: rangeEnd },
       check_out: { $gt: rangeStart },
     }).select('check_in check_out status');
@@ -403,7 +413,7 @@ exports.checkAvailability = async (req, res, next) => {
     const existingBooking = await Booking.findOne({
       property_id: req.params.id,
       tenant_id: req.tenantId,
-      status: { $in: ['pending_approval', 'approved'] },
+      status: { $in: DATE_BLOCKING_STATUSES },
       check_in: { $lt: new Date(check_out) },
       check_out: { $gt: new Date(check_in) },
     });
