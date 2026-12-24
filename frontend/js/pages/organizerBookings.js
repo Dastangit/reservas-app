@@ -7,6 +7,8 @@ import { statusLabel } from '../utils/statusLabel.js';
 import {
   bookingErrorText, CLOSED_STATUSES, deadlineHtml, hasOpenCase, isLateEventCancel, isRequestOverdue, rejectionReasonText, standingHtml,
 } from '../utils/bookingRequest.js';
+import { reportHtml } from '../components/ReportBox.js';
+import { bookingChatButton } from '../utils/chat.js';
 import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/NoShowCase.js';
 import { commissionNoticeSlot, loadCommissionNotice } from '../components/CommissionNotice.js';
 
@@ -146,7 +148,9 @@ const OrganizerBookingsPage = {
               <div class="booking-card-actions">
                 <button class="btn btn-primary btn-sm" data-action="completeOrganizerBooking" data-arg="${b._id}">${i18n.t('organizer.markCompletedBtn')}</button>
               </div>` : ''}
+          <div class="booking-card-actions">${bookingChatButton('event', b, 'owner')}</div>
             ${caseHtml('event', b, 'owner', { late: isLateEventCancel(b) })}
+          ${reportHtml({ service: 'event', booking: b._id })}
           </div>
         `;
       }).join('');

@@ -684,7 +684,8 @@
       "s6CommissionPay": "Le paiement se convient avec l'équipe d'Elysio en dehors de la Plateforme ; seule l'équipe l'enregistre",
       "s6CommissionOverdue": "Tant qu'une commission est en retard, vos annonces sont masquées et vous ne recevez pas de nouvelles réservations ; elles réapparaissent une fois le paiement enregistré. Les réservations confirmées ne sont pas affectées",
       "s7NoShow": "Si l'une des parties ne se présente pas, l'autre peut le signaler du début du service jusqu'à 24 heures après la fin. La partie concernée a 72 heures pour répondre : si elle le reconnaît ou ne répond pas, cela compte pour une marque et la réservation est classée « absence », sans commission ni avis ; si elle n'a pas répondu, elle peut contester pendant 14 jours. Si les versions ne concordent pas, notre équipe tranche",
-      "s7Owner": "Si l'hôte ou l'organisateur annule une réservation acceptée à moins de 24 heures du début, il reçoit une demi-marque. Avec 2 marques, ses annonces sont masquées jusqu'à l'examen de son compte ; les réservations confirmées ne sont pas affectées"
+      "s7Owner": "Si l'hôte ou l'organisateur annule une réservation acceptée à moins de 24 heures du début, il reçoit une demi-marque. Avec 2 marques, ses annonces sont masquées jusqu'à l'examen de son compte ; les réservations confirmées ne sont pas affectées",
+      "s5Chat": "Vous pouvez écrire à l'hôte ou à l'organisateur via la messagerie de la Plateforme avant de réserver et jusqu'à 14 jours après le service. Les coordonnées restent masquées jusqu'à la confirmation de la réservation, et notre équipe peut lire les conversations pour examiner les réclamations et les signalements"
     },
     "privacy": {
       "title": "Politique de confidentialité",
@@ -746,7 +747,9 @@
       "s10Content": "Nous pouvons mettre à jour cette Politique de Confidentialité de temps en temps. Les changements seront publiés sur cette page avec une date de révision mise à jour. L'utilisation continue de la plateforme après les changements constitue l'acceptation de la nouvelle politique.",
       "s11Title": "11. Contact",
       "s11Content": "Pour des questions liées à la confidentialité, contactez-nous à:",
-      "s11Email": "Email: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a> ou WhatsApp <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>"
+      "s11Email": "Email: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a> ou WhatsApp <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>",
+      "s2Chat": "Les messages que vous envoyez via la messagerie de la plateforme",
+      "s5Chat": "Notre équipe peut lire les messages pour examiner les réclamations, les signalements et les fraudes possibles ; chaque lecture est enregistrée"
     },
     "faq": {
       "title": "Foire aux questions",
@@ -1163,7 +1166,8 @@
       "remove_fault": "A retiré un manquement",
       "lift_tourist_limit": "A levé la limite d’un client",
       "reopen_owner_listings": "A rouvert les annonces d’un propriétaire",
-      "update_user_contact": "A corrigé les coordonnées d'un compte"
+      "update_user_contact": "A corrigé les coordonnées d'un compte",
+      "read_chat": "A lu une discussion"
     },
     "tabExperienceBookings": "Réservations d’excursions"
   },
@@ -1814,5 +1818,70 @@
     "saved": "Coordonnées corrigées. Prévenez la personne : elle se connecte désormais avec celles-ci.",
     "more": "Il y a d'autres comptes. Cherchez par nom, e-mail ou téléphone.",
     "empty": "Aucun compte ne correspond à cette recherche."
+  },
+  "chat": {
+    "title": "Messages",
+    "navUnread": "Messages : {n} non lus",
+    "unread": "Non lu",
+    "you": "Vous",
+    "team": "Équipe Elysio",
+    "deletedAccount": "Compte supprimé",
+    "write": "Écrire",
+    "writeHost": "Écrire à l'hôte",
+    "writeOrganizer": "Écrire à l'organisateur",
+    "writeClient": "Écrire au client",
+    "writeTeam": "Écrire à l'équipe Elysio",
+    "listingHint": "Posez vos questions avant de réserver.",
+    "empty": "Vous n'avez pas encore de messages.",
+    "emptyClient": "Vous n'avez pas encore de messages. Vous pouvez écrire au propriétaire depuis la page de chaque logement ou expérience.",
+    "loadMore": "Voir plus",
+    "adminHint": "Les discussions entre clients et propriétaires sont en lecture seule. Chaque ouverture est inscrite au journal d'activité.",
+    "tabMine": "Avec les propriétaires",
+    "tabService": "Clients et propriétaires",
+    "pushPitch": "Activez les notifications pour savoir quand on vous écrit.",
+    "conversation": "Conversation",
+    "seeConversation": "Voir la conversation",
+    "older": "Voir les messages précédents",
+    "placeholder": "Écrivez un message",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "notSent": "Non envoyé.",
+    "retry": "Réessayer",
+    "about": "À propos de",
+    "noticeRead": "L'équipe Elysio peut lire cette discussion pour examiner les réclamations.",
+    "noticeContacts": "Les téléphones, e-mails et liens restent masqués jusqu'à la confirmation de la réservation.",
+    "noticeAdmin": "Lecture seule. Vous voyez les messages tels qu'ils ont été écrits, coordonnées comprises.",
+    "masked": "Contact masqué jusqu'à la confirmation de la réservation",
+    "closed": "Cette conversation est fermée et reste en lecture seule.",
+    "closedAskAgain": "Poser une nouvelle question depuis l'annonce",
+    "errors": {
+      "chat_closed": "Cette conversation est fermée : on ne peut plus y écrire.",
+      "chat_daily_limit": "Vous avez ouvert beaucoup de conversations aujourd'hui. Réessayez demain.",
+      "chat_too_fast": "Vous allez trop vite. Attendez une minute.",
+      "email_unverified": "Confirmez votre e-mail avant d'écrire.",
+      "report_limit": "Vous avez envoyé beaucoup de signalements aujourd'hui. Réessayez demain.",
+      "generic": "L'envoi a échoué. Vérifiez votre connexion et réessayez.",
+      "load": "Impossible de charger les messages. Vérifiez votre connexion.",
+      "notFound": "Cette conversation est introuvable ou n'est plus disponible."
+    }
+  },
+  "report": {
+    "title": "Signaler à l'administrateur",
+    "hint": "C'est privé : l'autre personne n'en saura rien.",
+    "reasonLabel": "Que s'est-il passé ?",
+    "messageLabel": "Dites-nous en plus (facultatif, sauf pour « Autre motif »)",
+    "messageRequired": "Dites-nous ce qui s'est passé.",
+    "send": "Envoyer le signalement",
+    "sent": "Signalement envoyé. Nous allons l'examiner.",
+    "reasons": {
+      "off_platform": "On m'a proposé de réserver hors de la plateforme",
+      "advance_payment": "On m'a demandé un paiement à l'avance",
+      "offensive": "On m'a manqué de respect",
+      "scam": "Cela ressemble à une arnaque",
+      "other": "Autre motif"
+    },
+    "adminTab": "Signalements",
+    "adminLabel": "Signalement",
+    "seeChat": "Voir la conversation"
   }
 }

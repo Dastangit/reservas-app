@@ -2,8 +2,9 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 
-// Admins (avisos de la plataforma) y duenos (recordatorios del 10 %).
-const PUSH_ROLES = ['admin', 'host', 'organizer'];
+// Admins (avisos de la plataforma), duenos (10 %, solicitudes y chat) y
+// clientes (reservas y chat).
+const PUSH_ROLES = ['admin', 'host', 'organizer', 'tourist'];
 const canUsePush = () => auth.isLoggedIn() && PUSH_ROLES.includes(auth.getRole());
 // El backend manda cada aviso en el idioma del dispositivo.
 const subscriptionBody = (subscription) => ({ ...subscription.toJSON(), lang: i18n.currentLang });
@@ -89,6 +90,15 @@ export async function subscribeToPush() {
     console.error('[Push] Error al suscribir:', error);
     return { ok: false, reason: 'error' };
   }
+}
+
+// Al cerrar sesion, el servidor deja de avisar a este dispositivo: los avisos
+// del chat llevan nombres. Al volver a entrar se repone (initUnread).
+export async function pausePush() {
+  if (!('serviceWorker' in navigator)) return;
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = await registration?.pushManager?.getSubscription();
+  if (subscription) await api.post('/push/unsubscribe', { endpoint: subscription.endpoint });
 }
 
 // Lectura rapida y sincronica del ultimo estado conocido -- usala solo como

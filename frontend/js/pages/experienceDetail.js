@@ -7,6 +7,7 @@ import { formatPlace } from '../utils/places.js';
 import { isPoint, showPointMap, directionsUrl } from '../utils/map.js';
 import { nearPlacesButtonHtml, nearPlacesListHtml, bindNearPlaces } from '../utils/nearPlaces.js';
 import { galleryImgAttrs, galleryAlt } from '../utils/images.js';
+import { listingChatButton } from '../utils/chat.js';
 import { bookBarHtml, initBookBar } from '../utils/bookBar.js';
 
 const ExperienceDetailPage = {
@@ -178,6 +179,7 @@ const ExperienceDetailPage = {
                 <p style="font-size:var(--fs-sm);color:var(--text-light);margin-top:10px;">
                   ${t('experience.feeNotice')}
                 </p>
+                ${['active', 'full'].includes(exp.status) ? listingChatButton('event', exp._id) : ''}
               </div>
             </div>
           </div>

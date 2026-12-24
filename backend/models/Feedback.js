@@ -22,9 +22,14 @@ const feedbackSchema = new mongoose.Schema({
   category: {
     type: String,
     // complaint: reclamo sobre una reserva (booking_id obligatorio).
-    enum: ['ux', 'payment', 'communication', 'features', 'other', 'complaint'],
+    enum: ['ux', 'payment', 'communication', 'features', 'other', 'complaint', 'report'],
     default: 'other',
   },
+  // report: aviso privado al admin desde un chat o una reserva, de cualquiera de
+  // las dos partes. La reserva de un evento va en experience_booking_id.
+  report_reason: { type: String, enum: ['off_platform', 'advance_payment', 'offensive', 'scam', 'other'] },
+  chat_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Chat' },
+  experience_booking_id: { type: mongoose.Schema.Types.ObjectId, ref: 'ExperienceBooking' },
   admin_response: String,
   admin_response_by: {
     type: mongoose.Schema.Types.ObjectId,

@@ -684,7 +684,8 @@
       "s6CommissionPay": "El pago se acuerda con el equipo de Elysio fuera de la Plataforma; solo el equipo lo registra",
       "s6CommissionOverdue": "Mientras una comisión esté vencida, tus anuncios se ocultan y no recibes reservas nuevas; vuelven a mostrarse cuando se registra el pago. Las reservas confirmadas no se ven afectadas",
       "s7NoShow": "Si una de las partes no se presenta, la otra puede avisar desde el inicio del servicio hasta 24 horas después del final. Quien recibe el aviso tiene 72 horas para responder: si lo reconoce o no responde, cuenta como una marca y la reserva queda como «no presentado», sin comisión ni reseñas; si no respondió, puede reclamar durante 14 días. Si las versiones no coinciden, decide nuestro equipo",
-      "s7Owner": "Si el anfitrión u organizador cancela una reserva aceptada con menos de 24 horas para el inicio, suma media marca. Con 2 marcas, sus anuncios se ocultan hasta que revisemos su cuenta; las reservas confirmadas no se ven afectadas"
+      "s7Owner": "Si el anfitrión u organizador cancela una reserva aceptada con menos de 24 horas para el inicio, suma media marca. Con 2 marcas, sus anuncios se ocultan hasta que revisemos su cuenta; las reservas confirmadas no se ven afectadas",
+      "s5Chat": "Puedes escribir al anfitrión u organizador por el chat de la Plataforma antes de reservar y hasta 14 días después del servicio. Los contactos se ocultan hasta que la reserva esté confirmada, y nuestro equipo puede leer las conversaciones para revisar quejas y reportes"
     },
     "privacy": {
       "title": "Política de privacidad",
@@ -746,7 +747,9 @@
       "s10Content": "Podemos actualizar esta Política de Privacidad de vez en cuando. Los cambios se publicarán en esta página con una fecha de revisión actualizada. El uso continuado de la plataforma después de los cambios constituye la aceptación de la nueva política.",
       "s11Title": "11. Contacto",
       "s11Content": "Para consultas sobre privacidad, contáctanos en:",
-      "s11Email": "Correo: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a> o WhatsApp <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>"
+      "s11Email": "Correo: <a href='mailto:elysio.support@gmail.com'>elysio.support@gmail.com</a> o WhatsApp <a href='https://wa.me/16055003653' target='_blank' rel='noopener'>+1 6055003653</a>",
+      "s2Chat": "Los mensajes que envías por el chat de la plataforma",
+      "s5Chat": "Nuestro equipo puede leer los mensajes del chat para revisar quejas, reportes y posibles fraudes; cada lectura queda registrada"
     },
     "faq": {
       "title": "Preguntas frecuentes",
@@ -1163,7 +1166,8 @@
       "remove_fault": "Quitó una falta",
       "lift_tourist_limit": "Quitó el límite a un cliente",
       "reopen_owner_listings": "Reabrió los anuncios de un dueño",
-      "update_user_contact": "Corrigió el contacto de una cuenta"
+      "update_user_contact": "Corrigió el contacto de una cuenta",
+      "read_chat": "Leyó un chat"
     },
     "tabExperienceBookings": "Reservas de excursiones"
   },
@@ -1814,5 +1818,70 @@
     "saved": "Contacto corregido. Avísale: ahora entra con estos datos.",
     "more": "Hay más cuentas. Busca por nombre, correo o teléfono.",
     "empty": "No hay cuentas con esa búsqueda."
+  },
+  "chat": {
+    "title": "Mensajes",
+    "navUnread": "Mensajes: {n} sin leer",
+    "unread": "Sin leer",
+    "you": "Tú",
+    "team": "Equipo de Elysio",
+    "deletedAccount": "Cuenta eliminada",
+    "write": "Escribir",
+    "writeHost": "Escribir al anfitrión",
+    "writeOrganizer": "Escribir al organizador",
+    "writeClient": "Escribir al cliente",
+    "writeTeam": "Escribir al equipo de Elysio",
+    "listingHint": "Pregunta lo que necesites antes de reservar.",
+    "empty": "Aún no tienes mensajes.",
+    "emptyClient": "Aún no tienes mensajes. Puedes escribir al dueño desde la página de cada alojamiento o experiencia.",
+    "loadMore": "Ver más",
+    "adminHint": "Los chats entre clientes y dueños son solo de lectura. Cada vez que abres uno queda en el registro de actividad.",
+    "tabMine": "Con dueños",
+    "tabService": "Clientes y dueños",
+    "pushPitch": "Activa los avisos para enterarte cuando te escriban.",
+    "conversation": "Conversación",
+    "seeConversation": "Ver la conversación",
+    "older": "Ver mensajes anteriores",
+    "placeholder": "Escribe un mensaje",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "notSent": "No se envió.",
+    "retry": "Reintentar",
+    "about": "Sobre",
+    "noticeRead": "El equipo de Elysio puede leer este chat para revisar quejas.",
+    "noticeContacts": "Los teléfonos, correos y enlaces se ocultan hasta que la reserva esté confirmada.",
+    "noticeAdmin": "Solo lectura. Ves los mensajes tal como se escribieron, con los contactos incluidos.",
+    "masked": "Contacto oculto hasta confirmar la reserva",
+    "closed": "Esta conversación está cerrada y queda solo para leer.",
+    "closedAskAgain": "Preguntar de nuevo desde el anuncio",
+    "errors": {
+      "chat_closed": "Esta conversación está cerrada: ya no se puede escribir.",
+      "chat_daily_limit": "Hoy ya abriste muchas conversaciones nuevas. Prueba mañana.",
+      "chat_too_fast": "Vas muy rápido. Espera un minuto.",
+      "email_unverified": "Confirma tu correo antes de escribir.",
+      "report_limit": "Hoy ya enviaste muchos reportes. Prueba mañana.",
+      "generic": "No se pudo enviar. Revisa tu conexión y vuelve a intentarlo.",
+      "load": "No se pudieron cargar los mensajes. Revisa tu conexión.",
+      "notFound": "No encontramos esta conversación o ya no está disponible."
+    }
+  },
+  "report": {
+    "title": "Reportar al administrador",
+    "hint": "Es privado: la otra persona no se entera.",
+    "reasonLabel": "¿Qué pasó?",
+    "messageLabel": "Cuéntanos más (opcional, salvo en «Otro motivo»)",
+    "messageRequired": "Cuéntanos qué pasó.",
+    "send": "Enviar reporte",
+    "sent": "Reporte enviado. Lo revisaremos.",
+    "reasons": {
+      "off_platform": "Me propuso reservar fuera de la plataforma",
+      "advance_payment": "Pidió el pago por adelantado",
+      "offensive": "Me trató mal o me ofendió",
+      "scam": "Parece una estafa",
+      "other": "Otro motivo"
+    },
+    "adminTab": "Reportes",
+    "adminLabel": "Reporte",
+    "seeChat": "Ver la conversación"
   }
 }

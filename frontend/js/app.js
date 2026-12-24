@@ -63,6 +63,9 @@ import TermsPage from './pages/terms.js';
 import PrivacyPage from './pages/privacy.js';
 import FAQPage from './pages/faq.js';
 import { initPwaInstall, updateInstallBanner } from './utils/pwaInstall.js';
+import MessagesPage from './pages/messages.js';
+import ChatPage from './pages/chat.js';
+import { pausePush } from './utils/push.js';
 import seo from './utils/seo.js';
 
 async function renderPage(page) {
@@ -93,7 +96,7 @@ async function renderPage(page) {
 
 function guard(allowedRoles) {
   if (!auth.isLoggedIn()) {
-    router.navigate('/login?redirect=' + encodeURIComponent(window.location.pathname));
+    router.navigate('/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search));
     return false;
   }
   if (allowedRoles && !allowedRoles.includes(auth.getRole())) {
@@ -157,6 +160,21 @@ router
     if (!guard()) return;
     ProfilePage._params = params;
     await renderPage(ProfilePage);
+  })
+  .addRoute('/messages', async (params) => {
+    if (!guard()) return;
+    MessagesPage._params = params;
+    await renderPage(MessagesPage);
+  })
+  .addRoute('/messages/new', async (params) => {
+    if (!guard()) return;
+    ChatPage._params = params;
+    await renderPage(ChatPage);
+  })
+  .addRoute('/messages/:id', async (params) => {
+    if (!guard()) return;
+    ChatPage._params = params;
+    await renderPage(ChatPage);
   })
   .addRoute('/host/dashboard', async (params) => {
     if (!guard(['host'])) return;
@@ -420,7 +438,9 @@ window.rerenderCurrentPage = function () {
   router.resolve();
 };
 
-window.logout = function () {
+window.logout = async function () {
+  // Sin red o sin permiso, se cierra la sesion igual; nunca espera mas de 3 s.
+  await Promise.race([pausePush().catch(() => {}), new Promise((resolve) => { setTimeout(resolve, 3000); })]);
   auth.logout();
 };
 

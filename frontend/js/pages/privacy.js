@@ -32,6 +32,7 @@ const PrivacyPage = {
               <li>${i18n.t('pages.privacy.s2Dates')}</li>
               <li>${i18n.t('pages.privacy.s2Guests')}</li>
               <li>${i18n.t('pages.privacy.s2Payment')}</li>
+              <li>${i18n.t('pages.privacy.s2Chat')}</li>
             </ul>
             <p><strong>${i18n.t('pages.privacy.s2Technical')}:</strong></p>
             <ul>
@@ -69,6 +70,7 @@ const PrivacyPage = {
             <p>${i18n.t('pages.privacy.s5Content')}</p>
             <ul>
               <li>${i18n.t('pages.privacy.s5Hosts')}</li>
+              <li>${i18n.t('pages.privacy.s5Chat')}</li>
               <li>${i18n.t('pages.privacy.s5Email')}</li>
               <li>${i18n.t('pages.privacy.s5Database')}</li>
             </ul>
