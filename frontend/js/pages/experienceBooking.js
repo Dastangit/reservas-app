@@ -37,7 +37,7 @@ const ExperienceBookingPage = {
 
     const exp = this.experience;
     const pricingOptions = (exp.pricing || []).map((p) =>
-      `<option value="${escapeHtml(p.audience)}|${escapeHtml(p.currency)}">${p.audience === 'local' ? t('experience.local') : t('experience.tourist')} -- ${formatExperiencePrice(p.amount, p.currency)}${t('experience.perSpot')}</option>`
+      `<option value="${escapeHtml(p.audience)}|${escapeHtml(p.currency)}">${p.audience === 'local' ? t('experience.local') : t('experience.tourist')}: ${formatExperiencePrice(p.amount, p.currency)}${t('experience.perSpot')}</option>`
     ).join('');
 
     return `

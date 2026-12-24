@@ -5,6 +5,7 @@ import { escapeHtml } from '../utils/escape.js';
 import AdminReputations from '../components/AdminReputations.js';
 import AdminContacts from '../components/AdminContacts.js';
 import { statusLabel } from '../utils/statusLabel.js';
+import { showAlert, askConfirm, askText } from '../utils/dialog.js';
 
 const AdminUsersPage = {
   async render() {
@@ -41,10 +42,10 @@ const AdminUsersPage = {
           <h1>${t('admin.hostManagementTitle')}</h1>
           ${views}
           <div class="dashboard-tabs">
-            <button class="tab-btn active" data-action="filterHosts" data-arg="">${t('dashboard.all')}</button>
+            <button class="tab-btn active" data-action="filterHosts" data-arg="">${t('statusLabel.tabs.peopleAll')}</button>
             <button class="tab-btn" data-action="filterHosts" data-arg="pending">${t('dashboard.pending')}</button>
-            <button class="tab-btn" data-action="filterHosts" data-arg="approved">${t('dashboard.approved')}</button>
-            <button class="tab-btn" data-action="filterHosts" data-arg="rejected">${t('booking.statusRejected')}</button>
+            <button class="tab-btn" data-action="filterHosts" data-arg="approved">${t('statusLabel.tabs.peopleApproved')}</button>
+            <button class="tab-btn" data-action="filterHosts" data-arg="rejected">${t('statusLabel.tabs.peopleRejected')}</button>
           </div>
           
           <div id="hosts-list">
@@ -75,34 +76,34 @@ const AdminUsersPage = {
     window.approveHost = async (id) => {
       try {
         await api.post(`/admin/hosts/${id}/approve`);
-        alert(i18n.t('admin.hostApproved'));
+        await showAlert(i18n.t('admin.hostApproved'));
         await this.loadHosts('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
     window.rejectHost = async (id) => {
-      const reason = prompt(i18n.t('admin.enterRejectionReason'));
+      const reason = await askText(i18n.t('admin.enterRejectionReason'));
       if (reason !== null) {
         try {
           await api.post(`/admin/hosts/${id}/reject`, { reason });
-          alert(i18n.t('admin.hostRejected'));
+          await showAlert(i18n.t('admin.hostRejected'));
           await this.loadHosts('');
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          await showAlert(i18n.t('common.errorPrefix') + error.message);
         }
       }
     };
 
     window.suspendHost = async (id) => {
-      if (confirm(i18n.t('admin.suspendConfirm'))) {
+      if (await askConfirm(i18n.t('admin.suspendConfirm'))) {
         try {
           await api.post(`/admin/hosts/${id}/suspend`);
-          alert(i18n.t('admin.hostSuspended'));
+          await showAlert(i18n.t('admin.hostSuspended'));
           await this.loadHosts('');
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          await showAlert(i18n.t('common.errorPrefix') + error.message);
         }
       }
     };
@@ -112,18 +113,18 @@ const AdminUsersPage = {
         await api.post(`/admin/hosts/${id}/reactivate`);
         await this.loadHosts('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
     window.deleteHost = async (id) => {
-      if (confirm(i18n.t('admin.deleteHostConfirm'))) {
+      if (await askConfirm(i18n.t('admin.deleteHostConfirm'))) {
         try {
           await api.delete(`/admin/hosts/${id}`);
-          alert(i18n.t('admin.hostDeleted'));
+          await showAlert(i18n.t('admin.hostDeleted'));
           await this.loadHosts('');
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          await showAlert(i18n.t('common.errorPrefix') + error.message);
         }
       }
     };
@@ -151,8 +152,8 @@ const AdminUsersPage = {
             <div class="property-info">
               <h3>${escapeHtml(h.name)}</h3>
               <p>${escapeHtml(h.email || i18n.t('admin.noEmail'))} | ${escapeHtml(h.phone || i18n.t('admin.noPhone'))}</p>
-              <span class="status-badge ${escapeHtml(h.host_status)}">${escapeHtml(statusLabel('statusLabel.approval', h.host_status))}</span>
-              <span class="status-badge ${escapeHtml(h.status)}" style="margin-left:5px;">${escapeHtml(statusLabel('statusLabel.account', h.status))}</span>
+              <div class="badge-row"><span class="status-badge ${escapeHtml(h.host_status)}">${escapeHtml(statusLabel('statusLabel.approval', h.host_status))}</span>
+              <span class="status-badge ${escapeHtml(h.status)}">${escapeHtml(statusLabel('statusLabel.account', h.status))}</span></div>
             </div>
             <button type="button" class="btn btn-outline btn-sm property-detail-toggle">${i18n.t('admin.viewDetail')}</button>
           </div>

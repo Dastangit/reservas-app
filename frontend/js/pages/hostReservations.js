@@ -5,6 +5,7 @@ import i18n from '../i18n.js';
 import { bookingErrorText, CLOSED_STATUSES } from '../utils/bookingRequest.js';
 import { initCaseActions } from '../components/NoShowCase.js';
 import { commissionNoticeSlot, loadCommissionNotice } from '../components/CommissionNotice.js';
+import { showAlert, askConfirm, askText } from '../utils/dialog.js';
 
 const HostReservationsPage = {
   async render() {
@@ -57,38 +58,38 @@ const HostReservationsPage = {
     initCaseActions(reload);
 
     window.approveBooking = async (id) => {
-      if (!confirm(i18n.t('bookingRequest.acceptConfirm'))) return;
+      if (!await askConfirm(i18n.t('bookingRequest.acceptConfirm'))) return;
       try {
         const res = await api.post(`/bookings/${id}/approve`);
         const others = res.data?.auto_rejected || 0;
-        alert(i18n.t('bookingRequest.accepted')
+        await showAlert(i18n.t('bookingRequest.accepted')
           + (others ? ` ${i18n.t('bookingRequest.autoRejected').replace('{n}', others)}` : ''));
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+        await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
       reload();
     };
 
     window.rejectBooking = async (id) => {
-      const reason = prompt(i18n.t('bookingRequest.declineReason'));
+      const reason = await askText(i18n.t('bookingRequest.declineReason'));
       if (reason === null) return;
       try {
         await api.post(`/bookings/${id}/reject`, { reason: reason.trim() });
-        alert(i18n.t('bookingRequest.declined'));
+        await showAlert(i18n.t('bookingRequest.declined'));
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+        await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
       reload();
     };
 
     window.completeBooking = async (id) => {
-      if (confirm(i18n.t('host.completeConfirm'))) {
+      if (await askConfirm(i18n.t('host.completeConfirm'))) {
         try {
           await api.post(`/bookings/${id}/complete`);
-          alert(i18n.t('host.bookingCompleted'));
+          await showAlert(i18n.t('host.bookingCompleted'));
           reload();
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+          await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
         }
       }
     };

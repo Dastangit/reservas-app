@@ -12,6 +12,7 @@ import { reportHtml } from '../components/ReportBox.js';
 import { bookingChatButton } from '../utils/chat.js';
 import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/NoShowCase.js';
 import { commissionNoticeSlot, loadCommissionNotice } from '../components/CommissionNotice.js';
+import { showAlert, askConfirm, askText } from '../utils/dialog.js';
 
 const OrganizerBookingsPage = {
   async render() {
@@ -58,37 +59,37 @@ const OrganizerBookingsPage = {
     // Tras cada accion se recarga, tambien si fallo: el estado pudo cambiar
     // (caduco, el cliente cancelo, ya no quedan plazas).
     window.approveOrganizerBooking = async (id) => {
-      if (!confirm(i18n.t('eventRequest.acceptConfirm'))) return;
+      if (!await askConfirm(i18n.t('eventRequest.acceptConfirm'))) return;
       try {
         const res = await api.post(`/organizer/experience-bookings/${id}/approve`);
         const others = res.data?.auto_rejected || 0;
-        alert(i18n.t('bookingRequest.accepted')
+        await showAlert(i18n.t('bookingRequest.accepted')
           + (others ? ` ${i18n.t('eventRequest.autoRejected').replace('{n}', others)}` : ''));
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+        await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
       await this.load();
     };
 
     window.rejectOrganizerBooking = async (id) => {
-      const reason = prompt(i18n.t('bookingRequest.declineReason'));
+      const reason = await askText(i18n.t('bookingRequest.declineReason'));
       if (reason === null) return;
       try {
         await api.post(`/organizer/experience-bookings/${id}/reject`, { reason: reason.trim() });
-        alert(i18n.t('bookingRequest.declined'));
+        await showAlert(i18n.t('bookingRequest.declined'));
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+        await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
       await this.load();
     };
 
     window.completeOrganizerBooking = async (id) => {
-      if (!confirm(i18n.t('organizer.markCompletedConfirm'))) return;
+      if (!await askConfirm(i18n.t('organizer.markCompletedConfirm'))) return;
       try {
         await api.post(`/organizer/experience-bookings/${id}/complete`);
         await this.load();
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+        await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 

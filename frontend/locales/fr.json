@@ -1,5 +1,6 @@
 {
   "common": {
+    "accept": "OK",
     "home": "Accueil",
     "search": "Rechercher",
     "login": "Connexion",
@@ -416,10 +417,7 @@
     "pendingProperties": "Propriétés en attente",
     "pendingHosts": "Hôtes en attente",
     "totalUsers": "Utilisateurs totaux",
-    "manageProperties": "Gérer les propriétés",
-    "manageHosts": "Gérer les hôtes",
     "manageBookings": "Gérer les réservations",
-    "viewFeedback": "Voir les commentaires",
     "pendingHostApprovals": "Approbations d'hôtes en attente",
     "noPendingHostApprovals": "Aucune approbation d'hôte en attente",
     "noPendingProperties": "Aucune propriété en attente",
@@ -521,7 +519,7 @@
     "noOrganizersFound": "Aucun organisateur trouvé",
     "errorLoadingOrganizers": "Erreur lors du chargement des organisateurs",
     "pendingExperiencesTitle": "Excursions en attente d'approbation",
-    "pendingExperiencesSubtitle": "Inclut les excursions uniques et les occurrences générées par des séries récurrentes -- chacune est approuvée individuellement.",
+    "pendingExperiencesSubtitle": "Inclut les excursions uniques et les occurrences générées par des séries récurrentes ; chacune est approuvée individuellement.",
     "recurringOccurrenceBadge": "occurrence récurrente",
     "mixedAudienceWarningBadge": "⚠ mélange local+touriste",
     "organizerLabel": "Organisateur :",
@@ -1107,7 +1105,7 @@
     "durationLabel": "Durée (heures)",
     "maxSpotsLabel": "Places maximum",
     "pricingSection": "Tarifs",
-    "pricingHint": "Définissez le prix par place selon à qui vous vendez -- vous pouvez ajouter plusieurs combinaisons.",
+    "pricingHint": "Définissez le prix par place selon à qui vous vendez. Vous pouvez ajouter plusieurs combinaisons.",
     "addPriceBtn": "+ Ajouter un tarif",
     "audienceLabel": "Public",
     "currencyLabel": "Devise",
@@ -1144,7 +1142,7 @@
     ],
     "timeLabel": "Heure",
     "startDateLabel": "Date de début",
-    "endDateLabel": "Date de fin (facultatif -- vide = indéfini)",
+    "endDateLabel": "Date de fin (facultatif ; vide = indéfini)",
     "mixedAudienceSeriesLabel": "Cette série accepte des réservations mixtes de résidents locaux et touristes ensemble.",
     "mixedAudienceSeriesNote": "L'admin vérifie cela pour chaque occurrence qu'il approuve.",
     "createSeriesBtn": "Créer la série récurrente",
@@ -1326,7 +1324,7 @@
     "subtitle": "Consultez et modifiez le calendrier de disponibilité de n’importe quel logement.",
     "selectLabel": "Sélectionnez un logement",
     "noProperties": "Aucun logement",
-    "choose": "-- Sélectionner --",
+    "choose": "Sélectionner",
     "noHost": "sans hôte",
     "loadError": "Erreur de chargement des logements"
   },
@@ -1564,6 +1562,24 @@
     "installIos": "Installez cette application : touchez <strong>Partager</strong> puis <strong>« Sur l’écran d’accueil »</strong>."
   },
   "statusLabel": {
+    "experience": {
+      "pending_approval": "En attente d’approbation",
+      "active": "Publiée",
+      "full": "Complète",
+      "paused": "En pause",
+      "ended": "Terminée",
+      "completed": "Terminée",
+      "cancelled": "Annulée",
+      "rejected": "Refusée"
+    },
+    "tabs": {
+      "peopleAll": "Tous",
+      "peopleApproved": "Approuvés",
+      "peopleRejected": "Refusés",
+      "rejected": "Refusées",
+      "expired": "Expirées",
+      "no_show": "Absences"
+    },
     "property": {
       "pending_approval": "En attente d’approbation",
       "active": "Publiée",
@@ -1633,8 +1649,7 @@
     "hosting": "Hôte",
     "organizing": "Organisateur",
     "manage": "Gestion",
-    "moreOptions": "Plus d'options",
-    "payments": "Paiements et commissions",
+    "review": "À vérifier",
     "system": "Système",
     "viewProfile": "Voir mon profil",
     "help": "Aide et FAQ",
@@ -1710,6 +1725,7 @@
     "ownerSubtitle": "Pour chaque service terminé grâce à Elysio, vous payez 10 % du prix fixé à la réservation, dans la même devise. Vous avez 7 jours après la fin ; nous vous le rappelons les jours 3 et 6. Le paiement se convient avec l’équipe Elysio.",
     "ownerBasePrefix": "10 % de",
     "ownerEmpty": "Vous n’avez aucune dette. Quand un service se termine, il apparaîtra ici.",
+    "noticeOverdueBody": "Échue le",
     "noticeSuspendedTitle": "Vos annonces sont masquées",
     "noticeSuspendedBody": "Vous avez 10 % en retard et ne recevrez pas de nouvelles réservations tant que le paiement n’est pas enregistré. Vos réservations confirmées sont maintenues. En attente :",
     "noticeOpenTitle": "10 % en attente :",
@@ -1787,7 +1803,7 @@
     "reasonFull": "L'événement n'a plus assez de places.",
     "organizerContact": "Contact de l'organisateur",
     "sentNote": "Réserver est gratuit : vous n'avez rien payé. L'organisateur accepte ou refuse votre demande ; tant qu'il ne l'a pas acceptée, vos places ne sont pas réservées. Sans réponse à temps, la demande expire.",
-    "claimNotice": "Votre place de la liste d'attente s'est libérée ({n}). Confirmez-la dans les {left} min ou elle passera au suivant.",
+    "claimNotice": "Votre place de la liste d'attente s'est libérée ({n}). Confirmez-la dans les {left} ou elle passera au suivant.",
     "cancelHint": "Si vous ne venez plus, annulez gratuitement pour libérer votre place. À moins de 24 h de l'événement, cela compte comme une demi-marque sur votre compte.",
     "cancelLateHint": "Si vous ne venez plus, vous pouvez annuler gratuitement. L'événement étant dans moins de 24 h, cela comptera comme une demi-marque sur votre compte.",
     "cancelLateConfirm": "L'événement est dans moins de 24 h. Annuler est gratuit, mais cela comptera comme une demi-marque sur votre compte. Annuler la réservation ?"

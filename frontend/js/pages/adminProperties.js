@@ -5,7 +5,9 @@ import { escapeHtml } from '../utils/escape.js';
 import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { servicesDetailHtml } from '../utils/propertyServices.js';
 import { formatPlace } from '../utils/places.js';
+import { formatCurrency } from '../utils/formatters.js';
 import { statusLabel } from '../utils/statusLabel.js';
+import { showAlert, askConfirm, askText } from '../utils/dialog.js';
 
 const AdminPropertiesPage = {
   async render() {
@@ -24,7 +26,7 @@ const AdminPropertiesPage = {
             <button class="tab-btn active" data-action="filterProps" data-arg="">${t('dashboard.all')}</button>
             <button class="tab-btn" data-action="filterProps" data-arg="pending_approval">${t('dashboard.pending')}</button>
             <button class="tab-btn" data-action="filterProps" data-arg="active">${t('host.tabActive')}</button>
-            <button class="tab-btn" data-action="filterProps" data-arg="rejected">${t('booking.statusRejected')}</button>
+            <button class="tab-btn" data-action="filterProps" data-arg="rejected">${t('statusLabel.tabs.rejected')}</button>
           </div>
           
           <div id="properties-list">
@@ -47,34 +49,34 @@ const AdminPropertiesPage = {
     window.approveProperty = async (id) => {
       try {
         await api.post(`/admin/properties/${id}/approve`);
-        alert(i18n.t('admin.propertyApproved'));
+        await showAlert(i18n.t('admin.propertyApproved'));
         await this.loadProperties('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
     window.rejectProperty = async (id) => {
-      const reason = prompt(i18n.t('admin.enterRejectionReason'));
+      const reason = await askText(i18n.t('admin.enterRejectionReason'));
       if (reason !== null) {
         try {
           await api.post(`/admin/properties/${id}/reject`, { reason });
-          alert(i18n.t('admin.propertyRejected'));
+          await showAlert(i18n.t('admin.propertyRejected'));
           await this.loadProperties('');
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          await showAlert(i18n.t('common.errorPrefix') + error.message);
         }
       }
     };
 
     window.adminDeleteProperty = async (id) => {
-      if (confirm(i18n.t('admin.deletePropertyConfirm'))) {
+      if (await askConfirm(i18n.t('admin.deletePropertyConfirm'))) {
         try {
           await api.delete(`/admin/properties/${id}`);
-          alert(i18n.t('admin.propertyDeleted'));
+          await showAlert(i18n.t('admin.propertyDeleted'));
           await this.loadProperties('');
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          await showAlert(i18n.t('common.errorPrefix') + error.message);
         }
       }
     };
@@ -102,7 +104,7 @@ const AdminPropertiesPage = {
             <img loading="lazy" src="${escapeHtml(p.images?.[0]?.url || '/assets/placeholder.svg')}" alt="${escapeHtml(p.name)}">
             <div class="property-info">
               <h3>${escapeHtml(p.name)}</h3>
-              <p>${escapeHtml(formatPlace(p.location))} | $${p.price_per_night}${i18n.t('property.perNight')}</p>
+              <p>${escapeHtml(formatPlace(p.location))} · ${formatCurrency(p.price_per_night)}${i18n.t('property.perNight')}</p>
               <p>${i18n.t('admin.hostLabel')} ${escapeHtml(p.host_id?.name || i18n.t('admin.unknownFallback'))}</p>
               <span class="status-badge ${escapeHtml(p.status)}">${escapeHtml(statusLabel('statusLabel.property', p.status))}</span>
               ${p.changes_pending_review ? `<span class="status-badge pending_approval">${i18n.t('admin.changesPendingReview')}</span>` : ''}

@@ -5,6 +5,13 @@ import { escapeHtml } from '../utils/escape.js';
 import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { formatDate } from '../utils/formatters.js';
 import { servicesDetailHtml, offerChangeLabel } from '../utils/propertyServices.js';
+import { showAlert, askText } from '../utils/dialog.js';
+
+const categoryLabel = (category) => {
+  const key = `feedback.category${category.charAt(0).toUpperCase()}${category.slice(1)}`;
+  const label = i18n.t(key);
+  return label === key ? category : label;
+};
 
 const AdminFeedbackPage = {
   async render() {
@@ -49,14 +56,14 @@ const AdminFeedbackPage = {
     await this.loadFeedback('');
 
     window.respondFeedback = async (id) => {
-      const response = prompt(i18n.t('admin.enterYourResponse'));
+      const response = await askText(i18n.t('admin.enterYourResponse'));
       if (response) {
         try {
           await api.post(`/feedback/${id}/respond`, { response });
-          alert(i18n.t('admin.responseSent'));
+          await showAlert(i18n.t('admin.responseSent'));
           this.loadFeedback(document.querySelector('.tab-btn.active')?.dataset.tab || '');
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          await showAlert(i18n.t('common.errorPrefix') + error.message);
         }
       }
     };
@@ -111,7 +118,7 @@ const AdminFeedbackPage = {
       list.innerHTML = feedback.map(f => `
         <div class="property-list-item">
           <div class="property-info">
-            <h3>${{ complaint: i18n.t('admin.complaintLabel'), report: i18n.t('report.adminLabel') }[f.category] || escapeHtml(f.category)}</h3>
+            <h3>${{ complaint: i18n.t('admin.complaintLabel'), report: i18n.t('report.adminLabel') }[f.category] || escapeHtml(categoryLabel(f.category))}</h3>
             <p>${escapeHtml(f.message)}</p>
             ${f.category === 'complaint' && f.booking_id ? this.complaintBookingHtml(f.booking_id) : ''}
             ${f.category === 'report' ? this.reportHtml(f) : ''}

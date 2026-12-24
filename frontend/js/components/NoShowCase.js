@@ -3,6 +3,7 @@ import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatDateTime } from '../utils/formatters.js';
 import { bookingErrorText, hasOpenCase } from '../utils/bookingRequest.js';
+import { showAlert, askConfirm } from '../utils/dialog.js';
 
 // «No vino» / «no se presento» y cancelacion del dueno, igual para alojamientos
 // y eventos. Lo que cada parte puede hacer llega en `booking.actions`; las
@@ -107,19 +108,19 @@ export function initCaseActions(reload) {
     const note = field?.value.trim() || '';
     // Sin explicacion, el admin no tendria con que decidir.
     if (['deny', 'appeal'].includes(kind) && !note) {
-      alert(t('noteRequired'));
+      await showAlert(t('noteRequired'));
       field?.focus();
       return;
     }
     const question = confirmText(kind, side, 'late' in box.dataset);
-    if (question && !confirm(question)) return;
+    if (question && !await askConfirm(question)) return;
     box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     try {
       const [path, body] = REQUESTS[kind](note);
       await api.post(`${API[service]}/${id}${path}`, body);
-      alert(t(DONE[kind]));
+      await showAlert(t(DONE[kind]));
     } catch (error) {
-      alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+      await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
     }
     await reload();
   };

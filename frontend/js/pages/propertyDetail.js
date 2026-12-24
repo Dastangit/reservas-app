@@ -14,6 +14,7 @@ import { galleryImgAttrs, galleryAlt } from '../utils/images.js';
 import { listingChatButton } from '../utils/chat.js';
 import { loadReviews } from '../utils/reviews.js';
 import { bookBarHtml, initBookBar } from '../utils/bookBar.js';
+import { showAlert } from '../utils/dialog.js';
 
 const PropertyDetailPage = {
   property: null,
@@ -292,7 +293,7 @@ const PropertyDetailPage = {
     const numGuests = document.getElementById('num-guests')?.value;
 
     if (!checkIn || !checkOut) {
-      alert(i18n.t('booking.selectDates'));
+      showAlert(i18n.t('booking.selectDates'));
       return;
     }
 

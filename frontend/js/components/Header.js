@@ -5,34 +5,13 @@ import { subscribeToPush, syncPushSubscription } from '../utils/push.js';
 import router from '../router.js';
 import { escapeHtml } from '../utils/escape.js';
 import { initUnread } from '../utils/chat.js';
+import { icon } from '../utils/icons.js';
+import { showAlert } from '../utils/dialog.js';
 
 // Iconos del boton de tema: dos SVG del mismo trazo (el sol en caracter salia
 // como emoji en algunos sistemas y la luna no).
 const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
 const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-
-// Iconos de trazo para el menu del movil (24x24, estilo Lucide).
-const ICONS = {
-  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
-  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
-  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
-  dash: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
-  building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
-  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
-  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
-  more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
-  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
-  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-  star: '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
-  close: '<path d="M18 6 6 18M6 6l12 12"/>',
-  chevron: '<path d="m9 18 6-6-6-6"/>',
-};
-const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
 // Fila del menu movil: enlace con icono, texto, contador opcional y flecha.
 // `count` es la clave de /admin/pending-counts que pone el numero (admin).
@@ -45,7 +24,7 @@ const drawerLink = (href, iconName, label, { count, unread } = {}) => `
     <span class="drawer-chevron">${icon('chevron')}</span>
   </a>`;
 
-// Fila que abre o cierra una seccion dentro de su tarjeta (Mas, Notificaciones).
+// Fila que abre o cierra una seccion dentro de su tarjeta (Notificaciones).
 const drawerToggle = (panelId, iconName, label, { count } = {}) => `
   <button type="button" class="drawer-item" data-action="toggleDrawerSection" aria-expanded="false" aria-controls="${panelId}">
     <span class="drawer-icon">${icon(iconName)}</span>
@@ -62,7 +41,8 @@ const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2)
   .map((word) => word[0]).join('').toUpperCase();
 
 // Menu del movil: panel lateral con el logo fijo y, debajo, idioma y tema, la
-// cuenta, los enlaces agrupados en tarjetas y salir. En el ordenador se usa .nav.
+// cuenta, los enlaces de uso diario y salir; el resto va en el panel de cada rol
+// (PanelLinks.js). En el ordenador se usa .nav.
 function drawerHtml({ role, user, t, experiencesEnabled }) {
   const isLoggedIn = Boolean(role);
   const experiences = experiencesEnabled ? drawerLink('/experiences', 'compass', t('header.experiences')) : '';
@@ -84,7 +64,6 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
     </div>`;
 
   const messages = drawerLink('/messages', 'chat', t('chat.title'), { unread: true });
-  const reviews = drawerLink('/reviews', 'star', t('header.reviews'));
   let groups = '';
   if (!isLoggedIn) {
     groups = drawerGroup(t('drawer.explore'), drawerLink('/', 'home', t('common.home')) + experiences
@@ -94,54 +73,26 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
           <span><strong>${t('drawer.hostCardTitle')}</strong><span>${t('drawer.hostCardText')}</span></span>
         </a>`;
   } else if (role === 'tourist') {
-    groups = drawerGroup(t('drawer.explore'), drawerLink('/', 'home', t('common.home'))
-      + drawerLink('/search', 'search', t('drawer.searchStays')) + experiences)
-      + drawerGroup(t('drawer.account'), drawerLink('/dashboard', 'calendar', t('nav.myBookings')) + messages + reviews
+    groups = drawerGroup(t('drawer.explore'), drawerLink('/search', 'search', t('drawer.searchStays')) + experiences)
+      + drawerGroup(t('drawer.account'), drawerLink('/dashboard', 'calendar', t('nav.myBookings')) + messages
       + drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'host') {
-    groups = drawerGroup(t('drawer.hosting'), drawerLink('/host/dashboard', 'dash', t('host.dashboard')) + messages + reviews
+    groups = drawerGroup(t('drawer.hosting'), drawerLink('/host/dashboard', 'dash', t('host.dashboard')) + messages
       + drawerLink('/host/properties', 'building', t('host.myProperties'))
       + drawerLink('/host/bookings', 'calendar', t('nav.myBookings'))
-      + drawerLink('/host/earnings', 'wallet', t('host.earnings'))
-      + drawerLink('/commissions', 'wallet', t('header.myCommissions')))
-      + drawerGroup(t('drawer.account'), drawerLink('/faq', 'help', t('drawer.help')));
+      + drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'organizer') {
-    groups = drawerGroup(t('drawer.organizing'), drawerLink('/organizer/dashboard', 'dash', t('header.organizerDashboard')) + messages + reviews
+    groups = drawerGroup(t('drawer.organizing'), drawerLink('/organizer/dashboard', 'dash', t('header.organizerDashboard')) + messages
       + drawerLink('/organizer/experiences', 'compass', t('header.myExperiences'))
-      + drawerLink('/organizer/recurrences', 'repeat', t('header.recurrences'))
       + drawerLink('/organizer/bookings', 'calendar', t('header.bookings'))
-      + drawerLink('/commissions', 'wallet', t('header.myCommissions')))
-      + drawerGroup(t('drawer.account'), drawerLink('/faq', 'help', t('drawer.help')));
+      + drawerLink('/faq', 'help', t('drawer.help')));
   } else if (role === 'admin') {
-    const sub = (href, label) => `<a href="${href}" data-link>${label}</a>`;
     groups = drawerGroup(t('drawer.manage'), drawerLink('/admin/dashboard', 'dash', t('admin.dashboard')) + messages
       + drawerLink('/admin/bookings', 'calendar', t('header.bookings'), { count: 'bookings' })
       + drawerLink('/admin/properties', 'building', t('header.properties'), { count: 'properties' })
       + drawerLink('/admin/users', 'users', t('header.users'))
       + drawerToggle('drawer-notif', 'bell', t('header.notifications'), { count: 'total' })
-      + `<div class="drawer-sub" id="drawer-notif" hidden><p class="drawer-sub-note">${t('common.loading')}</p></div>`)
-      + drawerGroup(t('header.more'), drawerToggle('drawer-more', 'more', t('drawer.moreOptions'))
-      + `<div class="drawer-sub" id="drawer-more" hidden>
-          <p class="drawer-sub-title">${t('drawer.payments')}</p>
-          ${sub('/admin/cases', t('header.cases'))}
-          ${sub('/admin/reviews', t('header.reviews'))}
-          ${sub('/admin/commissions', t('header.commissions'))}
-          ${experiencesEnabled ? `
-            <p class="drawer-sub-title">${t('header.experiences')}</p>
-            ${sub('/admin/organizers', t('header.organizers'))}
-            ${sub('/admin/experiences', t('header.pendingExperiences'))}
-            ${sub('/admin/experience-bookings', t('header.experienceBookings'))}
-          ` : ''}
-          <p class="drawer-sub-title">${t('drawer.system')}</p>
-          ${sub('/admin/availability', t('header.availability'))}
-          ${sub('/admin/places', t('header.places'))}
-          ${sub('/admin/hero-photos', t('header.heroPhotos'))}
-          ${sub('/admin/password-resets', t('header.passwordResets'))}
-          ${sub('/admin/audit-log', t('header.auditLog'))}
-          ${sub('/admin/feedback', t('nav.feedback'))}
-          ${sub('/admin/reports', t('nav.reports'))}
-          ${sub('/admin/settings', t('nav.settings'))}
-        </div>`);
+      + `<div class="drawer-sub" id="drawer-notif" hidden><p class="drawer-sub-note">${t('common.loading')}</p></div>`);
   }
 
   const langs = i18n.getLangs().map((lang) => `
@@ -207,9 +158,6 @@ const Header = {
         <a href="/host/dashboard" data-link>${t('host.dashboard')}</a>
         <a href="/host/properties" data-link>${t('host.myProperties')}</a>
         <a href="/host/bookings" data-link>${t('nav.myBookings')}</a>
-        <a href="/host/earnings" data-link>${t('host.earnings')}</a>
-        <a href="/commissions" data-link>${t('header.myCommissions')}</a>
-        <a href="/reviews" data-link>${t('header.reviews')}</a>
         <a href="/host/profile" data-link class="nav-user">${escapeHtml(user?.name || t('common.profile'))}</a>
         <button data-action="logout" class="btn btn-outline">${t('common.logout')}</button>
       `;
@@ -217,10 +165,7 @@ const Header = {
       navLinks = `
         <a href="/organizer/dashboard" data-link>${t('header.organizerDashboard')}</a>
         <a href="/organizer/experiences" data-link>${t('header.myExperiences')}</a>
-        <a href="/organizer/recurrences" data-link>${t('header.recurrences')}</a>
         <a href="/organizer/bookings" data-link>${t('header.bookings')}</a>
-        <a href="/commissions" data-link>${t('header.myCommissions')}</a>
-        <a href="/reviews" data-link>${t('header.reviews')}</a>
         <a href="/profile" data-link class="nav-user">${escapeHtml(user?.name || t('common.profile'))}</a>
         <button data-action="logout" class="btn btn-outline">${t('common.logout')}</button>
       `;
@@ -232,31 +177,10 @@ const Header = {
         <a href="/admin/users" data-link>${t('header.users')}</a>
         <div class="nav-dropdown">
           <button type="button" class="nav-bell" data-action="toggleNotifBell" aria-label="${t('header.notifications')}">
-            🔔<span class="nav-bell-label">${t('header.notifications')}</span><span class="notif-badge" id="notif-badge" style="display:none;">0</span>
+            ${icon('bell')}<span class="nav-bell-label">${t('header.notifications')}</span><span class="notif-badge" id="notif-badge" style="display:none;">0</span>
           </button>
           <div class="nav-dropdown-menu notif-menu" id="notif-menu">
             <p class="loading">${t('common.loading')}</p>
-          </div>
-        </div>
-        <div class="nav-dropdown">
-          <button type="button" class="nav-dropdown-toggle" data-action="toggleNavDropdown">${t('header.more')} ▾</button>
-          <div class="nav-dropdown-menu">
-            <a href="/admin/availability" data-link>${t('header.availability')}</a>
-            <a href="/admin/cases" data-link>${t('header.cases')}</a>
-            <a href="/admin/reviews" data-link>${t('header.reviews')}</a>
-            <a href="/admin/commissions" data-link>${t('header.commissions')}</a>
-            ${experiencesEnabled ? `
-              <a href="/admin/organizers" data-link>${t('header.organizers')}</a>
-              <a href="/admin/experiences" data-link>${t('header.pendingExperiences')}</a>
-              <a href="/admin/experience-bookings" data-link>${t('header.experienceBookings')}</a>
-            ` : ''}
-            <a href="/admin/password-resets" data-link>${t('header.passwordResets')}</a>
-            <a href="/admin/places" data-link>${t('header.places')}</a>
-            <a href="/admin/hero-photos" data-link>${t('header.heroPhotos')}</a>
-            <a href="/admin/audit-log" data-link>${t('header.auditLog')}</a>
-            <a href="/admin/feedback" data-link>${t('nav.feedback')}</a>
-            <a href="/admin/reports" data-link>${t('nav.reports')}</a>
-            <a href="/admin/settings" data-link>${t('nav.settings')}</a>
           </div>
         </div>
         <button data-action="logout" class="btn btn-outline">${t('common.logout')}</button>
@@ -445,7 +369,7 @@ window.closeMobileMenu = function () {
   document.querySelector('.mobile-menu-btn')?.focus();
 };
 
-// Abre o cierra una seccion del menu movil (Mas, Notificaciones).
+// Abre o cierra una seccion del menu movil (Notificaciones).
 window.toggleDrawerSection = function () {
   const panel = document.getElementById(this.getAttribute('aria-controls'));
   if (!panel) return;
@@ -465,18 +389,10 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && document.body.classList.contains('menu-open')) window.closeMobileMenu();
 });
 
-window.toggleNavDropdown = function () {
-  // `this` es el boton (eventos delegados desde app.js, ver data-action).
-  const menu = this.nextElementSibling;
-  const wasOpen = menu.classList.contains('open');
-  document.querySelectorAll('.nav-dropdown-menu.open').forEach((m) => m.classList.remove('open'));
-  if (!wasOpen) menu.classList.add('open');
-};
-
 // Cierra los menus al hacer clic fuera. Los botones que los abren se ignoran:
 // su propia accion decide si abrir o cerrar.
 document.addEventListener('click', (event) => {
-  if (event.target.closest('.nav-dropdown-toggle, .nav-bell')) return;
+  if (event.target.closest('.nav-bell')) return;
   document.querySelectorAll('.nav-dropdown-menu.open').forEach((m) => m.classList.remove('open'));
 });
 
@@ -492,7 +408,7 @@ const notifUrls = {
   pending_experience_bookings: '/admin/experience-bookings',
 };
 
-async function loadPendingCounts() {
+export async function loadPendingCounts() {
   const badge = document.getElementById('notif-badge');
   const menu = document.getElementById('notif-menu');
   if (!badge || !menu) return;
@@ -515,13 +431,13 @@ async function loadPendingCounts() {
 
     const { subscribed } = await syncPushSubscription();
     const subscribeRow = !subscribed
-      ? `<button type="button" class="notif-enable-btn" data-action="enableAdminPush">🔔 ${i18n.t('header.enablePush')}</button>`
+      ? `<button type="button" class="notif-enable-btn" data-action="enableAdminPush">${i18n.t('header.enablePush')}</button>`
       : '';
 
     menu.innerHTML = (items || `<p class="no-results" style="padding:8px 12px;">${i18n.t('header.nothingPending')}</p>`) + subscribeRow;
 
-    // Lo mismo en el menu del movil: contadores en sus filas y la lista.
-    document.querySelectorAll('.drawer-badge[data-count]').forEach((el) => {
+    // Lo mismo en el menu del movil y en el panel: contadores y la lista.
+    document.querySelectorAll('[data-count]').forEach((el) => {
       const n = counts[el.dataset.count] || 0;
       el.textContent = n > 99 ? '99+' : n;
       el.hidden = n === 0;
@@ -548,14 +464,14 @@ window.toggleNotifBell = function () {
 window.enableAdminPush = async function () {
   const result = await subscribeToPush();
   if (result.ok) {
-    alert(i18n.t('header.pushEnabled'));
+    await showAlert(i18n.t('header.pushEnabled'));
     loadPendingCounts();
   } else if (result.reason === 'denied') {
-    alert(i18n.t('header.pushDenied'));
+    await showAlert(i18n.t('header.pushDenied'));
   } else if (result.reason === 'unsupported') {
-    alert(i18n.t('header.pushUnsupported'));
+    await showAlert(i18n.t('header.pushUnsupported'));
   } else {
-    alert(i18n.t('header.pushFailed'));
+    await showAlert(i18n.t('header.pushFailed'));
   }
 };
 

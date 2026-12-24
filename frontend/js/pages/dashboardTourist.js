@@ -1,6 +1,7 @@
 import api from '../api.js';
 import BookingCard from '../components/BookingCard.js';
 import { accountPanelSlot, loadAccountPanel } from '../components/AccountPanel.js';
+import { panelLinks } from '../components/PanelLinks.js';
 import { initCaseActions } from '../components/NoShowCase.js';
 import { CLOSED_STATUSES } from '../utils/bookingRequest.js';
 import auth from '../auth.js';
@@ -19,6 +20,7 @@ const DashboardTouristPage = {
       <div class="dashboard-page">
         <div class="container">
           <h1>${t('dashboard.myBookings')}</h1>
+          ${panelLinks('tourist')}
           ${accountPanelSlot()}
 
           <div class="dashboard-tabs">

@@ -33,7 +33,7 @@ export const rejectionReasonText = (reason) => (SYSTEM_REASONS[reason] ? t(SYSTE
 // El plazo ya paso aunque el job (cada 5 min) aun no la haya caducado.
 export const isRequestOverdue = (booking) => Boolean(booking.respond_by) && new Date(booking.respond_by) <= new Date();
 
-const timeLeft = (date) => {
+export const timeLeft = (date) => {
   const minutes = Math.max(1, Math.round((new Date(date) - Date.now()) / 60000));
   return minutes < 60 ? `${minutes} min` : `${Math.round(minutes / 60)} h`;
 };

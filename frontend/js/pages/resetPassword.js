@@ -1,6 +1,7 @@
 import api from '../api.js';
 import i18n from '../i18n.js';
 import { passwordToggleButton } from '../utils/passwordToggle.js';
+import { showAlert } from '../utils/dialog.js';
 
 const ResetPasswordPage = {
   token: null,
@@ -87,7 +88,7 @@ const ResetPasswordPage = {
       });
 
       if (response.success) {
-        alert(i18n.t('auth.passwordUpdated'));
+        await showAlert(i18n.t('auth.passwordUpdated'));
         window.location.href = '/login';
       }
     } catch (error) {

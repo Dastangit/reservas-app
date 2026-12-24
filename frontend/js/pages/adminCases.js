@@ -4,6 +4,7 @@ import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatDate, formatDateTime, formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
+import { askConfirm } from '../utils/dialog.js';
 
 const t = (key) => i18n.t(`cases.${key}`);
 const num = (n) => (Number(n) || 0).toLocaleString(i18n.currentLang);
@@ -110,7 +111,7 @@ const AdminCasesPage = {
 
   async decide(form) {
     const { outcome, note } = Object.fromEntries(new FormData(form));
-    if (!confirm(`${t(`outcome_${outcome}`)}. ${t('decideConfirm')}`)) return;
+    if (!await askConfirm(`${t(`outcome_${outcome}`)}. ${t('decideConfirm')}`)) return;
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;
     try {

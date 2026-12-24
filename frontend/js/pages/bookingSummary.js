@@ -15,6 +15,7 @@ import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/N
 import {
   servicesDetailHtml, offerChangedNoticeHtml, canComplain, complaintUrl,
 } from '../utils/propertyServices.js';
+import { showAlert, askConfirm } from '../utils/dialog.js';
 
 const BookingSummaryPage = {
   async render() {
@@ -126,13 +127,13 @@ const BookingSummaryPage = {
     initCaseActions(() => window.rerenderCurrentPage());
 
     window.cancelBooking = async (bookingId, late) => {
-      if (confirm(i18n.t(late === 'late' ? 'bookingRequest.cancelLateConfirm' : 'booking.confirmCancel'))) {
+      if (await askConfirm(i18n.t(late === 'late' ? 'bookingRequest.cancelLateConfirm' : 'booking.confirmCancel'))) {
         try {
           await api.post(`/bookings/${bookingId}/cancel`);
-          alert(i18n.t('booking.cancelled'));
+          await showAlert(i18n.t('booking.cancelled'));
           window.location.href = '/dashboard';
         } catch (error) {
-          alert(i18n.t('booking.cancelFailed') + bookingErrorText(error));
+          await showAlert(i18n.t('booking.cancelFailed') + bookingErrorText(error));
         }
       }
     };

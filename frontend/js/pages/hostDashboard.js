@@ -5,6 +5,7 @@ import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
 import { commissionNoticeSlot, loadCommissionNotice } from '../components/CommissionNotice.js';
 import { accountPanelSlot, loadAccountPanel } from '../components/AccountPanel.js';
+import { panelLinks } from '../components/PanelLinks.js';
 
 const HostDashboardPage = {
   async render() {
@@ -19,6 +20,7 @@ const HostDashboardPage = {
         <div class="container">
           <h1>${t('host.dashboard')}</h1>
           ${commissionNoticeSlot()}
+          ${panelLinks('host')}
           ${accountPanelSlot()}
 
           <div class="dashboard-stats">

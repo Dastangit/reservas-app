@@ -8,6 +8,7 @@ import { fetchProfile, needsContact, contactRequiredNotice } from '../utils/cont
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
 import { countryOptions, timeZoneOptions, browserTimeZone } from '../utils/places.js';
 import { currencyOptions, countryCurrency } from '../utils/currencies.js';
+import { showAlert } from '../utils/dialog.js';
 
 const CreateRecurrencePage = {
   images: [],
@@ -280,7 +281,7 @@ const CreateRecurrencePage = {
 
     try {
       const response = await api.post('/organizer/recurrences', payload);
-      alert(`${i18n.t('createRecurrence.seriesCreatedPrefix')}${response.data.occurrences_generated}${i18n.t('createRecurrence.seriesCreatedMiddle')}`);
+      await showAlert(`${i18n.t('createRecurrence.seriesCreatedPrefix')}${response.data.occurrences_generated}${i18n.t('createRecurrence.seriesCreatedMiddle')}`);
       window.location.href = '/organizer/recurrences';
     } catch (error) {
       errorEl.textContent = bookingErrorText(error) || i18n.t('createRecurrence.createSeriesFailed');

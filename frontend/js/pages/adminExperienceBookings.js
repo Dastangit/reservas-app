@@ -5,6 +5,7 @@ import { formatExperiencePrice } from '../utils/formatters.js';
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
 import { bookingErrorText, hasOpenCase } from '../utils/bookingRequest.js';
+import { showAlert, askText } from '../utils/dialog.js';
 
 const AdminExperienceBookingsPage = {
   async render() {
@@ -48,18 +49,18 @@ const AdminExperienceBookingsPage = {
         await api.post(`/admin/experience-bookings/${id}/approve`);
         await this.load('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+        await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
     window.rejectExpBooking = async (id) => {
-      const reason = prompt(i18n.t('admin.enterRejectionReason'));
+      const reason = await askText(i18n.t('admin.enterRejectionReason'));
       if (reason === null) return;
       try {
         await api.post(`/admin/experience-bookings/${id}/reject`, { reason });
         await this.load('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+        await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 
@@ -68,7 +69,7 @@ const AdminExperienceBookingsPage = {
         const response = await api.get(`/admin/experience-bookings/${id}/organizer-whatsapp-link`);
         window.open(response.data.url, '_blank');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
@@ -77,9 +78,9 @@ const AdminExperienceBookingsPage = {
         const response = await api.get(`/admin/experience-bookings/${id}/tourist-contact-links`);
         if (response.data.whatsapp_url) window.open(response.data.whatsapp_url, '_blank');
         else if (response.data.mailto_url) window.open(response.data.mailto_url, '_blank');
-        else alert(i18n.t('admin.touristNoContact'));
+        else await showAlert(i18n.t('admin.touristNoContact'));
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 

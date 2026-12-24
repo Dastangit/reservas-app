@@ -2,6 +2,7 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { showAlert } from '../utils/dialog.js';
 
 const t = (key) => i18n.t(key);
 
@@ -51,7 +52,7 @@ const AdminPasswordResetsPage = {
         const response = await api.get(`/admin/password-resets/${userId}/delivery-links`);
         if (method === 'sms') {
           if (response.data?.sms) showSms(userId, response.data.sms);
-          else alert(t('passwordResets.smsUnavailable'));
+          else await showAlert(t('passwordResets.smsUnavailable'));
           return;
         }
         const url = method === 'whatsapp' ? response.data?.whatsapp_url : response.data?.mailto_url;
@@ -59,10 +60,10 @@ const AdminPasswordResetsPage = {
           if (method === 'whatsapp') window.open(url, '_blank', 'noopener');
           else window.location.href = url;
         } else {
-          alert(method === 'whatsapp' ? t('passwordResets.noPhone') : t('passwordResets.noEmail'));
+          await showAlert(method === 'whatsapp' ? t('passwordResets.noPhone') : t('passwordResets.noEmail'));
         }
       } catch (error) {
-        alert(t('common.errorPrefix') + error.message);
+        await showAlert(t('common.errorPrefix') + error.message);
       }
     };
   },
@@ -83,7 +84,7 @@ const AdminPasswordResetsPage = {
       list.innerHTML = requests.map((r) => `
         <div class="property-list-item">
           <div class="property-info">
-            <h3>${escapeHtml(r.name)} <span class="status-badge pending">${escapeHtml(r.role)}</span></h3>
+            <h3>${escapeHtml(r.name)} <span class="status-badge">${escapeHtml(i18n.t(`drawer.role.${r.role}`))}</span></h3>
             <p>${escapeHtml([r.email, r.phone].filter(Boolean).join(' · '))}</p>
             ${CHANNEL_NAMES[r.channel] ? `<p>${t('passwordResets.wanted')} <strong>${CHANNEL_NAMES[r.channel]()}</strong></p>` : ''}
             <p style="font-size:var(--fs-xs);color:var(--text-light);">${t('passwordResets.expires')} ${new Date(r.expires_at).toLocaleString(i18n.currentLang)}</p>

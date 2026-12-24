@@ -28,11 +28,11 @@ export async function fetchStanding() {
 const emailNotice = (missing) => (missing ? `
   <div class="account-panel-email">
     <p>${escapeHtml(t('emailMissing'))}</p>
-    <a class="btn btn-secondary btn-sm" href="/profile" data-link>${escapeHtml(t('emailAdd'))}</a>
+    <a class="btn btn-outline btn-sm" href="/profile" data-link>${escapeHtml(t('emailAdd'))}</a>
   </div>` : `
   <div class="account-panel-email">
     <p id="email-notice" role="status">${escapeHtml(t('emailUnverified'))}</p>
-    <button type="button" class="btn btn-secondary btn-sm" data-action="resendEmailVerification">${escapeHtml(t('emailResend'))}</button>
+    <button type="button" class="btn btn-outline btn-sm" data-action="resendEmailVerification">${escapeHtml(t('emailResend'))}</button>
   </div>`);
 
 window.resendEmailVerification = async function resendEmailVerification() {

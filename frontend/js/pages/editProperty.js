@@ -9,6 +9,7 @@ import { paymentMethodsFormHtml, bindPaymentMethodsForm, readPaymentMethods } fr
 import { propertyTypeOptions } from '../utils/propertyTypes.js';
 import { servicesFormHtml, bindServicesForm, readServicesForm } from '../utils/propertyServices.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
+import { showAlert } from '../utils/dialog.js';
 
 const EditPropertyPage = {
   property: null,
@@ -362,7 +363,7 @@ const EditPropertyPage = {
       const response = await api.put(`/properties/${this.property._id}`, propertyData);
 
       if (response.success) {
-        alert(i18n.t('propertyForm.updateSuccess'));
+        await showAlert(i18n.t('propertyForm.updateSuccess'));
         window.location.href = '/host/properties';
       }
     } catch (error) {

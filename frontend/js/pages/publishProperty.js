@@ -9,6 +9,7 @@ import { servicesFormHtml, bindServicesForm, readServicesForm } from '../utils/p
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
 import { paymentMethodsFormHtml, bindPaymentMethodsForm, readPaymentMethods } from '../utils/paymentMethods.js';
 import { fetchProfile, needsContact, contactRequiredNotice } from '../utils/contactPhone.js';
+import { showAlert } from '../utils/dialog.js';
 
 const PublishPropertyPage = {
   async render() {
@@ -297,7 +298,7 @@ const PublishPropertyPage = {
       const response = await api.post('/properties', propertyData);
 
       if (response.success) {
-        alert(i18n.t('propertyForm.submitSuccess'));
+        await showAlert(i18n.t('propertyForm.submitSuccess'));
         window.location.href = '/host/properties';
       }
     } catch (error) {

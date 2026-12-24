@@ -1,6 +1,7 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { icon } from '../utils/icons.js';
 import { phoneRequiredPath } from '../utils/contactPhone.js';
 
 const HOME_BY_ROLE = {
@@ -36,7 +37,7 @@ const LoginPage = {
                 <label for="password">${t('auth.password')}</label>
                 <div class="password-field">
                   <input type="password" id="password" required placeholder="${t('auth.passwordPlaceholder')}">
-                  <button type="button" class="password-toggle-btn" data-action="togglePasswordVisibility" data-arg="password" aria-label="${t('auth.showPassword')}">👁️</button>
+                  <button type="button" class="password-toggle-btn" data-action="togglePasswordVisibility" data-arg="password" aria-label="${t('auth.showPassword')}">${icon('eye')}</button>
                 </div>
               </div>
 
