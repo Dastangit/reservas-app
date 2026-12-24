@@ -147,7 +147,7 @@ const seed = async () => {
     for (const prop of properties) {
       const existing = await Property.findOne({ name: prop.name });
       if (!existing) {
-        await Property.create({ ...prop, services: demoServices() });
+        await Property.create({ ...prop, services: demoServices(), payment_methods: { methods: ['cash'] } });
         console.log(`Created: ${prop.name}`);
       } else {
         console.log(`Exists: ${prop.name}`);

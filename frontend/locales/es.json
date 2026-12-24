@@ -314,7 +314,7 @@
     "verifyEmailError": "No se pudo comprobar el enlace. Revisa tu conexión y vuelve a abrirlo.",
     "verifyEmailAccount": "Ir a mi cuenta",
     "loginId": "Teléfono o correo",
-    "loginIdPlaceholder": "+34 600 000 000 o tu@email.com",
+    "loginIdPlaceholder": "+34 600 000 000",
     "loginIdHint": "Si usas el teléfono, escríbelo con el código de país.",
     "emailOptionalHint": "Si no tienes correo, puedes dejarlo vacío.",
     "resetChannel": "Cómo quieres recibir el enlace",
@@ -590,7 +590,7 @@
       "hostStep4Title": "Recibe reservas",
       "hostStep4Desc": "Cuando un turista pide tu alojamiento, tú decides: ves si es un cliente nuevo o cumplidor, y aceptas o rechazas en 24 horas como máximo (6 horas si la llegada es en 7 días o menos, 1 hora si es en menos de 24 horas). Una solicitud no ocupa tus fechas hasta que la aceptas. Al aceptar, recibes el contacto del huésped. El huésped te paga directamente en el alojamiento y, cuando termina la estadía, le pagas a Elysio el 10 % de su precio.",
       "remainderTitle": "Pago de la estadía",
-      "remainderDesc": "La estadía se paga <strong>directamente al anfitrión en el alojamiento</strong>, en efectivo. Tienes dos opciones:",
+      "remainderDesc": "La estadía se paga <strong>en persona, directamente al anfitrión en el alojamiento</strong>, con una de las formas de pago que acepta. Las ves en el anuncio antes de reservar. Tienes dos opciones:",
       "remainderFull": "<strong>Pago completo al llegar:</strong> paga el importe completo al hacer el check-in",
       "remainderDaily": "<strong>Pago diario:</strong> Paga día por día durante tu estadía (opción flexible)",
       "cancellationImportant": "Importante",
@@ -638,8 +638,8 @@
       "s6Title": "6. Pagos y tarifas",
       "s6Intro": "El turista no le paga nada a la plataforma. La estadía se le paga directamente al anfitrión. Los anfitriones y organizadores le pagan a la plataforma una comisión por cada servicio terminado.",
       "s6Remainder": "Pago de la estadía",
-      "s6RemainderDesc": "La estadía se le paga directamente al anfitrión en el alojamiento, en efectivo",
-      "s6RemainderMethods": "Los métodos y horarios de pago se acuerdan entre tú y el anfitrión",
+      "s6RemainderDesc": "La estadía se le paga en persona al anfitrión en el alojamiento, con una de las formas de pago que acepta",
+      "s6RemainderMethods": "Cada anuncio muestra las formas de pago que acepta el dueño, y tu reserva guarda las que había al solicitarla. Se paga al recibir el servicio: anfitriones y organizadores no pueden pedir adelantos. Los datos de una cuenta se dan por el chat en el momento de pagar; la plataforma no los guarda",
       "s7Title": "7. Política de cancelación",
       "s7Cancel": "Puedes cancelar tu solicitud o tu reserva aceptada sin costo",
       "s7AfterApproval": "Cancelar una reserva aceptada con menos de 24 horas para la llegada o el evento cuenta como media marca en tu cuenta. Con 2 marcas, la cuenta queda limitada a una solicitud y una reserva a la vez. Las marcas se borran tras un año sin faltas",
@@ -1507,7 +1507,8 @@
       "air_conditioning": "aire acondicionado",
       "quiet_hours": "horario de silencio",
       "lights_out": "apagado de luces",
-      "amenities": "otros servicios"
+      "amenities": "otros servicios",
+      "payment_methods": "formas de pago"
     },
     "changedBodyUnpaid": "Desde que reservaste cambió esto: {changes}. Tu reserva aún no está aprobada: si ya no te conviene, puedes cancelarla sin costo."
   },
@@ -1771,7 +1772,10 @@
       "phone_invalid": "El teléfono debe llevar el código de país, por ejemplo +34600000000.",
       "whatsapp_required": "Falta un número con WhatsApp: marca el teléfono o añade otro.",
       "wrong_password": "La contraseña no es correcta.",
-      "email_limit": "Demasiados intentos. Prueba de nuevo dentro de una hora."
+      "email_limit": "Demasiados intentos. Prueba de nuevo dentro de una hora.",
+      "payment_methods_required": "Marca al menos una forma de pago.",
+      "payment_method_unavailable": "Alguna forma de pago no está disponible en el país del anuncio.",
+      "payment_other_contact": "En «Otra forma de pago» escribe solo el nombre, sin teléfonos, correos, enlaces ni números de cuenta."
     }
   },
   "eventRequest": {
@@ -2035,5 +2039,27 @@
     "adminTab": "Reportes",
     "adminLabel": "Reporte",
     "seeChat": "Ver la conversación"
+  },
+  "paymentMethods": {
+    "title": "Formas de pago que acepta",
+    "stayHint": "Le pagas al anfitrión en persona, en el alojamiento.",
+    "eventHint": "Le pagas al organizador en persona, el día del evento.",
+    "payOnService": "Paga cuando recibas el servicio; nunca antes. Si te piden un adelanto, no pagues y repórtalo.",
+    "changedTitle": "El organizador quitó una forma de pago",
+    "changedBody": "Ya no acepta alguna de las que había cuando enviaste tu solicitud. Tu reserva conserva la lista de entonces. Escríbele por el chat para acordar cómo pagar o repórtalo aquí abajo.",
+    "formTitle": "Formas de pago que aceptas",
+    "formHint": "El cliente te paga en persona, al recibir el servicio. No puedes pedir adelantos. Los datos de tu cuenta no van aquí: se los das por el chat cuando vaya a pagarte.",
+    "formFreeHint": "Si el evento es gratis, no hace falta marcar ninguna.",
+    "chooseCountry": "Elige primero el país para ver las opciones.",
+    "otherLabel": "Otra forma de pago (opcional)",
+    "otherHint": "Solo el nombre. Sin teléfonos, correos ni números de cuenta.",
+    "missingAdmin": "Faltan las formas de pago: el dueño debe marcarlas antes de que se pueda aprobar.",
+    "names": {
+      "cash": "Efectivo",
+      "card": "Tarjeta en persona",
+      "bank_transfer": "Transferencia bancaria",
+      "usdt": "USDT (cripto)",
+      "qr_simple": "Pago por QR (QR Simple)"
+    }
   }
 }

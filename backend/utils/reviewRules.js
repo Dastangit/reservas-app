@@ -27,7 +27,9 @@ const RULES = ['insults', 'personal_data', 'advertising', 'off_topic', 'pressure
 const subjectFor = (service, side) => (side === 'owner' ? 'guest' : service);
 const isLow = (aspects) => Object.values(aspects).some((n) => n <= LOW_SCORE);
 const average = (values) => values.reduce((sum, n) => sum + n, 0) / values.length;
-const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
+// toFixed quita el ruido de coma flotante: la media ponderada de tres 4.75 puede
+// dar 4.7499999999 y salia 4.7 en vez de 4.8.
+const round = (n, digits) => Math.round(Number((n * 10 ** digits).toFixed(6))) / 10 ** digits;
 
 // Valida lo que llega del formulario: { value } o { code, error }.
 function parseReview(subject, body = {}) {

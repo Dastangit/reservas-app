@@ -3,6 +3,7 @@ import i18n from '../i18n.js';
 import { formatExperiencePrice, formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import auth from '../auth.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { formatPlace } from '../utils/places.js';
 import { isPoint, showPointMap, directionsUrl } from '../utils/map.js';
 import { nearPlacesButtonHtml, nearPlacesListHtml, bindNearPlaces } from '../utils/nearPlaces.js';
@@ -149,6 +150,14 @@ const ExperienceDetailPage = {
                   <div class="amenities-grid">
                     ${exp.requirements.map((r) => `<span class="amenity">${escapeHtml(r)}</span>`).join('')}
                   </div>
+                </div>
+              ` : ''}
+
+              ${paymentMethodsHtml(exp.payment_methods) ? `
+                <div class="property-amenities">
+                  <h2>${t('paymentMethods.title')}</h2>
+                  <p class="field-hint">${t('paymentMethods.eventHint')}</p>
+                  ${paymentMethodsHtml(exp.payment_methods)}
                 </div>
               ` : ''}
 

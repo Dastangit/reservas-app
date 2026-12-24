@@ -1,9 +1,11 @@
 import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
+import { bookingErrorText } from '../utils/bookingRequest.js';
 import { uploadedImageAttrs } from '../utils/validators.js';
 import { countryOptions } from '../utils/places.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsFormHtml, bindPaymentMethodsForm, readPaymentMethods } from '../utils/paymentMethods.js';
 import { propertyTypeOptions } from '../utils/propertyTypes.js';
 import { servicesFormHtml, bindServicesForm, readServicesForm } from '../utils/propertyServices.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
@@ -119,6 +121,8 @@ const EditPropertyPage = {
               </div>
             </div>
 
+            ${paymentMethodsFormHtml()}
+
             <div class="form-section">
               <h2>${t('propertyForm.imagesSection')}</h2>
               <p style="color:var(--text-light);margin-bottom:15px;font-size:var(--fs-sm);">${t('propertyForm.imagesHintEdit')}</p>
@@ -179,6 +183,7 @@ const EditPropertyPage = {
     // Los servicios se pintan con lo guardado (los anuncios viejos, sin responder).
     document.getElementById('services-slot').outerHTML = servicesFormHtml(p.services || {}, { editing: true });
     bindServicesForm();
+    bindPaymentMethodsForm({ countryId: 'country', initial: p.payment_methods || {} });
     this.picker = bindLocationPicker({
       initial: this.property.location?.geo,
       fill: (result) => fillEmptyFields(result),
@@ -324,6 +329,13 @@ const EditPropertyPage = {
     const geo = this.picker?.getPoint();
     if (!geo) return;
 
+    const payment_methods = readPaymentMethods();
+    if (!payment_methods) {
+      errorEl.textContent = i18n.t('bookingRequest.error.payment_methods_required');
+      errorEl.style.display = 'block';
+      return;
+    }
+
     const propertyData = {
       name: document.getElementById('name')?.value,
       type: document.getElementById('type')?.value,
@@ -342,6 +354,7 @@ const EditPropertyPage = {
       amenities,
       services: readServicesForm(),
       payment_options: paymentOptions,
+      payment_methods,
       images: imageUrls,
     };
 
@@ -353,7 +366,7 @@ const EditPropertyPage = {
         window.location.href = '/host/properties';
       }
     } catch (error) {
-      errorEl.textContent = error.message || i18n.t('propertyForm.updateFailed');
+      errorEl.textContent = bookingErrorText(error) || i18n.t('propertyForm.updateFailed');
       errorEl.style.display = 'block';
     }
   }

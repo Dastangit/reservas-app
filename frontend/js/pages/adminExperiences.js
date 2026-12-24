@@ -3,6 +3,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { formatExperiencePrice, formatExperienceDate, formatExperienceTime } from '../utils/formatters.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { formatPlace } from '../utils/places.js';
 
 const AdminExperiencesPage = {
@@ -77,6 +78,8 @@ const AdminExperiencesPage = {
             <p style="font-size:var(--fs-xs);color:var(--text-light);">
               ${(exp.pricing || []).map((p) => `${p.audience === 'local' ? i18n.t('organizer.audienceLocal') : i18n.t('organizer.audienceTourist')}: ${formatExperiencePrice(p.amount, p.currency)}`).join(' · ')}
             </p>
+            ${paymentMethodsHtml(exp.payment_methods, { notice: false })
+              || ((exp.pricing || []).every((p) => p.amount === 0) ? '' : `<p class="offer-no">${i18n.t('paymentMethods.missingAdmin')}</p>`)}
             <p style="font-size:var(--fs-xs);color:var(--text-light);">${i18n.t('admin.maxSpotsShort')} ${exp.max_participants}</p>
           </div>
           <div class="property-actions">

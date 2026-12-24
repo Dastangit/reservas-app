@@ -12,6 +12,7 @@ const Experience = require('../models/Experience');
 const ExperienceBooking = require('../models/ExperienceBooking');
 const { normalizeServices, hasCompleteServices } = require('../utils/propertyServices');
 const { flagOfferChanges } = require('../utils/offerChanges');
+const { hasPaymentMethods, paymentMethodsUpdate, isFreePricing } = require('../utils/paymentMethods');
 const { isValidPoint, prepareLocation } = require('../utils/geo');
 const { ensurePlacesAround } = require('../utils/placeImport');
 const { sendEmail } = require('../utils/email');
@@ -31,7 +32,7 @@ const ACTIVE_BOOKING_STATUSES = ['pending_approval', 'approved'];
 // Campos que el admin puede editar en una propiedad (nunca tenant_id/host_id/_id).
 const ADMIN_PROPERTY_FIELDS = [
   'name', 'type', 'description', 'location', 'max_guests', 'bedrooms', 'bathrooms', 'bed_types',
-  'price_per_night', 'currency', 'amenities', 'services', 'images', 'payment_options', 'status', 'admin_notes',
+  'price_per_night', 'currency', 'amenities', 'services', 'images', 'payment_options', 'payment_methods', 'status', 'admin_notes',
   'suspended', 'suspension_reason', 'rejection_reason',
 ];
 
@@ -119,6 +120,14 @@ exports.approveProperty = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         error: 'The host must name the neighborhood before approval',
+      });
+    }
+
+    // El cliente tiene que saber antes de reservar como puede pagarle al dueno.
+    if (!hasPaymentMethods(property.payment_methods, property.location?.country)) {
+      return res.status(400).json({
+        success: false,
+        error: 'The host must choose at least one payment method before approval',
       });
     }
 
@@ -521,6 +530,10 @@ exports.adminEditProperty = async (req, res, next) => {
       }
       updates.location = prepareLocation(updates.location, property.location, { withApprox: true });
     }
+
+    const payment = paymentMethodsUpdate(property, updates);
+    if (payment?.error) return res.status(400).json({ success: false, ...payment });
+    if (payment) updates.payment_methods = payment.value;
 
     const before = property.toObject();
     const updated = await Property.findByIdAndUpdate(req.params.id, updates, { returnDocument: 'after', runValidators: true });
@@ -1094,6 +1107,14 @@ exports.approveExperience = async (req, res, next) => {
 
     if (!experience) {
       return res.status(404).json({ success: false, error: 'Experience not found' });
+    }
+
+    if (!isFreePricing(experience.pricing)
+      && !hasPaymentMethods(experience.payment_methods, experience.location?.country)) {
+      return res.status(400).json({
+        success: false,
+        error: 'The organizer must choose at least one payment method before approval',
+      });
     }
 
     experience.status = 'active';

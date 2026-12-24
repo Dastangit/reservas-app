@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const noShowFields = require('./noShowFields');
+const paymentMethodsFields = require('./paymentMethodsFields');
 const { isValidCurrency } = require('../utils/currencies');
 
 const experienceBookingSchema = new mongoose.Schema({
@@ -57,6 +58,11 @@ const experienceBookingSchema = new mongoose.Schema({
       min: 1,
     },
   }],
+  // Copia de las formas de pago que aceptaba el organizador al solicitar.
+  payment_methods: paymentMethodsFields,
+  // El organizador quito despues alguna de ellas: el cliente lo ve en su reserva.
+  offer_changed_at: Date,
+  offer_changes: [String],
   tourist_data: {
     name: String,
     email: String,

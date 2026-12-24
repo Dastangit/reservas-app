@@ -2,6 +2,7 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { formatDate } from '../utils/formatters.js';
 import { servicesDetailHtml, offerChangeLabel } from '../utils/propertyServices.js';
 
@@ -74,6 +75,7 @@ const AdminFeedbackPage = {
           <details>
             <summary>${t('services.snapshotTitle')}${b.offer_accepted_at ? ` · ${t('admin.acceptedOn')} ${formatDate(b.offer_accepted_at)}` : ''}</summary>
             ${servicesDetailHtml(b.offer_snapshot.services, b.offer_snapshot.amenities, { headingTag: 'h4' })}
+            ${paymentMethodsHtml(b.offer_snapshot.payment_methods) ? `<h4>${t('paymentMethods.title')}</h4>${paymentMethodsHtml(b.offer_snapshot.payment_methods, { notice: false })}` : ''}
           </details>` : `<p><em>${t('admin.noSnapshot')}</em></p>`}
       </div>`;
   },

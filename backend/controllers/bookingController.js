@@ -171,7 +171,9 @@ exports.createBooking = async (req, res, next) => {
         currency: (property.currency || 'USD').toUpperCase(),
         payment_option,
         tourist_data: pickTouristData(tourist_data),
-        offer_snapshot: { services: offer.services, amenities: offer.amenities },
+        offer_snapshot: {
+          services: offer.services, amenities: offer.amenities, payment_methods: offer.payment_methods,
+        },
         offer_accepted_at: new Date(),
         respond_by: responseDeadline(requestStart),
         status: 'pending_approval',

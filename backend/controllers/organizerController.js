@@ -10,12 +10,15 @@ const { pendingStandings } = require('../utils/touristReputation');
 const { withoutTouristContact } = require('../utils/experienceBookings');
 const { noOpenCase, hasOpenCase, caseActions } = require('../utils/noShow');
 const { prepareLocation } = require('../utils/geo');
+const { eventPaymentMethods, otherTextChanged } = require('../utils/paymentMethods');
+const { flagEventPaymentChange } = require('../utils/offerChanges');
 
 // Lista blanca de lo que un organizador puede enviar (antes se copiaba todo el
 // body menos unos pocos campos: admin_notes, rejection_reason, etc. eran editables).
 const EXPERIENCE_FIELDS = [
   'title', 'description', 'category', 'location', 'timezone', 'date', 'duration_hours', 'max_participants',
   'pricing', 'allows_mixed_audience', 'images', 'includes', 'requirements', 'cancellation_policy',
+  'payment_methods',
 ];
 const RECURRENCE_FIELDS = EXPERIENCE_FIELDS.filter((f) => f !== 'date').concat(['recurrence']);
 const REVIEWABLE_FIELDS = ['title', 'description', 'location', 'timezone', 'images', 'pricing', 'date'];
@@ -56,6 +59,10 @@ exports.createExperience = async (req, res, next) => {
     if (!allowedFields.date || Number.isNaN(allowedFields.date.getTime()) || allowedFields.date <= new Date()) {
       return res.status(400).json({ success: false, error: 'Date must be in the future' });
     }
+
+    const payment = eventPaymentMethods(allowedFields);
+    if (payment.error) return res.status(400).json({ success: false, ...payment });
+    allowedFields.payment_methods = payment.value;
 
     const experience = await Experience.create({
       ...allowedFields,
@@ -98,13 +105,17 @@ exports.updateExperience = async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'Max participants cannot be lower than spots already booked' });
     }
 
+    const payment = eventPaymentMethods(allowedUpdates, experience);
+    if (payment?.error) return res.status(400).json({ success: false, ...payment });
+    if (payment) allowedUpdates.payment_methods = payment.value;
+
     // Una excursion publicada que cambia contenido vuelve a revision del admin
     // (antes se podia cambiar fecha, precio o descripcion sin control).
     const current = experience.toObject();
-    const changedReviewable = experience.status === 'active' && REVIEWABLE_FIELDS.some((field) => (
+    const changedReviewable = experience.status === 'active' && (REVIEWABLE_FIELDS.some((field) => (
       allowedUpdates[field] !== undefined
       && JSON.stringify(allowedUpdates[field]) !== JSON.stringify(current[field])
-    ));
+    )) || otherTextChanged(current.payment_methods, allowedUpdates.payment_methods));
     // Una solicitud pendiente no ocupa plaza, pero tambien cuenta como reserva.
     const hasBookings = changedReviewable && (experience.current_participants > 0
       || Boolean(await ExperienceBooking.exists({ experience_id: experience._id, status: 'pending_approval' })));
@@ -116,6 +127,9 @@ exports.updateExperience = async (req, res, next) => {
       returnDocument: 'after',
       runValidators: true,
     });
+
+    await flagEventPaymentChange(req.tenantId, current, allowedUpdates.payment_methods)
+      .catch((err) => console.error('[Oferta] No se pudieron marcar las reservas del evento:', err.message));
 
     res.json({ success: true, data: { experience: updated } });
 
@@ -235,8 +249,13 @@ exports.getMyRecurrences = async (req, res, next) => {
 
 exports.createRecurrence = async (req, res, next) => {
   try {
+    const fields = normalizeExperienceInput(pickFields(req.body, RECURRENCE_FIELDS), req.user._id);
+    const payment = eventPaymentMethods(fields);
+    if (payment.error) return res.status(400).json({ success: false, ...payment });
+    fields.payment_methods = payment.value;
+
     const recurrence = await ExperienceRecurrence.create({
-      ...normalizeExperienceInput(pickFields(req.body, RECURRENCE_FIELDS), req.user._id),
+      ...fields,
       tenant_id: req.tenantId,
       organizer_id: req.user._id,
       status: 'active',
@@ -271,6 +290,10 @@ exports.updateRecurrence = async (req, res, next) => {
     // Solo afecta instancias futuras aún no generadas -- las ya generadas
     // (algunas con reservas activas) no se tocan retroactivamente.
     const allowedUpdates = normalizeExperienceInput(pickFields(req.body, RECURRENCE_FIELDS), req.user._id, recurrence);
+
+    const payment = eventPaymentMethods(allowedUpdates, recurrence);
+    if (payment?.error) return res.status(400).json({ success: false, ...payment });
+    if (payment) allowedUpdates.payment_methods = payment.value;
 
     const updated = await ExperienceRecurrence.findByIdAndUpdate(req.params.id, allowedUpdates, {
       returnDocument: 'after',

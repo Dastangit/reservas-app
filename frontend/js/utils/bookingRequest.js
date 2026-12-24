@@ -16,6 +16,7 @@ const ERROR_CODES = [
   'marks_suspended', 'case_window', 'case_not_allowed', 'case_changed', 'case_reviewed', 'appeal_closed',
   'email_unverified', 'email_required', 'email_taken', 'phone_taken', 'email_invalid', 'phone_invalid', 'whatsapp_required',
   'wrong_password', 'email_limit',
+  'payment_methods_required', 'payment_method_unavailable', 'payment_other_contact',
 ];
 export const bookingErrorText = (error) => (
   ERROR_CODES.includes(error?.code) ? t(`bookingRequest.error.${error.code}`) : error?.message || ''
