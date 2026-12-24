@@ -9,6 +9,7 @@ import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../util
 import { toExperienceInputValue } from '../utils/formatters.js';
 import { countryOptions, timeZoneOptions, browserTimeZone } from '../utils/places.js';
 import { currencyOptions, countryCurrency } from '../utils/currencies.js';
+import { showAlert } from '../utils/dialog.js';
 
 const CreateExperiencePage = {
   editId: null,
@@ -273,7 +274,7 @@ const CreateExperiencePage = {
         const response = await api.uploadFile('/uploads/image', file);
         this.images.push({ url: response.data.url, public_id: response.data.public_id, order: this.images.length, is_primary: this.images.length === 0 });
       } catch (error) {
-        alert(i18n.t('createExperience.imageUploadError') + error.message);
+        await showAlert(i18n.t('createExperience.imageUploadError') + error.message);
       }
     }
     this.renderImagePreview();
@@ -338,7 +339,7 @@ const CreateExperiencePage = {
         window.location.href = '/organizer/experiences';
       } else {
         const response = await api.post('/organizer/experiences', payload);
-        alert(i18n.t('createExperience.experienceSubmitted'));
+        await showAlert(i18n.t('createExperience.experienceSubmitted'));
         window.location.href = '/organizer/experiences';
       }
     } catch (error) {

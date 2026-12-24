@@ -5,6 +5,7 @@ import { formatExperiencePrice, formatExperienceDate, formatExperienceTime } fro
 import { escapeHtml } from '../utils/escape.js';
 import { paymentMethodsHtml } from '../utils/paymentMethods.js';
 import { formatPlace } from '../utils/places.js';
+import { showAlert, askText } from '../utils/dialog.js';
 
 const AdminExperiencesPage = {
   async render() {
@@ -35,18 +36,18 @@ const AdminExperiencesPage = {
         await api.post(`/admin/experiences/${id}/approve`);
         await this.load();
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
     window.rejectExperienceAdmin = async (id) => {
-      const reason = prompt(i18n.t('admin.enterRejectionReason'));
+      const reason = await askText(i18n.t('admin.enterRejectionReason'));
       if (reason === null) return;
       try {
         await api.post(`/admin/experiences/${id}/reject`, { reason });
         await this.load();
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
@@ -76,7 +77,7 @@ const AdminExperiencesPage = {
             <p>${escapeHtml(formatPlace(exp.location))} · ${formatExperienceDate(exp.date, exp.timezone)} ${formatExperienceTime(exp.date, exp.timezone)}</p>
             <p>${i18n.t('admin.organizerLabel')} ${escapeHtml(exp.organizer_id?.name || i18n.t('admin.unknownFallback'))} (${escapeHtml(exp.organizer_id?.email || i18n.t('admin.noEmail'))})</p>
             <p style="font-size:var(--fs-xs);color:var(--text-light);">
-              ${(exp.pricing || []).map((p) => `${p.audience === 'local' ? i18n.t('organizer.audienceLocal') : i18n.t('organizer.audienceTourist')}: ${formatExperiencePrice(p.amount, p.currency)}`).join(' · ')}
+              ${(exp.pricing || []).map((p) => `${p.audience === 'local' ? i18n.t('experience.local') : i18n.t('experience.tourist')}: ${formatExperiencePrice(p.amount, p.currency)}`).join(' · ')}
             </p>
             ${paymentMethodsHtml(exp.payment_methods, { notice: false })
               || ((exp.pricing || []).every((p) => p.amount === 0) ? '' : `<p class="offer-no">${i18n.t('paymentMethods.missingAdmin')}</p>`)}

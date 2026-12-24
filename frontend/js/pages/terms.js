@@ -1,5 +1,6 @@
 ﻿import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { formatDate } from '../utils/formatters.js';
 
 const TermsPage = {
   meta() {
@@ -7,7 +8,7 @@ const TermsPage = {
   },
 
   render() {
-    const lastUpdated = 'December 24, 2026';
+    const lastUpdated = formatDate('2026-12-24');
     return `
       <div class="legal-page">
         <div class="container">

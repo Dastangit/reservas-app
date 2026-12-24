@@ -2,9 +2,10 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
-import { countryOptions } from '../utils/places.js';
+import { countryOptions, formatPlace } from '../utils/places.js';
 import { placeTypeLabel } from '../utils/nearPlaces.js';
 import { locationPickerHtml, bindLocationPicker, fillEmptyFields } from '../utils/locationPicker.js';
+import { showAlert, askConfirm } from '../utils/dialog.js';
 
 const t = (key) => i18n.t(key);
 
@@ -49,7 +50,7 @@ const AdminPlacesPage = {
               <option value="false">${t('adminPlaces.visible')}</option>
               <option value="true">${t('adminPlaces.hiddenPlural')}</option>
             </select>
-            <button type="submit" class="btn btn-secondary">${t('adminPlaces.filter')}</button>
+            <button type="submit" class="btn btn-outline">${t('adminPlaces.filter')}</button>
             <button type="button" class="btn btn-primary" id="places-add">${t('adminPlaces.add')}</button>
           </form>
 
@@ -82,12 +83,12 @@ const AdminPlacesPage = {
     window.togglePlaceHidden = (placeId, hidden) => this.update(placeId, { hidden: hidden !== 'true' });
     window.editPlace = (placeId) => this.showForm(this.places.find((p) => p._id === placeId));
     window.deletePlace = async (placeId) => {
-      if (!confirm(t('adminPlaces.deleteConfirm'))) return;
+      if (!await askConfirm(t('adminPlaces.deleteConfirm'))) return;
       try {
         await api.delete(`/admin/places/${placeId}`);
         this.load(this.currentPage);
       } catch (error) {
-        alert(error.message);
+        await showAlert(error.message);
       }
     };
     window.reimportPlaceArea = async function reimportPlaceArea(areaId) {
@@ -96,7 +97,7 @@ const AdminPlacesPage = {
       try {
         await api.post(`/admin/place-areas/${areaId}/import`, {});
       } catch (error) {
-        alert(error.message);
+        await showAlert(error.message);
       }
       page.load(page.currentPage);
     };
@@ -144,7 +145,7 @@ const AdminPlacesPage = {
         <div class="property-list-item${p.hidden ? ' is-hidden' : ''}">
           <div class="property-info">
             <h3>${escapeHtml(p.name || placeTypeLabel(p.type))}</h3>
-            <p>${escapeHtml(placeTypeLabel(p.type))} · ${escapeHtml([p.city, p.country].filter(Boolean).join(', ') || '—')}</p>
+            <p>${escapeHtml(placeTypeLabel(p.type))} · ${escapeHtml(formatPlace(p) || '—')}</p>
             <p class="field-hint">
               ${p.source === 'osm' ? t('adminPlaces.fromOsm') : t('adminPlaces.fromAdmin')}${p.admin_edited && p.source === 'osm' ? ` · ${t('adminPlaces.edited')}` : ''}${p.hidden ? ` · <strong>${t('adminPlaces.hidden')}</strong>` : ''}
             </p>
@@ -179,7 +180,7 @@ const AdminPlacesPage = {
     box.innerHTML = areas.map((a) => `
       <div class="property-list-item">
         <div class="property-info">
-          <h3>${escapeHtml([a.city, a.country].filter(Boolean).join(', ') || '—')}</h3>
+          <h3>${escapeHtml(formatPlace(a) || '—')}</h3>
           <p>${t(`adminPlaces.status.${a.status}`)} · ${t('adminPlaces.placesCount').replace('{count}', a.places_count || 0)}</p>
           <p class="field-hint">${t('adminPlaces.importedAt')}: ${formatDateTime(a.imported_at)}${a.last_error ? ` · ${escapeHtml(a.last_error)}` : ''}</p>
         </div>
@@ -195,7 +196,7 @@ const AdminPlacesPage = {
       await api.put(`/admin/places/${id}`, data);
       await this.load(this.currentPage);
     } catch (error) {
-      alert(error.message);
+      await showAlert(error.message);
     }
   },
 

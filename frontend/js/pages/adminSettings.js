@@ -23,6 +23,10 @@ const AdminSettingsPage = {
                 <label>${t('admin.logoUrlLabel')}</label>
                 <input type="url" id="logo_url" placeholder="https://...">
               </div>
+              <div class="form-group">
+                <label>${t('admin.faviconUrlLabel')}</label>
+                <input type="url" id="favicon_url" placeholder="https://...">
+              </div>
               
               <div class="form-row">
                 <div class="form-group">
@@ -64,14 +68,6 @@ const AdminSettingsPage = {
               <div class="form-group">
                 <label>${t('admin.contactWhatsappLabel')}</label>
                 <input type="tel" id="admin_whatsapp" placeholder="+34...">
-              </div>
-            </div>
-
-            <div class="form-section">
-              <h2>${t('admin.brandingSection')}</h2>
-              <div class="form-group">
-                <label>${t('admin.faviconUrlLabel')}</label>
-                <input type="url" id="favicon_url" placeholder="https://...">
               </div>
             </div>
 

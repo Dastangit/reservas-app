@@ -6,6 +6,7 @@ import { formatDate } from '../utils/formatters.js';
 import {
   ASPECTS, LOW_SCORE, REASONS, evidenceHtml, evidenceOf, initEvidence, reviewErrorText, rt,
 } from '../utils/reviews.js';
+import { showAlert } from '../utils/dialog.js';
 
 const starsHtml = (key) => `
   <fieldset class="rating-row">
@@ -116,7 +117,7 @@ const ReviewFormPage = {
         text: form.elements.text.value,
         evidence: low ? evidenceOf(form) : [],
       });
-      alert(i18n.t('review.submitSuccess'));
+      await showAlert(i18n.t('review.submitSuccess'));
       router.navigate('/reviews');
     } catch (error) {
       button.disabled = false;

@@ -1,4 +1,5 @@
-﻿import Header from './components/Header.js';
+﻿import { icon } from './utils/icons.js';
+import Header from './components/Header.js';
 import Footer from './components/Footer.js';
 import auth from './auth.js';
 import router from './router.js';
@@ -474,7 +475,7 @@ window.togglePasswordVisibility = function (inputId) {
   const btn = input.parentElement?.querySelector('.password-toggle-btn');
   const isHidden = input.type === 'password';
   input.type = isHidden ? 'text' : 'password';
-  if (btn) btn.textContent = isHidden ? '🙈' : '👁️';
+  if (btn) btn.innerHTML = icon(isHidden ? 'eyeOff' : 'eye');
 };
 
 if ('serviceWorker' in navigator) {

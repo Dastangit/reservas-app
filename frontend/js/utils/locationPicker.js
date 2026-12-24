@@ -16,8 +16,8 @@ export const locationPickerHtml = ({ kind = 'property' } = {}) => `
     <p class="field-hint">${t(`locationPicker.${kind}.hint`)}</p>
     <div class="location-picker-search">
       <input type="search" id="loc-search" autocomplete="off" placeholder="${t('locationPicker.searchPlaceholder')}">
-      <button type="button" class="btn btn-secondary" id="loc-search-btn">${t('locationPicker.search')}</button>
-      <button type="button" class="btn btn-secondary" id="loc-here">${t(`locationPicker.${kind}.here`)}</button>
+      <button type="button" class="btn btn-outline" id="loc-search-btn">${t('locationPicker.search')}</button>
+      <button type="button" class="btn btn-outline" id="loc-here">${t(`locationPicker.${kind}.here`)}</button>
     </div>
     <ul class="location-picker-results" id="loc-results" hidden></ul>
     <div class="location-picker-map" id="loc-map" role="application" aria-label="${t('locationPicker.mapLabel')}"></div>

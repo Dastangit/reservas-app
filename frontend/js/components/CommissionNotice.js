@@ -27,7 +27,7 @@ export async function loadCommissionNotice() {
     } else if (total) {
       slot.innerHTML = `<div class="commission-notice">
         <strong>${t('commissions.noticeOpenTitle')} ${escapeHtml(total)}</strong>
-        <p>${t('commissions.noticeOpenBody')} ${escapeHtml(formatDate(data.next_due_at))}.</p>
+        <p>${t(new Date(data.next_due_at) < new Date() ? 'commissions.noticeOverdueBody' : 'commissions.noticeOpenBody')} ${escapeHtml(formatDate(data.next_due_at))}.</p>
         <a href="/commissions" data-link>${t('commissions.noticeLink')}</a>
       </div>`;
     } else {

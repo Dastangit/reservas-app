@@ -47,7 +47,7 @@ const ProfilePage = {
 
               <div class="form-group">
                 <label for="profile-role">${t('profile.role')}</label>
-                <input type="text" id="profile-role" value="${escapeHtml(user?.role || '')}" disabled>
+                <input type="text" id="profile-role" value="${escapeHtml(user?.role ? t(`drawer.role.${user.role}`) : '')}" disabled>
               </div>
 
               <div id="error-message" class="error-message" style="display:none;"></div>

@@ -3,6 +3,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { bookingErrorText } from '../utils/bookingRequest.js';
 import { escapeHtml } from '../utils/escape.js';
+import { showAlert } from '../utils/dialog.js';
 
 const ExperienceWaitlistJoinPage = {
   experience: null,
@@ -67,7 +68,7 @@ const ExperienceWaitlistJoinPage = {
     try {
       const response = await api.post(`/experiences/${this.experience._id}/waitlist`, { num_spots_requested });
       if (response.success) {
-        alert(`${i18n.t('experience.joinedWaitlistPrefix')}${response.data.position}${i18n.t('experience.joinedWaitlistSuffix')}`);
+        await showAlert(`${i18n.t('experience.joinedWaitlistPrefix')}${response.data.position}${i18n.t('experience.joinedWaitlistSuffix')}`);
         window.location.href = `/experiences/${this.experience._id}`;
       }
     } catch (error) {

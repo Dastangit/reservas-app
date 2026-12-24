@@ -10,8 +10,9 @@ import { reportHtml } from '../components/ReportBox.js';
 import { bookingChatButton } from '../utils/chat.js';
 import { cancelledByOwnerHtml, caseHtml, initCaseActions } from '../components/NoShowCase.js';
 import {
-  bookingErrorText, canCancelEvent, deadlineHtml, isLateEventCancel, rejectionReasonText,
+  bookingErrorText, canCancelEvent, deadlineHtml, isLateEventCancel, rejectionReasonText, timeLeft,
 } from '../utils/bookingRequest.js';
+import { showAlert, askConfirm } from '../utils/dialog.js';
 
 const eventWhen = (exp) => (exp?.date
   ? `${formatExperienceDate(exp.date, exp.timezone)} ${formatExperienceTime(exp.date, exp.timezone)}` : '');
@@ -20,13 +21,12 @@ const eventWhen = (exp) => (exp?.date
 const claimHtml = (claim) => {
   const exp = claim.experience_id;
   if (!exp) return '';
-  const minutes = Math.max(1, Math.round((new Date(claim.claim_expires_at) - Date.now()) / 60000));
   return `
     <div class="booking-card">
       <div class="booking-card-header"><h3>${escapeHtml(exp.title)}</h3></div>
       <div class="booking-card-body">
         <p>${eventWhen(exp)}</p>
-        <p class="booking-deadline">${escapeHtml(i18n.t('eventRequest.claimNotice').replace('{n}', claim.num_spots_requested).replace('{left}', minutes))}</p>
+        <p class="booking-deadline">${escapeHtml(i18n.t('eventRequest.claimNotice').replace('{n}', claim.num_spots_requested).replace('{left}', timeLeft(claim.claim_expires_at)))}</p>
       </div>
       <div class="booking-card-actions">
         <a class="btn btn-primary btn-sm" data-link href="/experiences/${exp._id}/waitlist/${claim._id}/claim">${i18n.t('experience.confirmSpotBtn')}</a>
@@ -64,12 +64,12 @@ const ExperienceMyBookingsPage = {
     if (!auth.isLoggedIn()) return;
 
     window.cancelExperienceBooking = async (id, late) => {
-      if (!confirm(i18n.t(late === '1' ? 'eventRequest.cancelLateConfirm' : 'experience.cancelConfirm'))) return;
+      if (!await askConfirm(i18n.t(late === '1' ? 'eventRequest.cancelLateConfirm' : 'experience.cancelConfirm'))) return;
       try {
         await api.post(`/experience-bookings/${id}/cancel`);
         await this.loadBookings();
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + bookingErrorText(error));
+        await showAlert(i18n.t('common.errorPrefix') + bookingErrorText(error));
       }
     };
 

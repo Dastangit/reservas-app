@@ -2,6 +2,8 @@ import api from '../api.js';
 import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
+import { statusLabel } from '../utils/statusLabel.js';
+import { showAlert, askConfirm } from '../utils/dialog.js';
 
 const OrganizerRecurrencesPage = {
   async render() {
@@ -34,17 +36,17 @@ const OrganizerRecurrencesPage = {
         await api.post(`/organizer/recurrences/${id}/pause`);
         await this.load();
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
     window.endRecurrence = async (id) => {
-      if (!confirm(i18n.t('organizer.endSeriesConfirm'))) return;
+      if (!await askConfirm(i18n.t('organizer.endSeriesConfirm'))) return;
       try {
         await api.post(`/organizer/recurrences/${id}/end`);
         await this.load();
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
@@ -67,11 +69,11 @@ const OrganizerRecurrencesPage = {
           <div class="property-info">
             <h3>${escapeHtml(r.title)}</h3>
             <p style="font-size:var(--fs-xs);color:var(--text-light);">
-              ${escapeHtml(r.occurrences_generated || 0)} ${i18n.t('organizer.occurrencesGeneratedSuffix')} · ${i18n.t('booking.statusLabel')} ${escapeHtml(r.status)}
+              ${escapeHtml(r.occurrences_generated || 0)} ${i18n.t('organizer.occurrencesGeneratedSuffix')} · ${i18n.t('booking.statusLabel')} ${escapeHtml(statusLabel('statusLabel.experience', r.status))}
             </p>
           </div>
           <div class="property-actions">
-            <a href="/organizer/recurrences/${r._id}/occurrences" data-link class="btn btn-outline btn-sm">${i18n.t('organizer.viewOccurrencesBtn')}</a>
+            <a href="/organizer/experiences?recurrence=${r._id}" data-link class="btn btn-outline btn-sm">${i18n.t('organizer.viewOccurrencesBtn')}</a>
             ${r.status === 'active' ? `<button class="btn btn-outline btn-sm" data-action="pauseRecurrence" data-arg="${r._id}">${i18n.t('organizer.pauseBtn')}</button>` : ''}
             ${r.status !== 'ended' ? `<button class="btn btn-danger btn-sm" data-action="endRecurrence" data-arg="${r._id}">${i18n.t('organizer.endBtn')}</button>` : ''}
           </div>

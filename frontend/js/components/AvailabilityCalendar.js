@@ -10,6 +10,9 @@ import i18n from '../i18n.js';
 
 const t = (key) => i18n.t(key);
 
+// Primer dia de la semana: domingo en ingles, lunes en espanol y frances.
+const weekStart = () => (i18n.currentLang === 'en' ? 0 : 1);
+
 // Nombres de mes y dia en el idioma activo (Intl), en vez de listas fijas en espanol.
 const monthName = (year, month) => {
   const name = new Date(year, month, 1).toLocaleDateString(i18n.currentLang, { month: 'long' });
@@ -17,7 +20,7 @@ const monthName = (year, month) => {
 };
 const weekdayNames = () => [0, 1, 2, 3, 4, 5, 6].map((i) => (
   // 2023-01-01 fue domingo
-  new Date(2023, 0, 1 + i).toLocaleDateString(i18n.currentLang, { weekday: 'short' }).slice(0, 2)
+  new Date(2023, 0, 1 + weekStart() + i).toLocaleDateString(i18n.currentLang, { weekday: 'short' }).slice(0, 2)
 ));
 const REASONS = ['maintenance', 'personal', 'external_booking', 'other'];
 const reasonLabel = (reason) => (REASONS.includes(reason) ? t(`calendar.reason.${reason}`) : reason);
@@ -120,16 +123,20 @@ const AvailabilityCalendar = {
 
   renderMonth(year, month, today, maxDate) {
     const firstDay = new Date(year, month, 1);
-    const startWeekday = firstDay.getDay();
+    const startWeekday = (firstDay.getDay() - weekStart() + 7) % 7;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const { selectionStart } = this._state;
 
     let cells = '';
-    for (let i = 0; i < startWeekday; i++) {
+    // Las semanas que ya pasaron enteras no se pintan (dejaban filas vacias).
+    const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+    const skip = isCurrentMonth ? Math.floor((startWeekday + today.getDate() - 1) / 7) * 7 : 0;
+
+    for (let i = skip; i < startWeekday; i++) {
       cells += '<div class="avail-day avail-day-empty"></div>';
     }
 
-    for (let d = 1; d <= daysInMonth; d++) {
+    for (let d = Math.max(1, skip - startWeekday + 1); d <= daysInMonth; d++) {
       const date = new Date(year, month, d);
 
       // No tiene sentido mostrar días ya pasados como si fueran una celda

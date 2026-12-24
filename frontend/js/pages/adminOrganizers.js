@@ -3,6 +3,7 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { statusLabel } from '../utils/statusLabel.js';
+import { showAlert, askConfirm, askText } from '../utils/dialog.js';
 
 const AdminOrganizersPage = {
   async render() {
@@ -18,10 +19,10 @@ const AdminOrganizersPage = {
           <h1>${t('admin.organizersTitle')}</h1>
 
           <div class="dashboard-tabs">
-            <button class="tab-btn active" data-action="filterOrganizers" data-arg="">${t('dashboard.all')}</button>
+            <button class="tab-btn active" data-action="filterOrganizers" data-arg="">${t('statusLabel.tabs.peopleAll')}</button>
             <button class="tab-btn" data-action="filterOrganizers" data-arg="pending">${t('dashboard.pending')}</button>
-            <button class="tab-btn" data-action="filterOrganizers" data-arg="approved">${t('dashboard.approved')}</button>
-            <button class="tab-btn" data-action="filterOrganizers" data-arg="rejected">${t('booking.statusRejected')}</button>
+            <button class="tab-btn" data-action="filterOrganizers" data-arg="approved">${t('statusLabel.tabs.peopleApproved')}</button>
+            <button class="tab-btn" data-action="filterOrganizers" data-arg="rejected">${t('statusLabel.tabs.peopleRejected')}</button>
           </div>
 
           <div id="organizers-list">
@@ -46,28 +47,28 @@ const AdminOrganizersPage = {
         await api.post(`/admin/organizers/${id}/approve`);
         await this.load('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
     window.rejectOrganizerAdmin = async (id) => {
-      const reason = prompt(i18n.t('admin.enterRejectionReason'));
+      const reason = await askText(i18n.t('admin.enterRejectionReason'));
       if (reason === null) return;
       try {
         await api.post(`/admin/organizers/${id}/reject`, { reason });
         await this.load('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
     window.suspendOrganizerAdmin = async (id) => {
-      if (!confirm(i18n.t('admin.suspendOrganizerConfirm'))) return;
+      if (!await askConfirm(i18n.t('admin.suspendOrganizerConfirm'))) return;
       try {
         await api.post(`/admin/organizers/${id}/suspend`);
         await this.load('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
@@ -76,17 +77,17 @@ const AdminOrganizersPage = {
         await api.post(`/admin/organizers/${id}/reactivate`);
         await this.load('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 
     window.deleteOrganizerAdmin = async (id) => {
-      if (!confirm(i18n.t('admin.deleteOrganizerConfirm'))) return;
+      if (!await askConfirm(i18n.t('admin.deleteOrganizerConfirm'))) return;
       try {
         await api.delete(`/admin/organizers/${id}`);
         await this.load('');
       } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
+        await showAlert(i18n.t('common.errorPrefix') + error.message);
       }
     };
 

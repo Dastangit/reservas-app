@@ -4,6 +4,9 @@ import auth from '../auth.js';
 import i18n from '../i18n.js';
 import { escapeHtml } from '../utils/escape.js';
 import { formatPlace } from '../utils/places.js';
+import { loadPendingCounts } from '../components/Header.js';
+import { panelLinks } from '../components/PanelLinks.js';
+import { showAlert, askText } from '../utils/dialog.js';
 
 const AdminDashboardPage = {
   async render() {
@@ -37,12 +40,7 @@ const AdminDashboardPage = {
             </div>
           </div>
           
-          <div class="dashboard-actions">
-            <a href="/admin/properties" data-link class="btn btn-primary">${t('admin.manageProperties')}</a>
-            <a href="/admin/users" data-link class="btn btn-outline">${t('admin.manageHosts')}</a>
-            <a href="/admin/bookings" data-link class="btn btn-outline">${t('admin.manageBookings')}</a>
-            <a href="/admin/feedback" data-link class="btn btn-outline">${t('admin.viewFeedback')}</a>
-          </div>
+          ${panelLinks('admin')}
           
           <div class="pending-section">
             <h2>${t('admin.pendingHostApprovals')}</h2>
@@ -65,6 +63,7 @@ const AdminDashboardPage = {
   async init() {
     if (!auth.isLoggedIn() || !auth.isAdmin()) return;
     const t = (key) => i18n.t(key);
+    loadPendingCounts();
 
     try {
       const [dashRes, hostsRes, propsRes] = await Promise.all([
@@ -117,22 +116,22 @@ const AdminDashboardPage = {
       window.approveHost = async (id) => {
         try {
           await api.post(`/admin/hosts/${id}/approve`);
-          alert(i18n.t('admin.hostApproved'));
+          await showAlert(i18n.t('admin.hostApproved'));
           window.location.reload();
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          await showAlert(i18n.t('common.errorPrefix') + error.message);
         }
       };
 
       window.rejectHost = async (id) => {
-        const reason = prompt(i18n.t('admin.enterRejectionReason'));
+        const reason = await askText(i18n.t('admin.enterRejectionReason'));
         if (reason !== null) {
           try {
             await api.post(`/admin/hosts/${id}/reject`, { reason });
-            alert(i18n.t('admin.hostRejected'));
+            await showAlert(i18n.t('admin.hostRejected'));
             window.location.reload();
           } catch (error) {
-            alert(i18n.t('common.errorPrefix') + error.message);
+            await showAlert(i18n.t('common.errorPrefix') + error.message);
           }
         }
       };
@@ -140,22 +139,22 @@ const AdminDashboardPage = {
       window.approveProperty = async (id) => {
         try {
           await api.post(`/admin/properties/${id}/approve`);
-          alert(i18n.t('admin.propertyApproved'));
+          await showAlert(i18n.t('admin.propertyApproved'));
           window.location.reload();
         } catch (error) {
-          alert(i18n.t('common.errorPrefix') + error.message);
+          await showAlert(i18n.t('common.errorPrefix') + error.message);
         }
       };
 
       window.rejectProperty = async (id) => {
-        const reason = prompt(i18n.t('admin.enterRejectionReason'));
+        const reason = await askText(i18n.t('admin.enterRejectionReason'));
         if (reason !== null) {
           try {
             await api.post(`/admin/properties/${id}/reject`, { reason });
-            alert(i18n.t('admin.propertyRejected'));
+            await showAlert(i18n.t('admin.propertyRejected'));
             window.location.reload();
           } catch (error) {
-            alert(i18n.t('common.errorPrefix') + error.message);
+            await showAlert(i18n.t('common.errorPrefix') + error.message);
           }
         }
       };
