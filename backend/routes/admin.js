@@ -11,10 +11,11 @@ const {
   getPasswordResetRequests, getPasswordResetDeliveryLinks,
   getOrganizers, approveOrganizer, rejectOrganizer, suspendOrganizer, reactivateOrganizer, deleteOrganizer,
   getPendingExperiences, approveExperience, rejectExperience,
-  getAllExperienceBookings, approveExperienceBooking, rejectExperienceBooking,
+  getAllExperienceBookings,
   getExperienceBookingOrganizerWhatsAppLink, getExperienceBookingTouristContactLinks,
   getPendingCounts,
 } = require('../controllers/adminController');
+const { approveExperienceBooking, rejectExperienceBooking } = require('../controllers/experienceBookingController');
 const {
   getCommissions, registerPayment, waiveCommission, adjustCommission, getOwnerWhatsAppLink,
 } = require('../controllers/commissionController');

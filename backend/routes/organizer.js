@@ -6,6 +6,7 @@ const {
   getMyRecurrences, createRecurrence, updateRecurrence, pauseRecurrence, endRecurrence,
   getRecurrenceOccurrences,
 } = require('../controllers/organizerController');
+const { approveExperienceBooking, rejectExperienceBooking } = require('../controllers/experienceBookingController');
 const { protect, authorize, requireApproved, requireWhatsapp } = require('../middleware/auth');
 const { setTenant } = require('../middleware/tenant');
 const validate = require('../middleware/validate');
@@ -48,6 +49,8 @@ router.post('/experiences', requireWhatsapp, [
 router.put('/experiences/:id', updateValidators, validate, updateExperience);
 
 router.get('/experience-bookings', getOrganizerExperienceBookings);
+router.post('/experience-bookings/:id/approve', approveExperienceBooking);
+router.post('/experience-bookings/:id/reject', rejectExperienceBooking);
 router.post('/experience-bookings/:id/complete', completeExperienceBooking);
 
 // Excursiones recurrentes

@@ -74,10 +74,19 @@ const experienceBookingSchema = new mongoose.Schema({
       default: 'es',
     },
   },
-  // Plazo para que el admin apruebe -- NO es un plazo de pago (no hay pago
-  // de por medio). Si se vence sin aprobacion, se libera el cupo
-  // automaticamente via holdExpiry.js. = created_at + 24h.
+  // Hasta cuando puede responder el organizador (utils/bookingRules.js
+  // responseDeadline); sin respuesta, jobs/holdExpiry.js la caduca.
+  respond_by: Date,
+  // Plazo de las reservas anteriores a respond_by (24 h desde que se crearon).
   hold_expires_at: Date,
+  // Si ocupa plazas en Experience.current_participants: la aceptada siempre, y
+  // la pendiente solo si viene de la lista de espera (o es anterior al campo).
+  holds_spots: Boolean,
+  cancelled_by: { type: String, enum: ['tourist', 'organizer', 'admin', 'system'] },
+  // Cancelada por el cliente con menos de 24 h: media marca.
+  late_cancel: Boolean,
+  // Recordatorio 48 h antes con la opcion de cancelar gratis.
+  reminder_sent_at: Date,
   // Cuando jobs/commissionCron.js creo (o descarto) la deuda del 10 % de esta
   // reserva completada. Evita crearla dos veces.
   commission_at: Date,
@@ -98,6 +107,7 @@ const experienceBookingSchema = new mongoose.Schema({
   approved_at: Date,
   rejection_reason: String,
   admin_notes: String,
+  organizer_notes: String,
 }, {
   timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
 });
@@ -106,6 +116,7 @@ experienceBookingSchema.index({ tenant_id: 1, status: 1 });
 experienceBookingSchema.index({ status: 1, commission_at: 1 });
 experienceBookingSchema.index({ experience_id: 1 });
 experienceBookingSchema.index({ organizer_id: 1 });
-experienceBookingSchema.index({ status: 1, hold_expires_at: 1 });
+experienceBookingSchema.index({ status: 1, respond_by: 1 });
+experienceBookingSchema.index({ tourist_id: 1, status: 1 });
 
 module.exports = mongoose.model('ExperienceBooking', experienceBookingSchema);

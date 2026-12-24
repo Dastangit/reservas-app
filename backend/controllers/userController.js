@@ -1,6 +1,6 @@
 const User = require('../models/User');
 const { touristStanding, touristUsage } = require('../utils/touristReputation');
-const { hostResponseStats } = require('../utils/ownerReputation');
+const { ownerResponseStats } = require('../utils/ownerReputation');
 const { parsePagination } = require('../utils/helpers');
 const { normalizePhone, isValidPhone, PHONE_FORMAT_ERROR } = require('../utils/phone');
 const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
@@ -125,8 +125,8 @@ exports.getUsers = async (req, res, next) => {
 };
 
 // Recuadro «Tu cuenta»: cada persona ve siempre su propio nivel, limites y
-// marcas (cliente) o su tasa de respuesta (anfitrion). El 10 % del dueno sale
-// de /commissions/my. Los eventos aun no los acepta el organizador (paso 3b).
+// marcas (cliente) o su tasa de respuesta (anfitrion u organizador). El 10 % del
+// dueno sale de /commissions/my.
 exports.getMyStanding = async (req, res, next) => {
   try {
     const { _id: id, role } = req.user;
@@ -136,8 +136,8 @@ exports.getMyStanding = async (req, res, next) => {
         touristStanding(id, req.tenantId), touristUsage(id, req.tenantId),
       ]);
       Object.assign(data, standing, { used });
-    } else if (role === 'host') {
-      data.response = await hostResponseStats(id, req.tenantId);
+    } else if (role === 'host' || role === 'organizer') {
+      data.response = await ownerResponseStats(id, req.tenantId, role);
     }
     res.json({ success: true, data });
   } catch (error) {

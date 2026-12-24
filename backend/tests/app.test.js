@@ -212,7 +212,7 @@ describe('Experiences module', () => {
     const adminController = require('../controllers/adminController');
     expect(typeof adminController.approveOrganizer).toBe('function');
     expect(typeof adminController.approveExperience).toBe('function');
-    expect(typeof adminController.approveExperienceBooking).toBe('function');
+    expect(typeof require('../controllers/experienceBookingController').approveExperienceBooking).toBe('function');
     expect(typeof require('../controllers/commissionController').getCommissions).toBe('function');
   });
 

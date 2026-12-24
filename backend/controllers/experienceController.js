@@ -5,6 +5,13 @@ const { promoteNextWaitlistEntry } = require('../utils/experienceWaitlist');
 const { parsePagination } = require('../utils/helpers');
 const { findDestination, looseRegex } = require('../utils/destination');
 const { normalizeCurrency } = require('../utils/currencies');
+const { responseDeadline, isLateCancel } = require('../utils/bookingRules');
+const { requestLimitError, recordFault } = require('../utils/touristReputation');
+const { notifyAdmins } = require('../utils/pushNotifications');
+const {
+  pushToExperienceUser, releaseSpots, holdsSpots, transitionExperienceBooking,
+  withoutTouristContact, withOrganizerContact, ORGANIZER_CONTACT_FIELDS,
+} = require('../utils/experienceBookings');
 
 // Filtro de lugar: el pais exacto y la ciudad (sin tildes).
 function experiencePlaceFilter({ country, city, conflict }) {
@@ -15,9 +22,8 @@ function experiencePlaceFilter({ country, city, conflict }) {
   return filter;
 }
 
-// Una reserva de excursion no cuesta nada y retiene cupos 24 h: se limita cuantas
-// pendientes puede tener un turista y cuantos cupos pide de una vez.
-const MAX_PENDING_EXPERIENCE_BOOKINGS = 3;
+// Cuantos cupos se piden de una vez (las solicitudes a la vez las limita
+// utils/touristReputation.js, junto con los alojamientos).
 const MAX_SPOTS_PER_BOOKING = 20;
 
 const INTERNAL_FIELDS = ['admin_notes', 'rejection_reason', 'suspended', 'suspension_reason', 'suspended_at'];
@@ -161,10 +167,18 @@ exports.getExperienceById = async (req, res, next) => {
   }
 };
 
-// Reserva cupos -- sin fee de plataforma (se decidió no cobrar dos veces al
-// cliente). Entra directo a pending_approval. El cupo se descuenta
-// atómicamente al reservar, no al aprobar, para evitar overselling; si el
-// admin no aprueba en 24h, jobs/holdExpiry.js libera el cupo automáticamente.
+// Aviso al organizador (y al admin, sin datos del cliente: tambien va a Telegram).
+function announceRequest(booking) {
+  pushToExperienceUser(booking.organizer_id, 'new_request', '/organizer/bookings');
+  const body = `Solicitud ${String(booking._id).slice(-6)}; la acepta el organizador.`;
+  notifyAdmins(booking.tenant_id, {
+    title: 'Nueva solicitud de evento', body, telegramBody: body, url: '/admin/experience-bookings',
+  });
+}
+
+// Solicitud de plazas: gratis y sin ocupar cupo. La acepta el organizador
+// (experienceBookingController), y ahi se ocupan las plazas de forma atomica;
+// si no responde en su plazo, jobs/holdExpiry.js la caduca.
 exports.createExperienceBooking = async (req, res, next) => {
   try {
     const { payment_info: rawPaymentInfo, tourist_data } = req.body;
@@ -187,39 +201,16 @@ exports.createExperienceBooking = async (req, res, next) => {
     }
     const { payment_info, num_spots } = built;
 
-    const pendingCount = await ExperienceBooking.countDocuments({
-      tourist_id: req.user._id,
-      status: 'pending_approval',
-    });
-    if (pendingCount >= MAX_PENDING_EXPERIENCE_BOOKINGS) {
-      return res.status(429).json({
-        success: false,
-        error: 'You have too many bookings waiting for approval. Wait for them or cancel one first.',
-      });
-    }
+    const limitError = await requestLimitError(req.user._id, req.tenantId);
+    if (limitError) return res.status(429).json({ success: false, ...limitError });
 
-    // Incremento atómico -- solo si no se excede max_participants. Evita
-    // overselling en reservas simultáneas para el mismo último cupo.
-    const updatedExperience = await Experience.findOneAndUpdate(
-      {
-        _id: experience._id,
-        tenant_id: req.tenantId,
-        $expr: { $lte: [{ $add: ['$current_participants', num_spots] }, '$max_participants'] },
-      },
-      { $inc: { current_participants: num_spots } },
-      { returnDocument: 'after' }
-    );
-
-    if (!updatedExperience) {
+    if (experience.current_participants + num_spots > experience.max_participants) {
       return res.status(409).json({
         success: false,
         error: 'NOT_ENOUGH_SPOTS',
-        message: 'No hay suficientes cupos disponibles. Podés unirte a la lista de espera.',
+        message: 'No hay suficientes cupos disponibles. Puedes unirte a la lista de espera.',
       });
     }
-
-    const hold_expires_at = new Date();
-    hold_expires_at.setHours(hold_expires_at.getHours() + 24);
 
     const booking = await ExperienceBooking.create({
       tenant_id: req.tenantId,
@@ -229,7 +220,8 @@ exports.createExperienceBooking = async (req, res, next) => {
       num_spots,
       payment_info,
       tourist_data: pickTouristData(tourist_data),
-      hold_expires_at,
+      respond_by: responseDeadline(experience.date),
+      holds_spots: false,
       status: 'pending_approval',
       status_history: [{ status: 'pending_approval', changed_at: new Date(), changed_by: 'system' }],
     });
@@ -238,10 +230,12 @@ exports.createExperienceBooking = async (req, res, next) => {
       success: true,
       data: {
         booking_id: booking._id,
-        hold_expires_at: booking.hold_expires_at,
+        respond_by: booking.respond_by,
         num_spots: booking.num_spots,
       },
     });
+
+    announceRequest(booking);
   } catch (error) {
     next(error);
   }
@@ -309,9 +303,20 @@ exports.getMyExperienceBookings = async (req, res, next) => {
       tourist_id: req.user._id,
     })
       .populate('experience_id', 'title date timezone location images')
+      .populate('organizer_id', ORGANIZER_CONTACT_FIELDS)
       .sort({ created_at: -1 });
+    // Plazas de la lista de espera apartadas para el, por si no le llego el aviso.
+    const claims = await ExperienceWaitlist.find({
+      tenant_id: req.tenantId,
+      tourist_id: req.user._id,
+      status: 'notified',
+      claim_expires_at: { $gt: new Date() },
+    }).select('experience_id num_spots_requested claim_expires_at').populate('experience_id', 'title date timezone');
 
-    res.json({ success: true, data: { bookings, count: bookings.length } });
+    res.json({
+      success: true,
+      data: { bookings: bookings.map(withOrganizerContact), count: bookings.length, claims },
+    });
   } catch (error) {
     next(error);
   }
@@ -325,7 +330,7 @@ exports.getExperienceBookingById = async (req, res, next) => {
     })
       .populate('experience_id', 'title date timezone location images')
       .populate('tourist_id', 'name email')
-      .populate('organizer_id', 'name email');
+      .populate('organizer_id', ORGANIZER_CONTACT_FIELDS);
 
     if (!booking) {
       return res.status(404).json({ success: false, error: 'Booking not found' });
@@ -340,13 +345,17 @@ exports.getExperienceBookingById = async (req, res, next) => {
       return res.status(403).json({ success: false, error: 'Not authorized' });
     }
 
-    res.json({ success: true, data: { booking } });
+    let data = booking;
+    if (req.user.role !== 'admin') {
+      const isOrganizer = booking.organizer_id._id.toString() === req.user._id.toString();
+      data = isOrganizer ? withoutTouristContact(booking) : withOrganizerContact(booking);
+    }
+    res.json({ success: true, data: { booking: data } });
   } catch (error) {
     next(error);
   }
 };
 
-// Cancela la reserva y devuelve los cupos al contador de la excursión.
 // Reclama un cupo liberado por la lista de espera dentro de la ventana de
 // tiempo asignada (ver promoteNextWaitlistEntry). El cupo ya fue reservado
 // atomicamente al momento de promover -- aca solo se valida el reclamo y se
@@ -396,6 +405,9 @@ exports.claimWaitlistSpot = async (req, res, next) => {
       });
     }
 
+    const limitError = await requestLimitError(req.user._id, req.tenantId);
+    if (limitError) return res.status(429).json({ success: false, ...limitError });
+
     // Se marca reclamado de forma atomica antes de crear la reserva: si el
     // cron lo vencio en paralelo, no se crea una reserva sobre un cupo liberado.
     const claimed = await ExperienceWaitlist.updateOne(
@@ -406,9 +418,6 @@ exports.claimWaitlistSpot = async (req, res, next) => {
       return res.status(410).json({ success: false, error: 'Claim window expired' });
     }
 
-    const hold_expires_at = new Date();
-    hold_expires_at.setHours(hold_expires_at.getHours() + 24);
-
     const booking = await ExperienceBooking.create({
       tenant_id: req.tenantId,
       experience_id: experience._id,
@@ -417,56 +426,65 @@ exports.claimWaitlistSpot = async (req, res, next) => {
       num_spots,
       payment_info,
       tourist_data: pickTouristData(tourist_data),
-      hold_expires_at,
+      respond_by: responseDeadline(experience.date),
+      holds_spots: true,
       status: 'pending_approval',
       status_history: [{ status: 'pending_approval', changed_at: new Date(), changed_by: 'system' }],
     });
 
     res.status(201).json({
       success: true,
-      data: { booking_id: booking._id, hold_expires_at: booking.hold_expires_at, num_spots: booking.num_spots },
+      data: { booking_id: booking._id, respond_by: booking.respond_by, num_spots: booking.num_spots },
     });
+
+    announceRequest(booking);
   } catch (error) {
     next(error);
   }
 };
 
+// «Ya no voy»: el cliente cancela gratis hasta que empieza el evento. Con la
+// reserva aceptada y menos de 24 h, cuenta media marca.
 exports.cancelExperienceBooking = async (req, res, next) => {
   try {
     const booking = await ExperienceBooking.findOne({
       _id: req.params.id,
       tenant_id: req.tenantId,
       tourist_id: req.user._id,
-    });
+    }).populate('experience_id', 'date');
 
     if (!booking) {
       return res.status(404).json({ success: false, error: 'Booking not found' });
     }
 
-    if (!['pending_approval', 'approved'].includes(booking.status)) {
+    const now = new Date();
+    const eventDate = booking.experience_id?.date;
+    const wasApproved = booking.status === 'approved';
+    const cancellable = booking.status === 'pending_approval'
+      || (wasApproved && (!eventDate || now < eventDate));
+    if (!cancellable) {
       return res.status(400).json({ success: false, error: 'Cannot cancel booking in current status' });
     }
 
+    const late = Boolean(wasApproved && eventDate && isLateCancel(eventDate, now));
     // Atomico: dos cancelaciones simultaneas liberaban los cupos dos veces.
-    const result = await ExperienceBooking.updateOne(
-      { _id: booking._id, status: { $in: ['pending_approval', 'approved'] } },
-      {
-        $set: { status: 'cancelled' },
-        $push: { status_history: { status: 'cancelled', changed_at: new Date(), changed_by: String(req.user._id) } },
-      },
+    const done = await transitionExperienceBooking(
+      booking._id, booking.status, { status: 'cancelled', cancelled_by: 'tourist', late_cancel: late }, req.user._id,
     );
-    if (result.modifiedCount !== 1) {
+    if (!done) {
       return res.status(409).json({ success: false, error: 'Booking status changed, reload and try again' });
     }
 
-    await Experience.findOneAndUpdate(
-      { _id: booking.experience_id, tenant_id: req.tenantId },
-      { $inc: { current_participants: -booking.num_spots } }
-    );
+    const experienceId = booking.experience_id?._id;
+    if (experienceId && holdsSpots(booking)) {
+      await releaseSpots(req.tenantId, experienceId, booking.num_spots);
+      await promoteNextWaitlistEntry(req.tenantId, experienceId);
+    }
+    if (late) await recordFault(req.user._id, req.tenantId, 0.5, now);
 
-    await promoteNextWaitlistEntry(req.tenantId, booking.experience_id);
+    res.json({ success: true, data: { booking_id: booking._id, status: 'cancelled', late_cancel: late } });
 
-    res.json({ success: true, data: { booking_id: booking._id, status: 'cancelled' } });
+    if (wasApproved) pushToExperienceUser(booking.organizer_id, 'tourist_cancelled', '/organizer/bookings');
   } catch (error) {
     next(error);
   }

@@ -4,7 +4,9 @@ const User = require('../models/User');
 const { notifyAdmins, notifyUser } = require('../utils/pushNotifications');
 const { withPropertyLock } = require('../utils/propertyLock');
 const { DATE_BLOCKING_STATUSES, responseDeadline, isLateCancel } = require('../utils/bookingRules');
-const { touristStanding, touristUsage, recordFault } = require('../utils/touristReputation');
+const {
+  touristStanding, touristUsage, pendingStandings, requestLimitError, recordFault,
+} = require('../utils/touristReputation');
 const {
   sendBookingConfirmation, sendBookingApproved, sendBookingRejected, sendHostBookingNotification,
 } = require('../utils/email');
@@ -100,24 +102,8 @@ exports.createBooking = async (req, res, next) => {
     }
 
     // Limites segun la reputacion del cliente (utils/bookingRules.js).
-    const [standing, usage] = await Promise.all([
-      touristStanding(req.user._id, req.tenantId),
-      touristUsage(req.user._id, req.tenantId),
-    ]);
-    if (usage.pending >= standing.limits.pending) {
-      return res.status(429).json({
-        success: false,
-        code: 'request_limit',
-        error: 'You have too many pending requests. Wait for an answer or cancel one before creating another.',
-      });
-    }
-    if (usage.accepted >= standing.limits.accepted) {
-      return res.status(429).json({
-        success: false,
-        code: 'accepted_limit',
-        error: 'You already have as many upcoming bookings as your account allows. Complete or cancel one first.',
-      });
-    }
+    const limitError = await requestLimitError(req.user._id, req.tenantId);
+    if (limitError) return res.status(429).json({ success: false, ...limitError });
 
     if (Number(num_guests) > property.max_guests) {
       return res.status(400).json({ success: false, error: 'Too many guests' });
@@ -302,15 +288,7 @@ exports.getHostBookings = async (req, res, next) => {
       .sort({ created_at: -1 });
 
     // Antes de aceptar, el anfitrion ve si el cliente es nuevo o cumplidor.
-    const pendingTourists = [...new Set(bookings
-      .filter((b) => b.status === 'pending_approval' && b.tourist_id)
-      .map((b) => String(b.tourist_id._id || b.tourist_id)))];
-    const standings = new Map(await Promise.all(pendingTourists.map(async (id) => {
-      const shown = await touristStanding(id, req.tenantId);
-      delete shown.limits;
-      delete shown.marks_expire_at;
-      return [id, shown];
-    })));
+    const standings = await pendingStandings(bookings, req.tenantId);
     const data = bookings.map((b) => {
       const item = withContactForHost(b);
       const touristId = String(b.tourist_id?._id || b.tourist_id);
@@ -454,11 +432,10 @@ exports.approveBooking = async (req, res, next) => {
     }
 
     const touristId = booking.tourist_id._id;
-    const standing = await touristStanding(touristId, req.tenantId);
-    const acceptedNow = await Booking.countDocuments({
-      tenant_id: req.tenantId, tourist_id: touristId, status: 'approved', check_out: { $gt: new Date() },
-    });
-    if (acceptedNow >= standing.limits.accepted) {
+    const [standing, usage] = await Promise.all([
+      touristStanding(touristId, req.tenantId), touristUsage(touristId, req.tenantId),
+    ]);
+    if (usage.accepted >= standing.limits.accepted) {
       return res.status(409).json({
         success: false,
         code: 'tourist_limit',

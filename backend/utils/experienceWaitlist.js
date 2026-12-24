@@ -1,5 +1,6 @@
 const Experience = require('../models/Experience');
 const ExperienceWaitlist = require('../models/ExperienceWaitlist');
+const { takeSpots, releaseSpots, pushToExperienceUser } = require('./experienceBookings');
 
 // Nunca mas de 2h, y nunca mas de la mitad del tiempo que falta para que
 // empiece la excursion. Si falta menos de 1h, no se promueve automatico
@@ -12,13 +13,14 @@ function computeClaimWindowMs(experienceDate) {
 }
 
 // Al liberarse cupos (rechazo, cancelacion, hold vencido, reclamo vencido),
-// reserva el cupo atomicamente para el siguiente en la lista de espera y le
+// reserva el cupo atomicamente para el siguiente en la lista de espera, le avisa y le
 // da una ventana de tiempo para reclamarlo via POST /waitlist/:id/claim.
 // El incremento de current_participants pasa ACA (no en claimWaitlistSpot)
 // para que nadie mas pueda robarse el cupo mientras el candidato decide.
 async function promoteNextWaitlistEntry(tenantId, experienceId) {
   const experience = await Experience.findOne({ _id: experienceId, tenant_id: tenantId });
-  if (!experience) return null;
+  // Cancelada o en revision: no se podria reclamar la plaza.
+  if (!experience || !['active', 'full'].includes(experience.status)) return null;
 
   const next = await ExperienceWaitlist.findOne({
     tenant_id: tenantId,
@@ -31,24 +33,26 @@ async function promoteNextWaitlistEntry(tenantId, experienceId) {
   const claimWindowMs = computeClaimWindowMs(experience.date);
   if (claimWindowMs === null) return null; // no queda tiempo util antes de la excursion
 
-  const updatedExperience = await Experience.findOneAndUpdate(
+  const spots = next.num_spots_requested;
+  if (!await takeSpots(tenantId, experienceId, spots)) return null; // no alcanzan los cupos liberados
+
+  // Atomico: dos liberaciones a la vez no promueven dos veces a la misma persona.
+  const promoted = await ExperienceWaitlist.findOneAndUpdate(
+    { _id: next._id, status: 'waiting' },
     {
-      _id: experienceId,
-      tenant_id: tenantId,
-      $expr: { $lte: [{ $add: ['$current_participants', next.num_spots_requested] }, '$max_participants'] },
+      $set: {
+        status: 'notified', notified_at: new Date(), claim_expires_at: new Date(Date.now() + claimWindowMs),
+      },
     },
-    { $inc: { current_participants: next.num_spots_requested } },
-    { returnDocument: 'after' }
+    { returnDocument: 'after' },
   );
+  if (!promoted) {
+    await releaseSpots(tenantId, experienceId, spots);
+    return null;
+  }
 
-  if (!updatedExperience) return null; // no alcanzan los cupos liberados para este pedido
-
-  next.status = 'notified';
-  next.notified_at = new Date();
-  next.claim_expires_at = new Date(Date.now() + claimWindowMs);
-  await next.save();
-
-  return next;
+  pushToExperienceUser(promoted.tourist_id, 'waitlist', `/experiences/${experienceId}/waitlist/${promoted._id}/claim`);
+  return promoted;
 }
 
 module.exports = { computeClaimWindowMs, promoteNextWaitlistEntry };

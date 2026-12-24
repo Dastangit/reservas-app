@@ -6,6 +6,8 @@ const { generateOccurrences } = require('../utils/experienceRecurrence');
 const { sanitizeImages } = require('../utils/images');
 const { parseLocalDateTime, EXPERIENCE_TIMEZONE } = require('../utils/timezone');
 const { normalizeCountry } = require('../utils/countries');
+const { pendingStandings } = require('../utils/touristReputation');
+const { withoutTouristContact } = require('../utils/experienceBookings');
 const { prepareLocation } = require('../utils/geo');
 
 // Lista blanca de lo que un organizador puede enviar (antes se copiaba todo el
@@ -102,7 +104,10 @@ exports.updateExperience = async (req, res, next) => {
       allowedUpdates[field] !== undefined
       && JSON.stringify(allowedUpdates[field]) !== JSON.stringify(current[field])
     ));
-    if (changedReviewable && experience.current_participants === 0) {
+    // Una solicitud pendiente no ocupa plaza, pero tambien cuenta como reserva.
+    const hasBookings = changedReviewable && (experience.current_participants > 0
+      || Boolean(await ExperienceBooking.exists({ experience_id: experience._id, status: 'pending_approval' })));
+    if (changedReviewable && !hasBookings) {
       allowedUpdates.status = 'pending_approval';
     }
 
@@ -116,7 +121,7 @@ exports.updateExperience = async (req, res, next) => {
     if (changedReviewable) {
       notifyAdmins(req.tenantId, {
         title: 'Excursion editada por revisar',
-        body: `"${updated.title}" cambio su contenido${experience.current_participants > 0 ? ' (ya tiene reservas)' : ''}.`,
+        body: `"${updated.title}" cambio su contenido${hasBookings ? ' (ya tiene reservas)' : ''}.`,
         url: '/admin/experiences',
       });
     }
@@ -149,7 +154,15 @@ exports.getOrganizerExperienceBookings = async (req, res, next) => {
       .populate('experience_id', 'title date timezone')
       .sort({ created_at: -1 });
 
-    res.json({ success: true, data: { bookings, count: bookings.length } });
+    // Antes de aceptar ve si el cliente es nuevo o cumplidor, pero no su contacto.
+    const standings = await pendingStandings(bookings, req.tenantId);
+    const data = bookings.map((b) => {
+      const item = withoutTouristContact(b);
+      if (b.status === 'pending_approval') item.tourist_standing = standings.get(String(b.tourist_id));
+      return item;
+    });
+
+    res.json({ success: true, data: { bookings: data, count: data.length } });
   } catch (error) {
     next(error);
   }

@@ -140,6 +140,7 @@ describe('holdExpiry', () => {
     const update = jest.spyOn(Booking, 'updateOne');
     jest.spyOn(ExperienceBooking, 'find').mockReturnValue(selectable([]));
     jest.spyOn(ExperienceWaitlist, 'find').mockReturnValue(selectable([]));
+    jest.spyOn(Experience, 'find').mockReturnValue(selectable([]));
 
     await runHoldExpiry();
 

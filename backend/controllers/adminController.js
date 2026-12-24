@@ -8,7 +8,6 @@ const User = require('../models/User');
 const Commission = require('../models/Commission');
 const Experience = require('../models/Experience');
 const ExperienceBooking = require('../models/ExperienceBooking');
-const { promoteNextWaitlistEntry } = require('../utils/experienceWaitlist');
 const { normalizeServices, hasCompleteServices } = require('../utils/propertyServices');
 const { flagOfferChanges } = require('../utils/offerChanges');
 const { isValidPoint, prepareLocation } = require('../utils/geo');
@@ -1189,92 +1188,6 @@ exports.getAllExperienceBookings = async (req, res, next) => {
     res.json({
       success: true,
       data: { bookings, total_count, page, per_page: limit },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.approveExperienceBooking = async (req, res, next) => {
-  try {
-    const booking = await ExperienceBooking.findOne({
-      _id: req.params.id,
-      tenant_id: req.tenantId,
-    }).populate('experience_id', 'title date timezone').populate('tourist_id', 'email').populate('organizer_id', 'name email phone');
-
-    if (!booking) {
-      return res.status(404).json({ success: false, error: 'Booking not found' });
-    }
-
-    if (booking.status !== 'pending_approval') {
-      return res.status(400).json({ success: false, error: 'Booking is not pending approval' });
-    }
-
-    const set = { status: 'approved', approved_by: req.user._id, approved_at: new Date() };
-    if (req.body.notes) set.admin_notes = String(req.body.notes).slice(0, 2000);
-    const approved = await ExperienceBooking.updateOne(
-      { _id: booking._id, status: 'pending_approval' },
-      { $set: set, $push: { status_history: { status: 'approved', changed_at: new Date(), changed_by: String(req.user._id) } } },
-    );
-    if (approved.modifiedCount !== 1) {
-      return res.status(409).json({ success: false, error: 'Booking status changed, reload and try again' });
-    }
-
-    res.json({ success: true, data: { booking_id: booking._id, status: 'approved' } });
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'approve_experience_booking',
-      target_type: 'ExperienceBooking',
-      target_id: booking._id,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.rejectExperienceBooking = async (req, res, next) => {
-  try {
-    const booking = await ExperienceBooking.findOne({ _id: req.params.id, tenant_id: req.tenantId });
-
-    if (!booking) {
-      return res.status(404).json({ success: false, error: 'Booking not found' });
-    }
-
-    if (booking.status !== 'pending_approval') {
-      return res.status(400).json({ success: false, error: 'Booking is not pending approval' });
-    }
-
-    // Atomico: si el cron la vencio en paralelo, no se liberan los cupos dos veces.
-    const rejected = await ExperienceBooking.updateOne(
-      { _id: booking._id, status: 'pending_approval' },
-      {
-        $set: { status: 'rejected', rejection_reason: String(req.body.reason || '').slice(0, 2000) },
-        $push: { status_history: { status: 'rejected', changed_at: new Date(), changed_by: String(req.user._id) } },
-      },
-    );
-    if (rejected.modifiedCount !== 1) {
-      return res.status(409).json({ success: false, error: 'Booking status changed, reload and try again' });
-    }
-
-    // Libera los cupos que se habían descontado atómicamente al reservar.
-    await Experience.findOneAndUpdate(
-      { _id: booking.experience_id, tenant_id: req.tenantId },
-      { $inc: { current_participants: -booking.num_spots } }
-    );
-
-    await promoteNextWaitlistEntry(req.tenantId, booking.experience_id);
-
-    res.json({ success: true, data: { booking_id: booking._id, status: 'rejected' } });
-
-    logAdminAction({
-      tenant_id: req.tenantId,
-      admin_id: req.user._id,
-      action: 'reject_experience_booking',
-      target_type: 'ExperienceBooking',
-      target_id: booking._id,
-      metadata: { reason: req.body.reason },
     });
   } catch (error) {
     next(error);
