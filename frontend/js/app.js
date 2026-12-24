@@ -12,7 +12,6 @@ import PropertyDetailPage from './pages/propertyDetail.js';
 import BookingFormPage from './pages/bookingForm.js';
 import BookingConfirmationPage from './pages/bookingConfirmation.js';
 import BookingSummaryPage from './pages/bookingSummary.js';
-import PaymentCheckoutPage from './pages/paymentCheckout.js';
 import DashboardTouristPage from './pages/dashboardTourist.js';
 import ReviewFormPage from './pages/reviewForm.js';
 import FeedbackFormPage from './pages/feedbackForm.js';
@@ -32,7 +31,6 @@ import AdminUsersPage from './pages/adminUsers.js';
 import AdminSettingsPage from './pages/adminSettings.js';
 import AdminReportsPage from './pages/adminReports.js';
 import AdminAvailabilityPage from './pages/adminAvailability.js';
-import AdminOrphanedPaymentsPage from './pages/adminOrphanedPayments.js';
 import AdminCommissionsPage from './pages/adminCommissions.js';
 import OwnerCommissionsPage from './pages/ownerCommissions.js';
 import AdminPasswordResetsPage from './pages/adminPasswordResets.js';
@@ -136,11 +134,6 @@ router
     BookingSummaryPage._params = params;
     await renderPage(BookingSummaryPage);
   })
-  .addRoute('/payment/checkout', async (params) => {
-    if (!guard(['tourist'])) return;
-    PaymentCheckoutPage._params = params;
-    await renderPage(PaymentCheckoutPage);
-  })
   .addRoute('/dashboard', async (params) => {
     if (!guard(['tourist'])) return;
     DashboardTouristPage._params = params;
@@ -240,11 +233,6 @@ router
     if (!guard(['admin'])) return;
     AdminAvailabilityPage._params = params;
     await renderPage(AdminAvailabilityPage);
-  })
-  .addRoute('/admin/orphaned-payments', async (params) => {
-    if (!guard(['admin'])) return;
-    AdminOrphanedPaymentsPage._params = params;
-    await renderPage(AdminOrphanedPaymentsPage);
   })
   .addRoute('/admin/commissions', async (params) => {
     if (!guard(['admin'])) return;

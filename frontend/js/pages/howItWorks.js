@@ -80,13 +80,12 @@ const HowItWorksPage = {
             <p class="payment-intro">${i18n.t('pages.howItWorks.paymentIntro')}</p>
             <div class="payment-details">
               <div class="detail-card">
-                <h3>${i18n.t('pages.howItWorks.bookingFeeTitle')}</h3>
-                <p>${i18n.t('pages.howItWorks.bookingFeeDesc')}</p>
+                <h3>${i18n.t('pages.howItWorks.freeBookingTitle')}</h3>
+                <p>${i18n.t('pages.howItWorks.freeBookingDesc')}</p>
                 <ul>
-                  <li>${i18n.t('pages.howItWorks.bookingFeeSecures')}</li>
-                  <li>${i18n.t('pages.howItWorks.bookingFeeNonRefundable')}</li>
-                  <li>${i18n.t('pages.howItWorks.bookingFeeCrypto')}</li>
-                  <li>${i18n.t('pages.howItWorks.bookingFeeProcessed')}</li>
+                  <li>${i18n.t('pages.howItWorks.freeBookingNoFee')}</li>
+                  <li>${i18n.t('pages.howItWorks.freeBookingNothingOnline')}</li>
+                  <li>${i18n.t('pages.howItWorks.freeBookingCancel')}</li>
                 </ul>
               </div>
               <div class="detail-card">
@@ -95,6 +94,15 @@ const HowItWorksPage = {
                 <ul>
                   <li>${i18n.t('pages.howItWorks.remainderFull')}</li>
                   <li>${i18n.t('pages.howItWorks.remainderDaily')}</li>
+                </ul>
+              </div>
+              <div class="detail-card">
+                <h3>${i18n.t('pages.howItWorks.commissionTitle')}</h3>
+                <p>${i18n.t('pages.howItWorks.commissionDesc')}</p>
+                <ul>
+                  <li>${i18n.t('pages.howItWorks.commissionBase')}</li>
+                  <li>${i18n.t('pages.howItWorks.commissionDue')}</li>
+                  <li>${i18n.t('pages.howItWorks.commissionOverdue')}</li>
                 </ul>
               </div>
             </div>

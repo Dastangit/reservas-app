@@ -1822,12 +1822,6 @@ img[src="/assets/placeholder.svg"] {
   white-space: nowrap;
 }
 
-.fee-note {
-  font-size: var(--fs-sm);
-  color: var(--text-light);
-  margin-top: var(--space-sm);
-}
-
 .booking-help {
   display: flex;
   align-items: center;
@@ -3260,105 +3254,6 @@ img[src="/assets/placeholder.svg"] {
 /* ===== CALENDAR PAGE ===== */
 .calendar-page {
   padding: var(--space-2xl) 0;
-}
-
-/* ===== CHECKOUT ===== */
-.checkout-page {
-  padding: var(--space-2xl) 0;
-  min-height: calc(100vh - var(--header-height));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.checkout-info {
-  text-align: center;
-  padding: var(--space-2xl);
-  background: var(--background);
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  max-width: 480px;
-  margin: 0 auto;
-}
-
-/* .checkout-page es flex: sin ancho, el contenedor crecia hasta el texto
-   sin cortar de los botones y la tarjeta se salia de la pantalla en movil. */
-.checkout-page > .container {
-  width: 100%;
-  min-width: 0;
-}
-
-.checkout-methods .btn,
-.checkout-info .btn {
-  white-space: normal;
-}
-
-@media (max-width: 480px) {
-  .checkout-info {
-    padding: var(--space-lg) var(--space-md);
-  }
-}
-
-.checkout-summary {
-  text-align: left;
-  margin: var(--space-lg) 0;
-}
-
-.checkout-summary-name {
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-
-.checkout-summary-dates {
-  font-size: var(--fs-sm);
-  color: var(--text-light);
-  margin-bottom: var(--space-md);
-}
-
-.checkout-methods {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin: var(--space-lg) 0;
-  padding: 0;
-  border: 0;
-  text-align: left;
-}
-
-.checkout-methods legend {
-  font-weight: 600;
-  margin-bottom: var(--space-sm);
-  padding: 0;
-}
-
-/* Los dos metodos con el mismo peso; el elegido se marca con el coral. */
-.checkout-method {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 12px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-btn);
-  cursor: pointer;
-}
-
-.checkout-method input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--cta-fill);
-}
-
-.checkout-method:has(input:checked) {
-  border-color: var(--cta-fill);
-}
-
-.checkout-method small {
-  display: block;
-  font-size: var(--fs-sm);
-  color: var(--text-light);
 }
 
 .loading-spinner {

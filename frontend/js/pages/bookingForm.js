@@ -84,7 +84,6 @@ const BookingFormPage = {
                 </div>
               </div>
               ${paymentSplitHtml({ stayAmount: formatCurrency(total), stayDetail: `${nights} × ${formatCurrency(p.price_per_night)}` })}
-              <p class="fee-note">${t('booking.feeRefundNote')}</p>
               
               <div id="payment-options-section" class="payment-options">
                 <h3>${t('booking.paymentOptions')}</h3>
@@ -145,7 +144,7 @@ const BookingFormPage = {
                 </button>
                 
                 <p class="fee-notice" id="fee-notice">
-                   ${t('booking.feeNotice')}
+                   ${t('booking.requestNotice')}
                 </p>
               </form>
             </div>
@@ -199,7 +198,7 @@ const BookingFormPage = {
 
       if (response.success) {
         const bookingId = response.data.booking_id;
-        window.location.href = `/payment/checkout?booking_id=${bookingId}`;
+        window.location.href = `/booking/confirmation/${bookingId}`;
       }
     } catch (error) {
       errorEl.textContent = error.message || i18n.t('booking.failed');

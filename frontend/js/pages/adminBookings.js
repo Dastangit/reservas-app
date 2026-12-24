@@ -18,7 +18,6 @@ const AdminBookingsPage = {
           
           <div class="dashboard-tabs">
             <button class="tab-btn active" data-tab="all">${t('dashboard.all')}</button>
-            <button class="tab-btn" data-tab="pending_payment">${t('booking.statusPendingPayment')}</button>
             <button class="tab-btn" data-tab="pending_approval">${t('dashboard.pending')}</button>
             <button class="tab-btn" data-tab="approved">${t('dashboard.approved')}</button>
             <button class="tab-btn" data-tab="completed">${t('dashboard.completed')}</button>
@@ -94,7 +93,7 @@ const AdminBookingsPage = {
     };
 
     window.notifyTouristWhatsApp = async (id) => {
-      const type = document.getElementById(`tourist-msg-type-${id}`)?.value || 'payment_received';
+      const type = document.getElementById(`tourist-msg-type-${id}`)?.value || 'booking_received';
       try {
         const response = await api.get(`/admin/bookings/${id}/tourist-contact-links?type=${type}`);
         const url = response.data?.whatsapp_url;
@@ -109,7 +108,7 @@ const AdminBookingsPage = {
     };
 
     window.notifyTouristEmail = async (id) => {
-      const type = document.getElementById(`tourist-msg-type-${id}`)?.value || 'payment_received';
+      const type = document.getElementById(`tourist-msg-type-${id}`)?.value || 'booking_received';
       try {
         const response = await api.get(`/admin/bookings/${id}/tourist-contact-links?type=${type}`);
         const url = response.data?.mailto_url;
@@ -123,16 +122,6 @@ const AdminBookingsPage = {
       }
     };
 
-    window.confirmManualPayment = async (id) => {
-      const reference = prompt(i18n.t('admin.paymentReferencePrompt')) || undefined;
-      try {
-        await api.post(`/admin/bookings/${id}/confirm-manual-payment`, { reference });
-        alert(i18n.t('admin.paymentConfirmedMoved'));
-        this.loadBookings(document.querySelector('.tab-btn.active')?.dataset.tab || 'all');
-      } catch (error) {
-        alert(i18n.t('common.errorPrefix') + error.message);
-      }
-    };
   },
 
   async loadBookings(filter = 'all') {

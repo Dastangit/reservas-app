@@ -7,7 +7,6 @@ Disallow: /organizer/
 Disallow: /dashboard
 Disallow: /profile
 Disallow: /booking/
-Disallow: /payment/
 Disallow: /review/
 Disallow: /experience-bookings
 Disallow: /reset-password

@@ -62,7 +62,8 @@ Vacation rentals and experiences around the world.
 Elysio Experiences is a booking platform that connects travelers with local hosts who offer vacation rentals in many countries. Its Experiences section gathers local events and activities of every kind: parties, concerts, restaurants, cultural events, tours and classes.
 
 - The team approves every host account and reviews every listing before it goes live.
-- To book, the tourist pays a 7 USD fee with QvaPay or PayPal. The rest of the stay is paid to the host at the property.
+- Booking is free for tourists: there is no booking fee and nothing is paid online. The stay is paid to the host at the property.
+- Hosts and organizers list for free and pay the platform 10% of each completed service.
 
 ## Key links
 
@@ -82,7 +83,7 @@ Elysio Experiences is a booking platform that connects travelers with local host
 ## For tourists
 
 1. **Search stays** — Browse reviewed stays around the world. Filter by location, price, guests and amenities. No login required to search. Before booking, you see the neighborhood and an approximate area on the map.
-2. **Book and pay the fee** — Choose dates and number of guests, accept what the stay offers and pay a 7 USD booking fee with QvaPay or PayPal. The payment is confirmed in minutes. The rest is paid directly at the property.
+2. **Send a booking request** — Choose dates and number of guests, accept what the stay offers and send the request. Booking is free: there is no fee and nothing is paid online. The stay is paid directly at the property.
 3. **Admin approval** — The team reviews the booking, usually in less than 24 hours, and lets the tourist know by WhatsApp or email. The status is also shown in My bookings.
 4. **Enjoy your stay** — Once the booking is approved, the tourist gets the exact address, the host's contact and the check-in details. After the stay, guest and host leave blind reviews.
 
@@ -91,7 +92,7 @@ Elysio Experiences is a booking platform that connects travelers with local host
 1. **Register as host** — Create an account and choose "List my property". The team reviews and approves host accounts.
 2. **Publish your property** — Add photos, description, prices, availability and location, and answer item by item what the stay offers, including what it does not offer.
 3. **Get approved** — The team reviews the listing before it becomes visible to tourists. Listing a property is free.
-4. **Receive bookings** — After admin approval, the host gets the guest's contact to coordinate check-in. The guest pays the stay directly at the property.
+4. **Receive bookings** — After admin approval, the host gets the guest's contact to coordinate check-in. The guest pays the stay directly at the property, and once it is over the host pays the platform 10% of its price.
 
 ## What the stay offers
 
@@ -99,12 +100,13 @@ Each booking saves what the listing offered at booking time. If the listing chan
 
 ## Payment process
 
-- A 7 USD booking fee, paid with QvaPay (card or balance) or PayPal (manual transfer), secures the reservation. The payment is confirmed in minutes.
-- The remaining balance is paid in cash directly at the property, either in full on arrival or day by day. That money goes to the host and never passes through the platform.
+- Booking is free for tourists: the platform charges no fee and nothing is paid online.
+- The stay is paid in cash directly at the property, either in full on arrival or day by day. That money goes to the host and never passes through the platform.
+- Hosts and organizers pay the platform 10% of the price set when booking for each completed service (stay or event), in the same currency, within 7 days after it ends. While it is overdue, their listings are hidden.
 
 ## Cancellation policy
 
-The 7 USD fee is not refunded if the tourist cancels or the booking is rejected for not meeting the requirements. Exception: if the problem is the platform's fault (for example, a system error or a duplicate charge), the refund is coordinated with the tourist. Once a booking is approved, cancellation terms are between the tourist and the host.
+The tourist can cancel at no cost before the booking is approved; there is no fee to lose. Once a booking is approved, cancellation terms are between the tourist and the host.
 
 ## Support
 
@@ -114,19 +116,19 @@ The 7 USD fee is not refunded if the tourist cancels or the booking is rejected 
     FAQ: `# Frequently Asked Questions — Elysio Experiences
 
 ## How does the booking process work?
-Search properties without logging in, book by paying a 7 USD fee with QvaPay or PayPal, wait for admin approval (usually less than 24 hours, notified by WhatsApp or email), then pay the rest directly at the property.
+Search properties without logging in, send a free booking request, wait for admin approval (usually less than 24 hours, notified by WhatsApp or email), then pay for the stay directly at the property.
 
 ## What happens if my booking is rejected?
-You are notified by WhatsApp or email with the reason, if one is given, and you can see it in My bookings. If the rejection is due to a platform error, the refund of the 7 USD fee is coordinated with you; otherwise the fee covers processing and reviewing the booking.
+You are notified by WhatsApp or email with the reason, if one is given, and you can see it in My bookings. Booking is free, so there is nothing to refund.
 
 ## Can I cancel my booking? Do I get a refund?
-You can cancel before admin approval. The 7 USD fee is refunded only if the problem is the platform's fault (for example, a system error or a duplicate charge). After approval, cancellation terms are between you and the host.
+You can cancel at no cost before admin approval. After approval, cancellation terms are between you and the host.
 
 ## How do I pay?
-The 7 USD fee is paid with QvaPay (card or balance) or PayPal (manual transfer, no PayPal account needed), and the payment is confirmed in minutes. The rest of the stay is paid directly to the host at the property.
+Booking is free: you pay nothing to the platform. The stay is paid directly to the host at the property, all on arrival or day by day.
 
 ## How do I become a host?
-Register and choose "List my property", get approved by the admin team, then publish your property with photos, description, prices, availability, location and what the stay offers. There is no fee to list a property: the 7 USD fee is paid by the tourist.
+Register and choose "List my property", get approved by the admin team, then publish your property with photos, description, prices, availability, location and what the stay offers. Listing is free; for each completed stay the host pays the platform 10% of the price set at booking, within 7 days.
 
 ## Is it safe to use Elysio Experiences?
 Host accounts and listings are reviewed by the admin team before going live. The exact address is shared only after the booking is approved, each booking keeps what the stay offered at booking time, and reviews are blind so both sides can be honest. Passwords are hashed with bcrypt and data travels over HTTPS.
@@ -137,7 +139,7 @@ Host accounts and listings are reviewed by the admin team before going live. The
 - Feedback form: ${SITE}/feedback
 
 ## What happens with my personal data?
-Name, email, phone and booking information are collected. Contact data is shared with the host only after the booking is approved, and payment data with the payment processor. Read the full privacy policy: ${SITE}/privacy
+Name, email, phone and booking information are collected. Contact data is shared with the host only after the booking is approved, Read the full privacy policy: ${SITE}/privacy
 `,
     SEARCH: `# Search Properties — Elysio Experiences
 
@@ -189,7 +191,8 @@ Alquileres vacacionales y experiencias en todo el mundo.
 Elysio Experiences es una plataforma de reservas que conecta a viajeros con anfitriones locales que ofrecen alquileres vacacionales en distintos países. Su sección Experiencias reúne eventos y actividades locales de todo tipo: fiestas, conciertos, restaurantes, eventos culturales, excursiones y clases.
 
 - El equipo aprueba cada cuenta de anfitrión y revisa cada alojamiento antes de publicarlo.
-- Para reservar, el turista paga una tarifa de 7 USD con QvaPay o PayPal. El resto de la estadía se le paga al anfitrión en el alojamiento.
+- Reservar es gratis para el turista: no hay tarifa de reserva y no se paga nada en línea. La estadía se le paga al anfitrión en el alojamiento.
+- Anfitriones y organizadores publican gratis y le pagan a la plataforma el 10 % de cada servicio terminado.
 
 ## Enlaces clave
 
@@ -209,7 +212,7 @@ Elysio Experiences es una plataforma de reservas que conecta a viajeros con anfi
 ## Para turistas
 
 1. **Busca alojamientos** — Explora alojamientos revisados en todo el mundo. Filtra por ubicación, precio, huéspedes y comodidades. No hace falta iniciar sesión para buscar. Antes de reservar ves el barrio y una zona aproximada en el mapa.
-2. **Reserva y paga la tarifa** — Elige fechas y número de huéspedes, acepta lo que ofrece el alojamiento y paga una tarifa de reserva de 7 USD con QvaPay o PayPal. El pago se confirma en minutos. El resto se paga directamente en el alojamiento.
+2. **Envía tu solicitud** — Elige fechas y número de huéspedes, acepta lo que ofrece el alojamiento y envía la solicitud. Reservar es gratis: no hay tarifa ni se paga nada en línea. La estadía se paga directamente en el alojamiento.
 3. **Aprobación del admin** — El equipo revisa la reserva, normalmente en menos de 24 horas, y te avisa por WhatsApp o correo. También puedes ver el estado en Mis reservas.
 4. **Disfruta tu estadía** — Cuando se aprueba la reserva, recibes la dirección exacta, el contacto del anfitrión y los detalles del check-in. Después de la estadía, huésped y anfitrión se dejan reseñas a ciegas.
 
@@ -218,7 +221,7 @@ Elysio Experiences es una plataforma de reservas que conecta a viajeros con anfi
 1. **Regístrate como anfitrión** — Crea una cuenta y elige "Publicar mi alojamiento". El equipo revisa y aprueba las cuentas de anfitrión.
 2. **Publica tu alojamiento** — Agrega fotos, descripción, precios, disponibilidad y ubicación, y responde punto por punto qué ofrece el alojamiento, también lo que no ofrece.
 3. **Obtén la aprobación** — El equipo revisa el anuncio antes de que sea visible para los turistas. Publicar es gratis.
-4. **Recibe reservas** — Tras la aprobación del admin, recibes el contacto del huésped para coordinar el check-in. El huésped paga la estadía directamente en el alojamiento.
+4. **Recibe reservas** — Tras la aprobación del admin, recibes el contacto del huésped para coordinar el check-in. El huésped paga la estadía directamente en el alojamiento y, cuando termina, le pagas a la plataforma el 10 % de su precio.
 
 ## Lo que ofrece el alojamiento
 
@@ -226,12 +229,13 @@ Cada reserva guarda lo que ofrecía el anuncio en el momento de reservar. Si el 
 
 ## Proceso de pago
 
-- Una tarifa de reserva de 7 USD, pagada con QvaPay (tarjeta o saldo) o PayPal (transferencia manual), asegura la reserva. El pago se confirma en minutos.
-- El saldo restante se paga en efectivo directamente en el alojamiento, completo al llegar o día a día. Ese dinero va al anfitrión y no pasa por la plataforma.
+- Reservar es gratis para el turista: la plataforma no cobra ninguna tarifa y no se paga nada en línea.
+- La estadía se paga en efectivo directamente en el alojamiento, completa al llegar o día a día. Ese dinero va al anfitrión y no pasa por la plataforma.
+- Anfitriones y organizadores le pagan a la plataforma el 10 % del precio fijado al reservar por cada servicio terminado (estadía o evento), en la misma moneda, en un plazo de 7 días desde que termina. Mientras esté vencido, sus anuncios se ocultan.
 
 ## Política de cancelación
 
-La tarifa de 7 USD no se devuelve si el turista cancela o si la reserva se rechaza por no cumplir los requisitos. Excepción: si el problema es de la plataforma (por ejemplo, un error del sistema o un cobro duplicado), se coordina el reembolso con el turista. Una vez aprobada la reserva, los términos de cancelación son entre el turista y el anfitrión.
+El turista puede cancelar sin costo antes de que se apruebe la reserva; no hay ninguna tarifa que perder. Una vez aprobada la reserva, los términos de cancelación son entre el turista y el anfitrión.
 
 ## Soporte
 
@@ -241,19 +245,19 @@ La tarifa de 7 USD no se devuelve si el turista cancela o si la reserva se recha
     FAQ: `# Preguntas frecuentes — Elysio Experiences
 
 ## ¿Cómo funciona el proceso de reserva?
-Busca alojamientos sin iniciar sesión, reserva pagando una tarifa de 7 USD con QvaPay o PayPal, espera la aprobación del admin (normalmente en menos de 24 horas; te avisamos por WhatsApp o correo) y después paga el resto directamente en el alojamiento.
+Busca alojamientos sin iniciar sesión, envía tu solicitud de reserva gratis, espera la aprobación del admin (normalmente en menos de 24 horas; te avisamos por WhatsApp o correo) y después paga la estadía directamente en el alojamiento.
 
 ## ¿Qué pasa si rechazan mi reserva?
-Te avisamos por WhatsApp o correo con el motivo, si se indica, y también lo ves en Mis reservas. Si el rechazo se debe a un error de la plataforma, coordinamos contigo el reembolso de la tarifa de 7 USD; en los demás casos, la tarifa cubre el servicio de procesar y revisar tu reserva.
+Te avisamos por WhatsApp o correo con el motivo, si se indica, y también lo ves en Mis reservas. Reservar es gratis, así que no hay nada que devolver.
 
 ## ¿Puedo cancelar mi reserva? ¿Me devuelven el dinero?
-Puedes cancelar antes de que el admin apruebe la reserva. La tarifa de 7 USD solo se devuelve si el problema es de la plataforma (por ejemplo, un error del sistema o un cobro duplicado). Después de la aprobación, los términos de cancelación son entre tú y el anfitrión.
+Puedes cancelar sin costo antes de que el admin apruebe la reserva. Después de la aprobación, los términos de cancelación son entre tú y el anfitrión.
 
 ## ¿Cómo pago?
-La tarifa de 7 USD se paga con QvaPay (tarjeta o saldo) o PayPal (transferencia manual, sin necesidad de cuenta de PayPal), y el pago se confirma en minutos. El resto de la estadía se le paga directamente al anfitrión en el alojamiento.
+Reservar es gratis: no le pagas nada a la plataforma. La estadía se le paga directamente al anfitrión en el alojamiento, toda al llegar o día a día.
 
 ## ¿Cómo me convierto en anfitrión?
-Regístrate y elige "Publicar mi alojamiento", espera la aprobación del equipo y publica tu alojamiento con fotos, descripción, precios, disponibilidad, ubicación y lo que ofrece. Publicar no cuesta nada: la tarifa de 7 USD la paga el turista.
+Regístrate y elige "Publicar mi alojamiento", espera la aprobación del equipo y publica tu alojamiento con fotos, descripción, precios, disponibilidad, ubicación y lo que ofrece. Publicar es gratis; por cada estadía terminada el anfitrión le paga a la plataforma el 10 % del precio fijado al reservar, en un plazo de 7 días.
 
 ## ¿Es seguro usar Elysio Experiences?
 El equipo revisa las cuentas de anfitrión y los anuncios antes de publicarlos. La dirección exacta solo se comparte cuando se aprueba la reserva, cada reserva guarda lo que ofrecía el alojamiento al reservar y las reseñas son a ciegas para que ambas partes opinen con sinceridad. Las contraseñas se guardan cifradas con bcrypt y los datos viajan por HTTPS.
@@ -264,7 +268,7 @@ El equipo revisa las cuentas de anfitrión y los anuncios antes de publicarlos. 
 - Formulario de comentarios: ${SITE}/feedback
 
 ## ¿Qué pasa con mis datos personales?
-Se recopilan nombre, correo, teléfono e información de la reserva. Los datos de contacto se comparten con el anfitrión solo cuando se aprueba la reserva, y los del pago con el procesador de pagos. Lee la política de privacidad completa: ${SITE}/es/privacy
+Se recopilan nombre, correo, teléfono e información de la reserva. Los datos de contacto se comparten con el anfitrión solo cuando se aprueba la reserva. Lee la política de privacidad completa: ${SITE}/es/privacy
 `,
     SEARCH: `# Buscar alojamientos — Elysio Experiences
 
@@ -316,7 +320,8 @@ Locations de vacances et expériences dans le monde entier.
 Elysio Experiences est une plateforme de réservation qui met en relation des voyageurs avec des hôtes locaux proposant des locations de vacances dans de nombreux pays. Sa section Expériences réunit des événements et activités locaux de toute sorte : fêtes, concerts, restaurants, événements culturels, excursions et cours.
 
 - L'équipe approuve chaque compte d'hôte et vérifie chaque logement avant sa mise en ligne.
-- Pour réserver, le voyageur paie des frais de 7 USD par QvaPay ou PayPal. Le reste du séjour est réglé à l'hôte sur place.
+- La réservation est gratuite pour le voyageur : aucuns frais de réservation et rien à payer en ligne. Le séjour est réglé à l'hôte sur place.
+- Les hôtes et organisateurs publient gratuitement et versent à la plateforme 10 % de chaque service terminé.
 
 ## Liens clés
 
@@ -336,7 +341,7 @@ Elysio Experiences est une plateforme de réservation qui met en relation des vo
 ## Pour les voyageurs
 
 1. **Rechercher un logement** — Parcourez des logements vérifiés dans le monde entier. Filtrez par lieu, prix, nombre de voyageurs et équipements. Aucune connexion requise pour rechercher. Avant de réserver, vous voyez le quartier et une zone approximative sur la carte.
-2. **Réserver et payer les frais** — Choisissez les dates et le nombre de voyageurs, acceptez ce que propose le logement et payez des frais de réservation de 7 USD par QvaPay ou PayPal. Le paiement est confirmé en quelques minutes. Le reste est réglé directement sur place.
+2. **Envoyer une demande** — Choisissez les dates et le nombre de voyageurs, acceptez ce que propose le logement et envoyez la demande. La réservation est gratuite : aucuns frais et rien à payer en ligne. Le séjour est réglé directement sur place.
 3. **Approbation de l'administrateur** — L'équipe examine la réservation, généralement en moins de 24 heures, et prévient le voyageur par WhatsApp ou email. Le statut est aussi visible dans Mes réservations.
 4. **Profitez de votre séjour** — Une fois la réservation approuvée, le voyageur reçoit l'adresse exacte, le contact de l'hôte et les détails d'arrivée. Après le séjour, voyageur et hôte se laissent des avis à l'aveugle.
 
@@ -345,7 +350,7 @@ Elysio Experiences est une plateforme de réservation qui met en relation des vo
 1. **S'inscrire comme hôte** — Créez un compte et choisissez "Publier ma propriété". L'équipe examine et approuve les comptes d'hôte.
 2. **Publier votre logement** — Ajoutez photos, description, tarifs, disponibilités et emplacement, et indiquez point par point ce que propose le logement, y compris ce qu'il ne propose pas.
 3. **Obtenir l'approbation** — L'équipe examine l'annonce avant qu'elle ne soit visible pour les voyageurs. La publication est gratuite.
-4. **Recevoir des réservations** — Après approbation de l'administrateur, l'hôte reçoit le contact du voyageur pour organiser l'arrivée. Le voyageur règle le séjour directement sur place.
+4. **Recevoir des réservations** — Après approbation de l'administrateur, l'hôte reçoit le contact du voyageur pour organiser l'arrivée. Le voyageur règle le séjour directement sur place et, une fois terminé, l'hôte verse à la plateforme 10 % de son prix.
 
 ## Ce que propose le logement
 
@@ -353,12 +358,13 @@ Chaque réservation enregistre ce que proposait l'annonce au moment de réserver
 
 ## Processus de paiement
 
-- Des frais de réservation de 7 USD, payés par QvaPay (carte ou solde) ou PayPal (virement manuel), sécurisent la réservation. Le paiement est confirmé en quelques minutes.
-- Le solde est réglé en espèces directement sur place, en une fois à l'arrivée ou jour après jour. Cet argent va à l'hôte et ne passe pas par la plateforme.
+- La réservation est gratuite pour le voyageur : la plateforme ne facture aucuns frais et rien ne se paie en ligne.
+- Le séjour est réglé en espèces directement sur place, en une fois à l'arrivée ou jour après jour. Cet argent va à l'hôte et ne passe pas par la plateforme.
+- Les hôtes et organisateurs versent à la plateforme 10 % du prix fixé à la réservation pour chaque service terminé (séjour ou événement), dans la même devise, sous 7 jours après sa fin. Tant que le paiement est en retard, leurs annonces sont masquées.
 
 ## Politique d'annulation
 
-Les frais de 7 USD ne sont pas remboursés si le voyageur annule ou si la réservation est rejetée pour non-respect des conditions. Exception : si le problème vient de la plateforme (par exemple une erreur du système ou un double paiement), le remboursement est organisé avec le voyageur. Une fois la réservation approuvée, les conditions d'annulation sont convenues entre le voyageur et l'hôte.
+Le voyageur peut annuler sans frais avant l'approbation de la réservation ; il n'y a aucuns frais à perdre. Une fois la réservation approuvée, les conditions d'annulation sont convenues entre le voyageur et l'hôte.
 
 ## Support
 
@@ -368,19 +374,19 @@ Les frais de 7 USD ne sont pas remboursés si le voyageur annule ou si la réser
     FAQ: `# Questions fréquentes — Elysio Experiences
 
 ## Comment fonctionne le processus de réservation ?
-Recherchez des logements sans vous connecter, réservez en payant des frais de 7 USD par QvaPay ou PayPal, attendez l'approbation de l'administrateur (généralement en moins de 24 heures ; nous vous prévenons par WhatsApp ou email), puis réglez le reste directement sur place.
+Recherchez des logements sans vous connecter, envoyez une demande de réservation gratuite, attendez l'approbation de l'administrateur (généralement en moins de 24 heures ; nous vous prévenons par WhatsApp ou email), puis réglez le séjour directement sur place.
 
 ## Que se passe-t-il si ma réservation est rejetée ?
-Nous vous prévenons par WhatsApp ou email avec le motif, s'il est indiqué, et vous le voyez aussi dans Mes réservations. Si le rejet est dû à une erreur de la plateforme, nous organisons avec vous le remboursement des frais de 7 USD ; sinon, les frais couvrent le traitement et l'examen de votre réservation.
+Nous vous prévenons par WhatsApp ou email avec le motif, s'il est indiqué, et vous le voyez aussi dans Mes réservations. La réservation est gratuite : il n'y a rien à rembourser.
 
 ## Puis-je annuler ma réservation ? Suis-je remboursé ?
-Vous pouvez annuler avant l'approbation de l'administrateur. Les frais de 7 USD ne sont remboursés que si le problème vient de la plateforme (par exemple une erreur du système ou un double paiement). Après approbation, les conditions d'annulation sont convenues entre vous et l'hôte.
+Vous pouvez annuler sans frais avant l'approbation de l'administrateur. Après approbation, les conditions d'annulation sont convenues entre vous et l'hôte.
 
 ## Comment payer ?
-Les frais de 7 USD se paient par QvaPay (carte ou solde) ou PayPal (virement manuel, sans compte PayPal), et le paiement est confirmé en quelques minutes. Le reste du séjour se règle directement à l'hôte sur place.
+La réservation est gratuite : vous ne payez rien à la plateforme. Le séjour se règle directement à l'hôte sur place, en une fois à l'arrivée ou jour par jour.
 
 ## Comment devenir hôte ?
-Inscrivez-vous et choisissez "Publier ma propriété", obtenez l'approbation de l'équipe, puis publiez votre logement avec photos, description, tarifs, disponibilités, emplacement et ce qu'il propose. La publication est gratuite : les frais de 7 USD sont payés par le voyageur.
+Inscrivez-vous et choisissez "Publier ma propriété", obtenez l'approbation de l'équipe, puis publiez votre logement avec photos, description, tarifs, disponibilités, emplacement et ce qu'il propose. La publication est gratuite ; pour chaque séjour terminé, l'hôte verse à la plateforme 10 % du prix fixé à la réservation, sous 7 jours.
 
 ## Est-il sûr d'utiliser Elysio Experiences ?
 L'équipe examine les comptes d'hôte et les annonces avant leur mise en ligne. L'adresse exacte n'est communiquée qu'après approbation de la réservation, chaque réservation conserve ce que proposait le logement au moment de réserver, et les avis sont à l'aveugle pour que chacun puisse être sincère. Les mots de passe sont chiffrés avec bcrypt et les données circulent en HTTPS.
@@ -391,7 +397,7 @@ L'équipe examine les comptes d'hôte et les annonces avant leur mise en ligne. 
 - Formulaire de commentaires : ${SITE}/feedback
 
 ## Que deviennent mes données personnelles ?
-Nous collectons le nom, l'email, le téléphone et les informations de réservation. Les coordonnées ne sont communiquées à l'hôte qu'après approbation de la réservation, et les données de paiement au prestataire de paiement. Lisez la politique de confidentialité complète : ${SITE}/fr/privacy
+Nous collectons le nom, l'email, le téléphone et les informations de réservation. Les coordonnées ne sont communiquées à l'hôte qu'après approbation de la réservation. Lisez la politique de confidentialité complète : ${SITE}/fr/privacy
 `,
     SEARCH: `# Rechercher des logements — Elysio Experiences
 
@@ -447,7 +453,7 @@ const LABELS = {
     seeListingAvail: 'See listing for availability', pricing: 'Pricing',
     contactPricing: 'Contact organizer for pricing', moreExperiences: 'More experiences',
     spotsOf: 'of', spotsAvailable: 'spots available',
-    propertyBooking: 'A 7 USD booking fee (QvaPay or PayPal) secures the reservation; it is refunded only if the problem is the platform\'s fault. Admin approval usually takes less than 24 hours, and the rest of the stay is paid at the property. Full details:',
+    propertyBooking: 'Booking is free: no fee and nothing paid online. Admin approval usually takes less than 24 hours, and the stay is paid to the host at the property. Full details:',
     expBooking: 'No platform fee on experiences. Full details:',
   },
   es: {
@@ -460,7 +466,7 @@ const LABELS = {
     seeListingAvail: 'Ver disponibilidad en la publicación', pricing: 'Precios',
     contactPricing: 'Consulta los precios con el organizador', moreExperiences: 'Más experiencias',
     spotsOf: 'de', spotsAvailable: 'cupos disponibles',
-    propertyBooking: 'Una tarifa de 7 USD (QvaPay o PayPal) asegura la reserva; solo se devuelve si el problema es de la plataforma. El admin la aprueba normalmente en menos de 24 horas y el resto de la estadía se paga en el alojamiento. Detalles completos:',
+    propertyBooking: 'Reservar es gratis: sin tarifa y sin pagar nada en línea. El admin la aprueba normalmente en menos de 24 horas y la estadía se le paga al anfitrión en el alojamiento. Detalles completos:',
     expBooking: 'Sin costo de plataforma en experiencias. Detalles completos:',
   },
   fr: {
@@ -473,7 +479,7 @@ const LABELS = {
     seeListingAvail: "Voir la disponibilité sur l'annonce", pricing: 'Tarifs',
     contactPricing: "Contactez l'organisateur pour les tarifs", moreExperiences: "Plus d'expériences",
     spotsOf: 'sur', spotsAvailable: 'places disponibles',
-    propertyBooking: "Des frais de 7 USD (QvaPay ou PayPal) sécurisent la réservation ; ils ne sont remboursés que si le problème vient de la plateforme. L'administrateur l'approuve généralement en moins de 24 heures, et le reste du séjour se règle sur place. Détails complets :",
+    propertyBooking: "La réservation est gratuite : aucuns frais et rien à payer en ligne. L'administrateur l'approuve généralement en moins de 24 heures, et le séjour se règle à l'hôte sur place. Détails complets :",
     expBooking: 'Aucun frais de plateforme sur les expériences. Détails complets :',
   },
 };
@@ -621,10 +627,10 @@ const STATIC_SITEMAP_ENTRIES = [
   { loc: '/', changefreq: 'weekly', priority: '1.0', listings: ['properties', 'experiences'] },
   { loc: '/search', changefreq: 'daily', priority: '0.9', listings: ['properties'], hideWhenEmpty: true },
   { loc: '/experiences', changefreq: 'daily', priority: '0.9', listings: ['experiences'], hideWhenEmpty: true },
-  { loc: '/how-it-works', changefreq: 'monthly', priority: '0.7', lastmod: '2026-10-31' },
-  { loc: '/faq', changefreq: 'monthly', priority: '0.6', lastmod: '2026-10-31' },
-  { loc: '/terms', changefreq: 'yearly', priority: '0.3', lastmod: '2026-10-31' },
-  { loc: '/privacy', changefreq: 'yearly', priority: '0.3', lastmod: '2026-10-11' },
+  { loc: '/how-it-works', changefreq: 'monthly', priority: '0.7', lastmod: '2026-12-23' },
+  { loc: '/faq', changefreq: 'monthly', priority: '0.6', lastmod: '2026-12-23' },
+  { loc: '/terms', changefreq: 'yearly', priority: '0.3', lastmod: '2026-12-23' },
+  { loc: '/privacy', changefreq: 'yearly', priority: '0.3', lastmod: '2026-12-23' },
 ];
 
 const isoDay = (date) => (date ? String(date).slice(0, 10) : undefined);

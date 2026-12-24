@@ -38,7 +38,6 @@ const AdminAuditLogPage = {
             <button class="tab-btn" data-target-type="Booking">${t('auditLog.tabBookings')}</button>
             <button class="tab-btn" data-target-type="User">${t('auditLog.tabUsers')}</button>
             <button class="tab-btn" data-target-type="Experience">${t('auditLog.tabExperiences')}</button>
-            <button class="tab-btn" data-target-type="OrphanedPayment">${t('auditLog.tabOrphaned')}</button>
             <button class="tab-btn" data-target-type="Commission">${t('auditLog.tabCommissions')}</button>
           </div>
 

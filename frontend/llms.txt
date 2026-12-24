@@ -2,7 +2,7 @@
 
 > Booking platform for vacation rentals and local experiences around the world, connecting travelers with reviewed local hosts and organizers.
 
-Tourists can search reviewed stays (houses, apartments, rooms) and local events and activities of every kind (parties, concerts, restaurants, cultural events, tours, classes) without logging in. A 7 USD booking fee, paid with QvaPay or PayPal, secures property reservations; it is refunded only if the problem is the platform's fault, and there is no platform fee on experiences. Hosts, organizers and listings are reviewed by an admin team before going live. The remaining balance for stays is paid directly to the host at the property.
+Tourists can search reviewed stays (houses, apartments, rooms) and local events and activities of every kind (parties, concerts, restaurants, cultural events, tours, classes) without logging in. Booking is free for tourists: there is no booking fee and nothing is paid online. Hosts, organizers and listings are reviewed by an admin team before going live. Stays are paid directly to the host at the property; hosts and organizers pay the platform 10% of each completed service.
 
 ## Docs
 

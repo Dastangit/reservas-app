@@ -56,9 +56,8 @@ const BookingSummaryPage = {
                 <div class="detail-section">
                   <h3>${t('booking.payment')}</h3>
                   <p><strong>${t('booking.totalAmount')}</strong> ${formatCurrency(booking.total_amount)}</p>
-                  <p><strong>${t('booking.feePaid')}</strong> ${formatCurrency(booking.fee_amount)}</p>
                   <p><strong>${t('booking.paymentOption')}</strong> ${booking.payment_option === 'full_payment' ? t('booking.fullPayment') : t('booking.dailyPayment')}</p>
-                  ${booking.status === 'pending_payment' ? `<p><strong>${t('booking.paymentStatus')}</strong> ${escapeHtml(this.paymentStageLabel(booking.payment_stage))}</p>` : ''}
+                  <p class="field-hint">${t('booking.payHostNote')}</p>
                 </div>
                 
                 <div class="detail-section">
@@ -68,16 +67,7 @@ const BookingSummaryPage = {
                   <p><strong>${escapeHtml(t('booking.phoneLabel').replace(' (WhatsApp) *', ''))}:</strong> ${escapeHtml(booking.tourist_data?.phone || 'N/A')}</p>
                 </div>
                 
-                ${booking.status === 'pending_payment' ? `
-                  <div class="booking-actions">
-                    ${booking.hold_expires_at ? `<p>${t('booking.holdExpiresAt')} ${escapeHtml(new Date(booking.hold_expires_at).toLocaleString(i18n.currentLang))}</p>` : ''}
-                    ${booking.payment_needs_review
-                      ? `<p>${t('booking.checkoutPaypalThanks')}</p>`
-                      : `<a href="/payment/checkout?booking_id=${booking._id}" class="btn btn-cta">${t('booking.payNow')}</a>`}
-                  </div>
-                ` : ''}
-
-                ${booking.status === 'pending_approval' || booking.status === 'pending_payment' ? `
+                ${booking.status === 'pending_approval' ? `
                   <div class="booking-actions">
                     <button data-action="cancelBooking" data-arg="${booking._id}" class="btn btn-danger">${t('booking.cancelBookingBtn')}</button>
                   </div>
@@ -133,7 +123,6 @@ const BookingSummaryPage = {
 
   statusLabel(status) {
     const key = {
-      pending_payment: 'statusPendingPayment',
       pending_approval: 'statusPendingApproval',
       approved: 'statusApproved',
       rejected: 'statusRejected',
@@ -141,20 +130,6 @@ const BookingSummaryPage = {
       cancelled: 'statusCancelled',
     }[status];
     return key ? i18n.t(`booking.${key}`) : status.replace(/_/g, ' ').toUpperCase();
-  },
-
-  paymentStageLabel(stage) {
-    const key = {
-      awaiting_payment: 'stageAwaitingPayment',
-      waiting: 'stageWaiting',
-      confirming: 'stageConfirming',
-      sending: 'stageSending',
-      partially_paid: 'stagePartiallyPaid',
-      finished: 'stageFinished',
-      failed: 'stageFailed',
-      expired: 'stageExpired',
-    }[stage];
-    return key ? i18n.t(`booking.${key}`) : i18n.t('booking.stageAwaitingPayment');
   }
 };
 

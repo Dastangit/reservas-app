@@ -11,13 +11,6 @@ const APP_CONFIG = {
 
   social: {},
 
-  fee: {
-    amount: 7,
-    currency: 'USD',
-    display: '$7 USD',
-    refundable: false,
-  },
-
   features: {
     experiences_module: true,
     community_module: false,

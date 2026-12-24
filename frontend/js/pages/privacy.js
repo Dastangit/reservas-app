@@ -69,7 +69,6 @@ const PrivacyPage = {
             <p>${i18n.t('pages.privacy.s5Content')}</p>
             <ul>
               <li>${i18n.t('pages.privacy.s5Hosts')}</li>
-              <li>${i18n.t('pages.privacy.s5Payment')}</li>
               <li>${i18n.t('pages.privacy.s5Email')}</li>
               <li>${i18n.t('pages.privacy.s5Database')}</li>
             </ul>

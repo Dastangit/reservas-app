@@ -117,7 +117,6 @@ function drawerHtml({ role, user, t, experiencesEnabled }) {
       + drawerGroup(t('header.more'), drawerToggle('drawer-more', 'more', t('drawer.moreOptions'))
       + `<div class="drawer-sub" id="drawer-more" hidden>
           <p class="drawer-sub-title">${t('drawer.payments')}</p>
-          ${sub('/admin/orphaned-payments', t('header.orphanedPayments'))}
           ${sub('/admin/commissions', t('header.commissions'))}
           ${experiencesEnabled ? `
             <p class="drawer-sub-title">${t('header.experiences')}</p>
@@ -234,7 +233,6 @@ const Header = {
           <button type="button" class="nav-dropdown-toggle" data-action="toggleNavDropdown">${t('header.more')} ▾</button>
           <div class="nav-dropdown-menu">
             <a href="/admin/availability" data-link>${t('header.availability')}</a>
-            <a href="/admin/orphaned-payments" data-link>${t('header.orphanedPayments')}</a>
             <a href="/admin/commissions" data-link>${t('header.commissions')}</a>
             ${experiencesEnabled ? `
               <a href="/admin/organizers" data-link>${t('header.organizers')}</a>
@@ -434,11 +432,9 @@ const notifUrls = {
   bookings: '/admin/bookings',
   properties: '/admin/properties',
   password_resets: '/admin/password-resets',
-  orphaned_payments: '/admin/orphaned-payments',
   overdue_commissions: '/admin/commissions',
   pending_experiences: '/admin/experiences',
   pending_experience_bookings: '/admin/experience-bookings',
-  manual_payments_pending: '/admin/bookings',
 };
 
 async function loadPendingCounts() {
