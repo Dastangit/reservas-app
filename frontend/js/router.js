@@ -4,7 +4,11 @@ class Router {
   constructor() {
     this.routes = [];
     this.currentRoute = null;
-    window.addEventListener('popstate', () => this.resolve());
+    // `beforePop` (Header): devuelve true si atras solo cerro el menu del movil.
+    this.beforePop = null;
+    window.addEventListener('popstate', () => {
+      if (!this.beforePop?.()) this.resolve();
+    });
   }
 
   addRoute(pattern, handler) {
@@ -36,18 +40,26 @@ class Router {
    * (dashboards, booking flow, admin, etc.) are never prefixed, matching the
    * existing localStorage-only i18n behavior for the authenticated app.
    */
-  navigate(path) {
+  navigate(path, options) {
     const currentLocale = i18n.getLocaleFromPath(window.location.pathname);
     const strippedPath = i18n.stripLocaleFromPath(path);
     const finalPath = (currentLocale !== 'en' && i18n.isLocalizablePath(strippedPath))
       ? i18n.localizePath(strippedPath, currentLocale)
       : strippedPath;
-    this.navigateRaw(finalPath);
+    this.navigateRaw(finalPath, options);
   }
 
   /** Navigates to `path` exactly as given, with no locale auto-prefixing. Used by the language switcher. */
-  navigateRaw(path) {
-    window.history.pushState({}, '', path);
+  navigateRaw(path, { replace = false } = {}) {
+    // La entrada del menu del movil no debe quedar en el historial: el destino la
+    // reemplaza y, si es la pagina actual, basta con quitarla.
+    const fromMenu = window.history.state?.menu === true;
+    if (fromMenu && path === window.location.pathname + window.location.search) {
+      window.history.back();
+      return;
+    }
+    if (replace || fromMenu) window.history.replaceState({}, '', path);
+    else window.history.pushState({}, '', path);
     this.resolve();
   }
 

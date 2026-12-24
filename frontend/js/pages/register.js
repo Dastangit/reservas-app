@@ -130,7 +130,7 @@ const RegisterPage = {
           tourist_onboarding: response.data.tourist_onboarding,
         });
 
-        window.location.href = '/dashboard';
+        window.location.replace('/dashboard');
       }
     } catch (error) {
       errorEl.textContent = bookingErrorText(error) || i18n.t('auth.registrationFailed');

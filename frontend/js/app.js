@@ -5,7 +5,7 @@ import router from './router.js';
 import i18n from './i18n.js';
 
 import LandingPage from './pages/landing.js';
-import LoginPage from './pages/login.js';
+import LoginPage, { homePath } from './pages/login.js';
 import RegisterPage from './pages/register.js';
 import SearchPage from './pages/search.js';
 import PropertyDetailPage from './pages/propertyDetail.js';
@@ -101,14 +101,23 @@ async function renderPage(page) {
 
 function guard(allowedRoles) {
   if (!auth.isLoggedIn()) {
-    router.navigate('/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search));
+    router.navigate('/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search), { replace: true });
     return false;
   }
   if (allowedRoles && !allowedRoles.includes(auth.getRole())) {
-    router.navigate('/');
+    router.navigate('/', { replace: true });
     return false;
   }
   return true;
+}
+
+// Entrar y registrarse son solo para quien no tiene sesion (por ejemplo, al
+// volver atras despues de registrarse): con sesion, se va a su inicio.
+function guestHandler(page) {
+  const show = routeHandler(page);
+  return (params) => (auth.isLoggedIn()
+    ? router.navigate(homePath(auth.getRole()), { replace: true })
+    : show(params));
 }
 
 function routeHandler(page) {
@@ -124,8 +133,8 @@ i18nReady.then(() => {
 
 router
   .addRoute('/', routeHandler(LandingPage))
-  .addRoute('/login', routeHandler(LoginPage))
-  .addRoute('/register', routeHandler(RegisterPage))
+  .addRoute('/login', guestHandler(LoginPage))
+  .addRoute('/register', guestHandler(RegisterPage))
   .addRoute('/forgot-password', routeHandler(ForgotPasswordPage))
   .addRoute('/reset-password', routeHandler(ResetPasswordPage))
   .addRoute('/verify-email', routeHandler(VerifyEmailPage))
