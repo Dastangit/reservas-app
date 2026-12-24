@@ -5,6 +5,10 @@ const {
   getBookingById, cancelBooking, approveBooking,
   rejectBooking, completeBooking,
 } = require('../controllers/bookingController');
+const {
+  cancelByOwner, reportNoShow, respondNoShow, appealNoShow,
+} = require('../controllers/noShowController');
+const { noShowNote, noShowAnswer } = require('../middleware/noShowValidators');
 const { protect, authorize } = require('../middleware/auth');
 const { setTenant } = require('../middleware/tenant');
 const validate = require('../middleware/validate');
@@ -54,6 +58,10 @@ router.get('/', getMyBookings);
 router.get('/host', authorize('host'), getHostBookings);
 router.get('/:id', getBookingById);
 router.post('/:id/cancel', cancelBooking);
+router.post('/:id/owner-cancel', authorize('host'), cancelByOwner('stay'));
+router.post('/:id/no-show', noShowNote, validate, reportNoShow('stay'));
+router.post('/:id/no-show/respond', noShowAnswer, validate, respondNoShow('stay'));
+router.post('/:id/no-show/appeal', noShowNote, validate, appealNoShow('stay'));
 router.post('/:id/complete', authorize('host', 'admin'), completeBooking);
 
 router.post('/:id/approve', authorize('host', 'admin'), approveBooking);

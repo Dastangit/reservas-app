@@ -2,9 +2,9 @@ const crypto = require('crypto');
 const Commission = require('../models/Commission');
 const Booking = require('../models/Booking');
 const ExperienceBooking = require('../models/ExperienceBooking');
-const Property = require('../models/Property');
-const Experience = require('../models/Experience');
 const User = require('../models/User');
+const { noOpenCase } = require('./noShow');
+const { syncOwnerListings } = require('./ownerSuspension');
 const { notifyAdmins, notifyUser } = require('./pushNotifications');
 
 const COMMISSION_RATE = 0.10;
@@ -15,7 +15,9 @@ const REMINDER_DAYS = [3, 6];
 // Tras el recordatorio del dia 6 se espera al menos esto antes de suspender:
 // nadie queda suspendido sin los dos recordatorios (aunque el job se retrase).
 const MIN_NOTICE_BEFORE_SUSPENSION_MS = DAY_MS;
-const SUSPENSION_REASON = 'unpaid_commission';
+// Hasta 24 h tras el final se puede marcar «no vino»: la deuda espera a que
+// pase ese plazo y a que no quede un caso abierto (utils/noShow.js).
+const CLAIM_WINDOW_MS = DAY_MS;
 
 const roundMoney = (n) => Math.round(Number(n) * 100) / 100;
 const commissionAmount = (base, rate = COMMISSION_RATE) => roundMoney(base * rate);
@@ -51,7 +53,9 @@ const markProcessed = (Model, id, now) => Model.updateOne({ _id: id }, { $set: {
 
 // Una deuda por cada estancia completada que aun no la tiene.
 const createStayCommissions = async (now = new Date()) => {
-  const bookings = await Booking.find({ status: 'completed', commission_at: null })
+  const bookings = await Booking.find({
+    status: 'completed', commission_at: null, check_out: { $lte: new Date(now.getTime() - CLAIM_WINDOW_MS) }, ...noOpenCase,
+  })
     .select('tenant_id host_id property_id check_out total_amount currency owner_no_show')
     .populate('property_id', 'title currency');
   let created = 0;
@@ -84,7 +88,7 @@ const createStayCommissions = async (now = new Date()) => {
 
 // Una deuda por cada moneda de cada reserva de evento completada.
 const createExperienceCommissions = async (now = new Date()) => {
-  const bookings = await ExperienceBooking.find({ status: 'completed', commission_at: null })
+  const bookings = await ExperienceBooking.find({ status: 'completed', commission_at: null, ...noOpenCase })
     .select('tenant_id organizer_id experience_id payment_info owner_no_show')
     .populate('experience_id', 'title date duration_hours');
   let created = 0;
@@ -97,6 +101,7 @@ const createExperienceCommissions = async (now = new Date()) => {
     const endedAt = exp?.date
       ? new Date(new Date(exp.date).getTime() + (Number(exp.duration_hours) || 0) * 60 * 60 * 1000)
       : undefined;
+    if (endedAt && now.getTime() - endedAt.getTime() < CLAIM_WINDOW_MS) continue;
     for (const [currency, total] of experienceTotalsByCurrency(b.payment_info)) {
       const ok = await createCommission({
         tenant_id: b.tenant_id,
@@ -169,20 +174,14 @@ const overdueFilter = (now = new Date()) => ({
   reminded_day6_at: { $ne: null, $lte: new Date(now.getTime() - MIN_NOTICE_BEFORE_SUSPENSION_MS) },
 });
 
+// Los anuncios los oculta o los muestra syncOwnerListings: pueden seguir
+// ocultos por 2 marcas aunque ya no haya deuda.
 const suspendOwner = async (tenantId, ownerId, now = new Date()) => {
   const r = await User.updateOne(
     { _id: ownerId, tenant_id: tenantId, debt_suspended_at: null },
     { $set: { debt_suspended_at: now } },
   );
-  // Solo los anuncios que no estaban ya suspendidos por otra razon.
-  await Property.updateMany(
-    { tenant_id: tenantId, host_id: ownerId, suspended: { $ne: true } },
-    { $set: { suspended: true, suspension_reason: SUSPENSION_REASON, suspended_at: now } },
-  );
-  await Experience.updateMany(
-    { tenant_id: tenantId, organizer_id: ownerId, suspended: { $ne: true } },
-    { $set: { suspended: true, suspension_reason: SUSPENSION_REASON, suspended_at: now } },
-  );
+  await syncOwnerListings(tenantId, ownerId, now);
   return r.modifiedCount > 0;
 };
 
@@ -191,10 +190,7 @@ const reopenOwner = async (tenantId, ownerId) => {
     { _id: ownerId, tenant_id: tenantId, debt_suspended_at: { $ne: null } },
     { $set: { debt_suspended_at: null } },
   );
-  const filter = { tenant_id: tenantId, suspended: true, suspension_reason: SUSPENSION_REASON };
-  const unset = { $set: { suspended: false }, $unset: { suspension_reason: '', suspended_at: '' } };
-  await Property.updateMany({ ...filter, host_id: ownerId }, unset);
-  await Experience.updateMany({ ...filter, organizer_id: ownerId }, unset);
+  await syncOwnerListings(tenantId, ownerId);
   return r.modifiedCount > 0;
 };
 
@@ -255,7 +251,6 @@ const newPaymentBatch = () => crypto.randomUUID();
 module.exports = {
   COMMISSION_RATE,
   COMMISSION_DUE_DAYS,
-  SUSPENSION_REASON,
   roundMoney,
   commissionAmount,
   experienceTotalsByCurrency,

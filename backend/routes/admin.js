@@ -25,6 +25,9 @@ const {
 const {
   getHeroPhotoOptions, setHeroPhoto, removeHeroPhoto,
 } = require('../controllers/heroPhotoController');
+const {
+  getCases, resolveCase, getReputations, getFaults, liftLimit, reopenListings, removeFault,
+} = require('../controllers/noShowController');
 const { PLACE_TYPES } = require('../models/Place');
 const { protect, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');
@@ -112,6 +115,22 @@ router.put('/hero-photos', [
 router.delete('/hero-photos/:id', [
   param('id').isMongoId().withMessage('Invalid id'),
 ], validate, removeHeroPhoto);
+
+// «No vino», marcas y reputacion de clientes y duenos (la nota queda en auditoria)
+const adminNote = body('note').isString().trim().isLength({ min: 3, max: 1000 }).withMessage('Write a note explaining why');
+const validId = param('id').isMongoId().withMessage('Invalid id');
+router.get('/cases', getCases);
+router.post('/cases/:service/:id/resolve', [
+  validId,
+  param('service').isIn(['stay', 'event']).withMessage('Invalid service'),
+  body('outcome').isIn(['client_absent', 'owner_absent', 'served']).withMessage('Choose a decision'),
+  adminNote,
+], validate, resolveCase);
+router.get('/reputations', getReputations);
+router.get('/reputations/:id/faults', [validId], validate, getFaults);
+router.post('/reputations/:id/lift-limit', [validId, adminNote], validate, liftLimit);
+router.post('/reputations/:id/reopen', [validId, adminNote], validate, reopenListings);
+router.post('/faults/:id/remove', [validId, adminNote], validate, removeFault);
 
 router.get('/pending-counts', getPendingCounts);
 router.get('/settings', getSettings);

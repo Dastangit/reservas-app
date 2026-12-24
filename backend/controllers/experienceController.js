@@ -6,7 +6,9 @@ const { parsePagination } = require('../utils/helpers');
 const { findDestination, looseRegex } = require('../utils/destination');
 const { normalizeCurrency } = require('../utils/currencies');
 const { responseDeadline, isLateCancel } = require('../utils/bookingRules');
-const { requestLimitError, recordFault } = require('../utils/touristReputation');
+const { requestLimitError } = require('../utils/touristReputation');
+const { recordFault } = require('../utils/faults');
+const { hasOpenCase, caseActions } = require('../utils/noShow');
 const { notifyAdmins } = require('../utils/pushNotifications');
 const {
   pushToExperienceUser, releaseSpots, holdsSpots, transitionExperienceBooking,
@@ -302,7 +304,7 @@ exports.getMyExperienceBookings = async (req, res, next) => {
       tenant_id: req.tenantId,
       tourist_id: req.user._id,
     })
-      .populate('experience_id', 'title date timezone location images')
+      .populate('experience_id', 'title date timezone duration_hours location images')
       .populate('organizer_id', ORGANIZER_CONTACT_FIELDS)
       .sort({ created_at: -1 });
     // Plazas de la lista de espera apartadas para el, por si no le llego el aviso.
@@ -315,7 +317,7 @@ exports.getMyExperienceBookings = async (req, res, next) => {
 
     res.json({
       success: true,
-      data: { bookings: bookings.map(withOrganizerContact), count: bookings.length, claims },
+      data: { bookings: bookings.map((b) => ({ ...withOrganizerContact(b), actions: caseActions('event', b, 'client') })), count: bookings.length, claims },
     });
   } catch (error) {
     next(error);
@@ -328,7 +330,7 @@ exports.getExperienceBookingById = async (req, res, next) => {
       _id: req.params.id,
       tenant_id: req.tenantId,
     })
-      .populate('experience_id', 'title date timezone location images')
+      .populate('experience_id', 'title date timezone duration_hours location images')
       .populate('tourist_id', 'name email')
       .populate('organizer_id', ORGANIZER_CONTACT_FIELDS);
 
@@ -349,6 +351,7 @@ exports.getExperienceBookingById = async (req, res, next) => {
     if (req.user.role !== 'admin') {
       const isOrganizer = booking.organizer_id._id.toString() === req.user._id.toString();
       data = isOrganizer ? withoutTouristContact(booking) : withOrganizerContact(booking);
+      data.actions = caseActions('event', booking, isOrganizer ? 'owner' : 'client');
     }
     res.json({ success: true, data: { booking: data } });
   } catch (error) {
@@ -451,7 +454,7 @@ exports.cancelExperienceBooking = async (req, res, next) => {
       _id: req.params.id,
       tenant_id: req.tenantId,
       tourist_id: req.user._id,
-    }).populate('experience_id', 'date');
+    }).populate('experience_id', 'title date');
 
     if (!booking) {
       return res.status(404).json({ success: false, error: 'Booking not found' });
@@ -462,7 +465,7 @@ exports.cancelExperienceBooking = async (req, res, next) => {
     const wasApproved = booking.status === 'approved';
     const cancellable = booking.status === 'pending_approval'
       || (wasApproved && (!eventDate || now < eventDate));
-    if (!cancellable) {
+    if (!cancellable || hasOpenCase(booking)) {
       return res.status(400).json({ success: false, error: 'Cannot cancel booking in current status' });
     }
 
@@ -480,7 +483,12 @@ exports.cancelExperienceBooking = async (req, res, next) => {
       await releaseSpots(req.tenantId, experienceId, booking.num_spots);
       await promoteNextWaitlistEntry(req.tenantId, experienceId);
     }
-    if (late) await recordFault(req.user._id, req.tenantId, 0.5, now);
+    if (late) {
+      await recordFault({
+        tenantId: req.tenantId, userId: req.user._id, kind: 'client_late_cancel', service: 'event',
+        bookingId: booking._id, listingTitle: booking.experience_id?.title, now,
+      });
+    }
 
     res.json({ success: true, data: { booking_id: booking._id, status: 'cancelled', late_cancel: late } });
 

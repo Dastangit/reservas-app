@@ -8,6 +8,7 @@ const { parseLocalDateTime, EXPERIENCE_TIMEZONE } = require('../utils/timezone')
 const { normalizeCountry } = require('../utils/countries');
 const { pendingStandings } = require('../utils/touristReputation');
 const { withoutTouristContact } = require('../utils/experienceBookings');
+const { noOpenCase, hasOpenCase, caseActions } = require('../utils/noShow');
 const { prepareLocation } = require('../utils/geo');
 
 // Lista blanca de lo que un organizador puede enviar (antes se copiaba todo el
@@ -151,13 +152,13 @@ exports.getOrganizerExperienceBookings = async (req, res, next) => {
       tenant_id: req.tenantId,
       organizer_id: req.user._id,
     })
-      .populate('experience_id', 'title date timezone')
+      .populate('experience_id', 'title date timezone duration_hours')
       .sort({ created_at: -1 });
 
     // Antes de aceptar ve si el cliente es nuevo o cumplidor, pero no su contacto.
     const standings = await pendingStandings(bookings, req.tenantId);
     const data = bookings.map((b) => {
-      const item = withoutTouristContact(b);
+      const item = { ...withoutTouristContact(b), actions: caseActions('event', b, 'owner') };
       if (b.status === 'pending_approval') item.tourist_standing = standings.get(String(b.tourist_id));
       return item;
     });
@@ -181,12 +182,12 @@ exports.completeExperienceBooking = async (req, res, next) => {
       return res.status(404).json({ success: false, error: 'Booking not found' });
     }
 
-    if (booking.status !== 'approved') {
+    if (booking.status !== 'approved' || hasOpenCase(booking)) {
       return res.status(400).json({ success: false, error: 'Booking is not approved' });
     }
 
     const result = await ExperienceBooking.updateOne(
-      { _id: booking._id, status: 'approved' },
+      { _id: booking._id, status: 'approved', ...noOpenCase },
       {
         $set: { status: 'completed' },
         $push: { status_history: { status: 'completed', changed_at: new Date(), changed_by: String(req.user._id) } },

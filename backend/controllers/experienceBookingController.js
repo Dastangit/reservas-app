@@ -3,6 +3,7 @@ const ExperienceBooking = require('../models/ExperienceBooking');
 const { logAdminAction } = require('../utils/auditLog');
 const { promoteNextWaitlistEntry } = require('../utils/experienceWaitlist');
 const { touristStanding, touristUsage } = require('../utils/touristReputation');
+const { ownerBlockedError } = require('../utils/ownerSuspension');
 const {
   takeSpots, releaseSpots, holdsSpots, transitionExperienceBooking, pushToExperienceUser,
 } = require('../utils/experienceBookings');
@@ -58,11 +59,8 @@ exports.approveExperienceBooking = async (req, res, next) => {
     }
 
     if (!isAdmin) {
-      if (req.user.debt_suspended_at) {
-        return res.status(403).json({
-          success: false, code: 'debt_suspended', error: 'You cannot accept requests while you have an overdue 10% payment',
-        });
-      }
+      const blocked = ownerBlockedError(req.user);
+      if (blocked) return res.status(403).json({ success: false, ...blocked });
       const deadline = booking.respond_by || booking.hold_expires_at;
       if (deadline && deadline < new Date()) {
         return res.status(400).json({ success: false, code: 'request_expired', error: 'This request has expired' });

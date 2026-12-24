@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const noShowFields = require('./noShowFields');
 const { isValidCurrency } = require('../utils/currencies');
 
 const experienceBookingSchema = new mongoose.Schema({
@@ -85,6 +86,12 @@ const experienceBookingSchema = new mongoose.Schema({
   cancelled_by: { type: String, enum: ['tourist', 'organizer', 'admin', 'system'] },
   // Cancelada por el cliente con menos de 24 h: media marca.
   late_cancel: Boolean,
+  // Motivo que dio el dueno al cancelar (lo ve el cliente).
+  cancellation_reason: String,
+  // Caso «no vino» / «no se presento» (utils/noShow.js).
+  no_show: noShowFields,
+  // El dueno no se presento: no genera el 10 %.
+  owner_no_show: Boolean,
   // Recordatorio 48 h antes con la opcion de cancelar gratis.
   reminder_sent_at: Date,
   // Cuando jobs/commissionCron.js creo (o descarto) la deuda del 10 % de esta
@@ -92,7 +99,7 @@ const experienceBookingSchema = new mongoose.Schema({
   commission_at: Date,
   status: {
     type: String,
-    enum: ['pending_approval', 'approved', 'rejected', 'expired', 'completed', 'cancelled'],
+    enum: ['pending_approval', 'approved', 'rejected', 'expired', 'completed', 'cancelled', 'no_show'],
     default: 'pending_approval',
   },
   status_history: [{
@@ -118,5 +125,6 @@ experienceBookingSchema.index({ experience_id: 1 });
 experienceBookingSchema.index({ organizer_id: 1 });
 experienceBookingSchema.index({ status: 1, respond_by: 1 });
 experienceBookingSchema.index({ tourist_id: 1, status: 1 });
+experienceBookingSchema.index({ 'no_show.state': 1, 'no_show.respond_by': 1 });
 
 module.exports = mongoose.model('ExperienceBooking', experienceBookingSchema);

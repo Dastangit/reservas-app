@@ -77,7 +77,21 @@ function addMarkUpdate(amount, now = new Date()) {
   }];
 }
 
+// Marcas que dejan estas faltas (de la mas vieja a la mas nueva): un ano sin
+// faltas las borra. La usa quitar una marca, que recalcula desde el historial.
+function marksFromFaults(faults) {
+  let marks = 0;
+  let last = null;
+  for (const { amount, at } of faults) {
+    if (last && at.getTime() - last.getTime() >= MARKS_EXPIRE_MS) marks = 0;
+    marks += amount;
+    last = at;
+  }
+  return { marks, last };
+}
+
 module.exports = {
+  marksFromFaults,
   DATE_BLOCKING_STATUSES,
   responseDeadline,
   activeMarks,

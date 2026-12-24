@@ -5,8 +5,11 @@ const { notifyAdmins, notifyUser } = require('../utils/pushNotifications');
 const { withPropertyLock } = require('../utils/propertyLock');
 const { DATE_BLOCKING_STATUSES, responseDeadline, isLateCancel } = require('../utils/bookingRules');
 const {
-  touristStanding, touristUsage, pendingStandings, requestLimitError, recordFault,
+  touristStanding, touristUsage, pendingStandings, requestLimitError,
 } = require('../utils/touristReputation');
+const { recordFault } = require('../utils/faults');
+const { noOpenCase, hasOpenCase, caseActions } = require('../utils/noShow');
+const { ownerBlockedError } = require('../utils/ownerSuspension');
 const {
   sendBookingConfirmation, sendBookingApproved, sendBookingRejected, sendHostBookingNotification,
 } = require('../utils/email');
@@ -56,7 +59,7 @@ function pushTo(userId, kind, url) {
 // aprueba y ambos "ganen". Devuelve true si se aplico.
 async function transitionBooking(id, fromStatuses, set, changedBy) {
   const result = await Booking.updateOne(
-    { _id: id, status: { $in: fromStatuses } },
+    { _id: id, status: { $in: fromStatuses }, ...noOpenCase },
     {
       $set: set,
       $push: { status_history: { status: set.status, changed_at: new Date(), changed_by: String(changedBy) } },
@@ -92,10 +95,10 @@ exports.createBooking = async (req, res, next) => {
       return res.status(404).json({ success: false, error: 'Property not found' });
     }
 
-    // debt_suspended_at: con un 10 % vencido no recibe reservas nuevas (sus
-    // anuncios ya estan ocultos; esto cubre el que se publique mientras tanto).
+    // Con un 10 % vencido o 2 marcas no recibe reservas nuevas (sus anuncios
+    // ya estan ocultos; esto cubre el que se publique mientras tanto).
     const host = await User.findOne({
-      _id: property.host_id, status: 'active', host_status: 'approved', debt_suspended_at: null,
+      _id: property.host_id, status: 'active', host_status: 'approved', debt_suspended_at: null, marks_suspended_at: null,
     }).select('_id');
     if (!host) {
       return res.status(400).json({ success: false, error: 'This property is not accepting bookings right now' });
@@ -271,7 +274,7 @@ exports.getMyBookings = async (req, res, next) => {
       .populate('property_id', 'name location images')
       .sort({ created_at: -1 });
 
-    res.json({ success: true, data: { bookings: bookings.map(withLocationForTourist), count: bookings.length } });
+    res.json({ success: true, data: { bookings: bookings.map((b) => ({ ...withLocationForTourist(b), actions: caseActions('stay', b, 'client') })), count: bookings.length } });
   } catch (error) {
     next(error);
   }
@@ -290,7 +293,7 @@ exports.getHostBookings = async (req, res, next) => {
     // Antes de aceptar, el anfitrion ve si el cliente es nuevo o cumplidor.
     const standings = await pendingStandings(bookings, req.tenantId);
     const data = bookings.map((b) => {
-      const item = withContactForHost(b);
+      const item = { ...withContactForHost(b), actions: caseActions('stay', b, 'owner') };
       const touristId = String(b.tourist_id?._id || b.tourist_id);
       if (b.status === 'pending_approval' && standings.has(touristId)) item.tourist_standing = standings.get(touristId);
       return item;
@@ -327,8 +330,8 @@ exports.getBookingById = async (req, res, next) => {
 
     let data;
     if (req.user.role === 'admin') data = booking;
-    else if (booking.host_id._id.toString() === req.user._id.toString()) data = withContactForHost(booking);
-    else data = withLocationForTourist(booking);
+    else if (booking.host_id._id.toString() === req.user._id.toString()) data = { ...withContactForHost(booking), actions: caseActions('stay', booking, 'owner') };
+    else data = { ...withLocationForTourist(booking), actions: caseActions('stay', booking, 'client') };
     res.json({ success: true, data: { booking: data } });
   } catch (error) {
     next(error);
@@ -344,7 +347,7 @@ exports.cancelBooking = async (req, res, next) => {
       _id: req.params.id,
       tenant_id: req.tenantId,
       tourist_id: req.user._id,
-    });
+    }).populate('property_id', 'name');
 
     if (!booking) {
       return res.status(404).json({ success: false, error: 'Booking not found' });
@@ -353,7 +356,7 @@ exports.cancelBooking = async (req, res, next) => {
     const now = new Date();
     const cancellable = booking.status === 'pending_approval'
       || (booking.status === 'approved' && now < new Date(new Date(booking.check_in).getTime() + DAY_MS));
-    if (!cancellable) {
+    if (!cancellable || hasOpenCase(booking)) {
       return res.status(400).json({ success: false, error: 'Cannot cancel booking in current status' });
     }
 
@@ -369,7 +372,12 @@ exports.cancelBooking = async (req, res, next) => {
       return res.status(409).json({ success: false, error: 'Booking status changed, reload and try again' });
     }
 
-    if (late) await recordFault(req.user._id, req.tenantId, 0.5, now);
+    if (late) {
+      await recordFault({
+        tenantId: req.tenantId, userId: req.user._id, kind: 'client_late_cancel', service: 'stay',
+        bookingId: booking._id, listingTitle: booking.property_id?.name, now,
+      });
+    }
 
     res.json({ success: true, data: { booking_id: booking._id, status: 'cancelled', late_cancel: late } });
 
@@ -421,11 +429,8 @@ exports.approveBooking = async (req, res, next) => {
     }
 
     if (!isAdmin) {
-      if (req.user.debt_suspended_at) {
-        return res.status(403).json({
-          success: false, code: 'debt_suspended', error: 'You cannot accept requests while you have an overdue 10% payment',
-        });
-      }
+      const blocked = ownerBlockedError(req.user);
+      if (blocked) return res.status(403).json({ success: false, ...blocked });
       if (booking.respond_by && new Date(booking.respond_by) < new Date()) {
         return res.status(400).json({ success: false, code: 'request_expired', error: 'This request has expired' });
       }
@@ -542,7 +547,7 @@ exports.completeBooking = async (req, res, next) => {
       return res.status(404).json({ success: false, error: 'Booking not found' });
     }
 
-    if (booking.status !== 'approved') {
+    if (booking.status !== 'approved' || hasOpenCase(booking)) {
       return res.status(400).json({ success: false, error: 'Booking is not approved' });
     }
 
@@ -551,7 +556,7 @@ exports.completeBooking = async (req, res, next) => {
     }
 
     const result = await Booking.updateOne(
-      { _id: booking._id, status: 'approved' },
+      { _id: booking._id, status: 'approved', ...noOpenCase },
       {
         $set: { status: 'completed' },
         $push: { status_history: { status: 'completed', changed_at: new Date(), changed_by: String(req.user._id) } },

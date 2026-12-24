@@ -19,6 +19,8 @@ const { buildTouristMessage, TOURIST_MESSAGE_TYPES } = require('../utils/tourist
 const { logAdminAction } = require('../utils/auditLog');
 const env = require('../config/env');
 const { parsePagination } = require('../utils/helpers');
+const { OWNER_HIDDEN_FIELDS, hideIfOwnerHidden, syncOwnerListings } = require('../utils/ownerSuspension');
+const { countDisputed } = require('./noShowController');
 const { formatCalendarDate, formatExperienceDateTime } = require('../utils/timezone');
 
 const ACTIVE_BOOKING_STATUSES = ['pending_approval', 'approved'];
@@ -89,7 +91,7 @@ exports.approveProperty = async (req, res, next) => {
     const property = await Property.findOne({
       _id: req.params.id,
       tenant_id: req.tenantId,
-    }).populate('host_id', 'name email debt_suspended_at');
+    }).populate('host_id', `name email ${OWNER_HIDDEN_FIELDS}`);
 
     if (!property) {
       return res.status(404).json({ success: false, error: 'Property not found' });
@@ -118,10 +120,8 @@ exports.approveProperty = async (req, res, next) => {
     }
 
     property.status = 'active';
-    // Con un 10 % vencido el anuncio se aprueba pero sigue oculto hasta que pague.
-    if (property.host_id?.debt_suspended_at && !property.suspended) {
-      Object.assign(property, { suspended: true, suspension_reason: 'unpaid_commission', suspended_at: new Date() });
-    }
+    // Con un 10 % vencido o 2 marcas el anuncio se aprueba pero sigue oculto.
+    hideIfOwnerHidden(property, property.host_id);
     property.approval_date = new Date();
     property.changes_pending_review = false;
     await property.save();
@@ -424,6 +424,8 @@ exports.reactivateHost = async (req, res, next) => {
       { host_id: host._id, tenant_id: req.tenantId, suspended: true, suspension_reason: 'host_suspended' },
       { $set: { suspended: false }, $unset: { suspension_reason: '', suspended_at: '' } },
     );
+    // Siguen ocultos si ademas tiene un 10 % vencido o 2 marcas sin revisar.
+    await syncOwnerListings(req.tenantId, host._id);
 
     logAdminAction({
       tenant_id: req.tenantId,
@@ -1082,16 +1084,14 @@ exports.approveExperience = async (req, res, next) => {
     const experience = await Experience.findOne({
       _id: req.params.id,
       tenant_id: req.tenantId,
-    }).populate('organizer_id', 'name email debt_suspended_at');
+    }).populate('organizer_id', `name email ${OWNER_HIDDEN_FIELDS}`);
 
     if (!experience) {
       return res.status(404).json({ success: false, error: 'Experience not found' });
     }
 
     experience.status = 'active';
-    if (experience.organizer_id?.debt_suspended_at && !experience.suspended) {
-      Object.assign(experience, { suspended: true, suspension_reason: 'unpaid_commission', suspended_at: new Date() });
-    }
+    hideIfOwnerHidden(experience, experience.organizer_id);
     await experience.save();
 
     res.json({ success: true, data: { experience_id: experience._id, status: 'active' } });
@@ -1279,7 +1279,7 @@ exports.getPendingCounts = async (req, res, next) => {
 
     const [
       bookings, properties, password_resets, overdue_commissions,
-      pending_experiences, pending_experience_bookings,
+      pending_experiences, pending_experience_bookings, cases,
     ] = await Promise.all([
       Booking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       Property.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
@@ -1291,6 +1291,7 @@ exports.getPendingCounts = async (req, res, next) => {
       Commission.countDocuments({ tenant_id: tenantId, status: 'open', due_at: { $lte: new Date() } }),
       Experience.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
       ExperienceBooking.countDocuments({ tenant_id: tenantId, status: 'pending_approval' }),
+      countDisputed(tenantId),
     ]);
 
     const counts = {
@@ -1300,6 +1301,7 @@ exports.getPendingCounts = async (req, res, next) => {
       overdue_commissions,
       pending_experiences,
       pending_experience_bookings,
+      cases,
     };
     counts.total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 

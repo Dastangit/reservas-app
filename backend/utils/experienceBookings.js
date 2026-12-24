@@ -84,7 +84,8 @@ const holdsSpots = (booking) => booking.holds_spots !== false;
 // Cambio de estado atomico: solo si la reserva sigue en el estado esperado.
 async function transitionExperienceBooking(id, fromStatus, set, changedBy) {
   const result = await ExperienceBooking.updateOne(
-    { _id: id, status: fromStatus },
+    // Con un caso «no vino» abierto solo lo mueve utils/noShow.js.
+    { _id: id, status: fromStatus, 'no_show.state': { $nin: ['open', 'disputed'] } },
     {
       $set: set,
       $push: { status_history: { status: set.status, changed_at: new Date(), changed_by: String(changedBy) } },

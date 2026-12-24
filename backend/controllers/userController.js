@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { touristStanding, touristUsage } = require('../utils/touristReputation');
 const { ownerResponseStats } = require('../utils/ownerReputation');
+const { activeMarks, marksExpireAt } = require('../utils/bookingRules');
 const { parsePagination } = require('../utils/helpers');
 const { normalizePhone, isValidPhone, PHONE_FORMAT_ERROR } = require('../utils/phone');
 const { needsWhatsapp, WHATSAPP_REQUIRED_ERROR } = require('../utils/whatsapp');
@@ -138,6 +139,9 @@ exports.getMyStanding = async (req, res, next) => {
       Object.assign(data, standing, { used });
     } else if (role === 'host' || role === 'organizer') {
       data.response = await ownerResponseStats(id, req.tenantId, role);
+      Object.assign(data, {
+        marks: activeMarks(req.user), marks_expire_at: marksExpireAt(req.user), marks_suspended_at: req.user.marks_suspended_at || null,
+      });
     }
     res.json({ success: true, data });
   } catch (error) {

@@ -6,7 +6,7 @@ const { notifyAdmins } = require('../utils/pushNotifications');
 
 const CATEGORIES = ['ux', 'payment', 'communication', 'features', 'other', 'complaint'];
 // Un reclamo puede ser sobre cualquier reserva ya pagada, este en curso o no.
-const COMPLAINT_STATUSES = ['pending_approval', 'approved', 'completed', 'cancelled', 'rejected'];
+const COMPLAINT_STATUSES = ['pending_approval', 'approved', 'completed', 'cancelled', 'rejected', 'no_show'];
 
 exports.submitFeedback = async (req, res, next) => {
   try {

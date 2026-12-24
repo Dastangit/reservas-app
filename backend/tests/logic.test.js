@@ -156,6 +156,7 @@ describe('bookingLifecycle', () => {
     const Review = require('../models/Review');
 
     const updateMany = jest.spyOn(Booking, 'updateMany').mockResolvedValue({ modifiedCount: 0 });
+    jest.spyOn(require('../utils/noShow'), 'runNoShowDeadlines').mockResolvedValue(0);
     jest.spyOn(ExperienceBooking, 'find').mockReturnValue({ populate: () => ({ select: () => Promise.resolve([]) }) });
     jest.spyOn(Review, 'find').mockReturnValue({ select: () => Promise.resolve([]) });
     jest.spyOn(console, 'info').mockImplementation(() => {});

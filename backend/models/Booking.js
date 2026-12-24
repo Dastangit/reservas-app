@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const noShowFields = require('./noShowFields');
 const { servicesSchema } = require('./Property');
 
 const bookingSchema = new mongoose.Schema({
@@ -94,6 +95,12 @@ const bookingSchema = new mongoose.Schema({
   // Quien cancelo y si fue tarde (menos de 24 h antes, ya aceptada: media marca).
   cancelled_by: { type: String, enum: ['tourist', 'host', 'admin', 'system'] },
   late_cancel: Boolean,
+  // Motivo que dio el dueno al cancelar (lo ve el cliente).
+  cancellation_reason: String,
+  // Caso «no vino» / «no se presento» (utils/noShow.js).
+  no_show: noShowFields,
+  // El dueno no se presento: no genera el 10 %.
+  owner_no_show: Boolean,
   // Recordatorio 48 h antes con el boton "ya no voy" (jobs/approvalReminder.js).
   reminder_sent_at: Date,
   // Cuando jobs/commissionCron.js creo (o descarto) la deuda del 10 % de esta
@@ -105,7 +112,8 @@ const bookingSchema = new mongoose.Schema({
     // (Las reservas de antes que quedaron en 'pending_payment' las cancela
     // jobs/bookingLifecycle.js.)
     // 'expired': el dueno no respondio a tiempo.
-    enum: ['pending_approval', 'approved', 'rejected', 'completed', 'cancelled', 'expired'],
+    // 'no_show': cerrada porque una de las partes no se presento.
+    enum: ['pending_approval', 'approved', 'rejected', 'completed', 'cancelled', 'expired', 'no_show'],
     default: 'pending_approval',
   },
   status_history: [{
@@ -132,5 +140,6 @@ bookingSchema.index({ property_id: 1, check_in: 1, check_out: 1 });
 bookingSchema.index({ status: 1, check_out: 1 });
 bookingSchema.index({ status: 1, commission_at: 1 });
 bookingSchema.index({ status: 1, respond_by: 1 });
+bookingSchema.index({ 'no_show.state': 1, 'no_show.respond_by': 1 });
 
 module.exports = mongoose.model('Booking', bookingSchema);
